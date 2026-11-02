@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class CommissionRuleService implements CommissionRuleController {
       public async listCommissionRule(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<CommissionRuleResponse[]>>> {
@@ -25,6 +47,29 @@ export class CommissionRuleService implements CommissionRuleController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commission_commission_rule.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "commissionCommissionPlan",
+          attributes: [
+            "record_code",
+            "commission_plan_id"
+          ],
+        },
+        {
+          association: "catalogApplication",
+          attributes: [
+            "record_code",
+            "application_id"
+          ],
+        },
+        {
+          association: "commercePlan",
+          attributes: [
+            "record_code",
+            "plan_id"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +78,8 @@ export class CommissionRuleService implements CommissionRuleController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +124,32 @@ export class CommissionRuleService implements CommissionRuleController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commission_commission_rule.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "commissionCommissionPlan",
+          attributes: [
+            "record_code",
+            "commission_plan_id"
+          ],
+        },
+        {
+          association: "catalogApplication",
+          attributes: [
+            "record_code",
+            "application_id"
+          ],
+        },
+        {
+          association: "commercePlan",
+          attributes: [
+            "record_code",
+            "plan_id"
+          ],
+        }
+      ]);
       const { commission_rule_id } = (request?.params ?? {}) as { commission_rule_id?: string | number }
       if (commission_rule_id === undefined || commission_rule_id === '') throw httpError(400, 'commission_rule_id is required')
-      const row = await model.findByPk(commission_rule_id)
+      const row = await model.findByPk(commission_rule_id, { include })
       if (!row) {
         throw httpError(404, 'commission_commission_rule not found')
       }

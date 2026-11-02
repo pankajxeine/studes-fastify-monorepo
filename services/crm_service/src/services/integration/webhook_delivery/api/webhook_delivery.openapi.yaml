@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: integration_webhook_delivery
+x-sql-references:
+  - column: "webhook_subscription_id"
+    table: "integration_webhook_subscription"
+    key: "webhook_subscription_id"
+  - column: "event_id"
+    table: "integration_outbox_event"
+    key: "event_id"
 info:
   title: WebhookDeliveryResponse API
   version: 1.0.0
@@ -115,9 +122,15 @@ components:
         webhook_subscription_id:
           type: string
           format: uuid
+          x-reference:
+            table: "integration_webhook_subscription"
+            column: "webhook_subscription_id"
         event_id:
           type: string
           format: uuid
+          x-reference:
+            table: "integration_outbox_event"
+            column: "event_id"
         status:
           type: string
           maxLength: 10
@@ -162,9 +175,15 @@ components:
         webhook_subscription_id:
           type: string
           format: uuid
+          x-reference:
+            table: "integration_webhook_subscription"
+            column: "webhook_subscription_id"
         event_id:
           type: string
           format: uuid
+          x-reference:
+            table: "integration_outbox_event"
+            column: "event_id"
         status:
           type: string
           maxLength: 10
@@ -214,9 +233,15 @@ components:
         webhook_subscription_id:
           type: string
           format: uuid
+          x-reference:
+            table: "integration_webhook_subscription"
+            column: "webhook_subscription_id"
         event_id:
           type: string
           format: uuid
+          x-reference:
+            table: "integration_outbox_event"
+            column: "event_id"
         status:
           type: string
           maxLength: 10

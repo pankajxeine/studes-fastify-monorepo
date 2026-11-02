@@ -1,5 +1,24 @@
 openapi: 3.0.0
 x-sql-table: billing_billing_account
+x-sql-references:
+  - column: "account_id"
+    table: "crm_account"
+    key: "account_id"
+  - column: "legal_entity_id"
+    table: "org_legal_entity"
+    key: "legal_entity_id"
+  - column: "currency_code"
+    table: "platform_currency"
+    key: "currency_code"
+  - column: "tax_jurisdiction_code"
+    table: "platform_tax_jurisdiction"
+    key: "jurisdiction_code"
+  - column: "bill_to_contact_id"
+    table: "crm_contact"
+    key: "contact_id"
+  - column: "dunning_policy_id"
+    table: "billing_dunning_policy"
+    key: "dunning_policy_id"
 info:
   title: BillingAccountResponse API
   version: 1.0.0
@@ -116,14 +135,26 @@ components:
         account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         legal_entity_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         tax_jurisdiction_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_tax_jurisdiction"
+            column: "jurisdiction_code"
         tax_id:
           type: string
           nullable: true
@@ -135,6 +166,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_contact"
+            column: "contact_id"
         invoice_email:
           type: string
           nullable: true
@@ -153,6 +187,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "billing_dunning_policy"
+            column: "dunning_policy_id"
         status:
           type: string
           maxLength: 8
@@ -179,14 +216,26 @@ components:
         account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         legal_entity_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         tax_jurisdiction_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_tax_jurisdiction"
+            column: "jurisdiction_code"
         tax_id:
           type: string
           nullable: true
@@ -198,6 +247,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_contact"
+            column: "contact_id"
         invoice_email:
           type: string
           nullable: true
@@ -216,6 +268,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "billing_dunning_policy"
+            column: "dunning_policy_id"
         status:
           type: string
           maxLength: 8
@@ -247,14 +302,26 @@ components:
         account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         legal_entity_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         tax_jurisdiction_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_tax_jurisdiction"
+            column: "jurisdiction_code"
         tax_id:
           type: string
           nullable: true
@@ -266,6 +333,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_contact"
+            column: "contact_id"
         invoice_email:
           type: string
           nullable: true
@@ -284,6 +354,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "billing_dunning_policy"
+            column: "dunning_policy_id"
         status:
           type: string
           maxLength: 8

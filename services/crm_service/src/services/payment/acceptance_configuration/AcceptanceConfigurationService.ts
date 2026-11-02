@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class AcceptanceConfigurationService implements AcceptanceConfigurationController {
       public async listAcceptanceConfiguration(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<AcceptanceConfigurationResponse[]>>> {
@@ -25,6 +47,50 @@ export class AcceptanceConfigurationService implements AcceptanceConfigurationCo
       const models = app.models;
       verifyDbModel(models);
       const model = models.payment_acceptance_configuration.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "paymentPosTerminal",
+          attributes: [
+            "record_code",
+            "tenant_application_id"
+          ],
+        },
+        {
+          association: "paymentPosTerminal",
+          attributes: [
+            "record_code",
+            "outlet_id"
+          ],
+        },
+        {
+          association: "paymentAcceptanceMode",
+          attributes: [
+            "record_code",
+            "mode_code"
+          ],
+        },
+        {
+          association: "paymentPosTerminal",
+          attributes: [
+            "record_code",
+            "merchant_account_id"
+          ],
+        },
+        {
+          association: "paymentPosTerminal",
+          attributes: [
+            "record_code",
+            "pos_terminal_id"
+          ],
+        },
+        {
+          association: "platformCurrency",
+          attributes: [
+            "record_code",
+            "currency_code"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +99,8 @@ export class AcceptanceConfigurationService implements AcceptanceConfigurationCo
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +145,53 @@ export class AcceptanceConfigurationService implements AcceptanceConfigurationCo
       const models = app.models;
       verifyDbModel(models);
       const model = models.payment_acceptance_configuration.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "paymentPosTerminal",
+          attributes: [
+            "record_code",
+            "tenant_application_id"
+          ],
+        },
+        {
+          association: "paymentPosTerminal",
+          attributes: [
+            "record_code",
+            "outlet_id"
+          ],
+        },
+        {
+          association: "paymentAcceptanceMode",
+          attributes: [
+            "record_code",
+            "mode_code"
+          ],
+        },
+        {
+          association: "paymentPosTerminal",
+          attributes: [
+            "record_code",
+            "merchant_account_id"
+          ],
+        },
+        {
+          association: "paymentPosTerminal",
+          attributes: [
+            "record_code",
+            "pos_terminal_id"
+          ],
+        },
+        {
+          association: "platformCurrency",
+          attributes: [
+            "record_code",
+            "currency_code"
+          ],
+        }
+      ]);
       const { acceptance_configuration_id } = (request?.params ?? {}) as { acceptance_configuration_id?: string | number }
       if (acceptance_configuration_id === undefined || acceptance_configuration_id === '') throw httpError(400, 'acceptance_configuration_id is required')
-      const row = await model.findByPk(acceptance_configuration_id)
+      const row = await model.findByPk(acceptance_configuration_id, { include })
       if (!row) {
         throw httpError(404, 'payment_acceptance_configuration not found')
       }

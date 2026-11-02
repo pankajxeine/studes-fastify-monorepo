@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: platform_lookup_value
+x-sql-references:
+  - column: "lookup_type_code"
+    table: "platform_lookup_type"
+    key: "lookup_type_code"
 info:
   title: LookupValueResponse API
   version: 1.0.0
@@ -115,6 +119,9 @@ components:
       properties:
         lookup_type_code:
           type: string
+          x-reference:
+            table: "platform_lookup_type"
+            column: "lookup_type_code"
         value_code:
           type: string
         label:
@@ -146,6 +153,9 @@ components:
       properties:
         lookup_type_code:
           type: string
+          x-reference:
+            table: "platform_lookup_type"
+            column: "lookup_type_code"
         value_code:
           type: string
         label:
@@ -186,6 +196,9 @@ components:
           readOnly: true
         lookup_type_code:
           type: string
+          x-reference:
+            table: "platform_lookup_type"
+            column: "lookup_type_code"
         value_code:
           type: string
         label:

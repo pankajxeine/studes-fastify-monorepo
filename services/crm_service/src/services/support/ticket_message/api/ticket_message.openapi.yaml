@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: support_ticket_message
+x-sql-references:
+  - column: "ticket_id"
+    table: "support_ticket"
+    key: "ticket_id"
+  - column: "author_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
+  - column: "author_contact_id"
+    table: "crm_contact"
+    key: "contact_id"
 info:
   title: TicketMessageResponse API
   version: 1.0.0
@@ -116,6 +126,9 @@ components:
         ticket_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_ticket"
+            column: "ticket_id"
         author_type:
           type: string
           maxLength: 8
@@ -123,10 +136,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         author_contact_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_contact"
+            column: "contact_id"
         body:
           type: string
         is_internal:
@@ -155,6 +174,9 @@ components:
         ticket_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_ticket"
+            column: "ticket_id"
         author_type:
           type: string
           maxLength: 8
@@ -162,10 +184,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         author_contact_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_contact"
+            column: "contact_id"
         body:
           type: string
         is_internal:
@@ -201,6 +229,9 @@ components:
         ticket_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_ticket"
+            column: "ticket_id"
         author_type:
           type: string
           maxLength: 8
@@ -208,10 +239,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         author_contact_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_contact"
+            column: "contact_id"
         body:
           type: string
         is_internal:

@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: tenancy_tenant_domain
+x-sql-references:
+  - column: "tenant_application_id"
+    table: "tenancy_tenant_application"
+    key: "tenant_application_id"
 info:
   title: TenantDomainResponse API
   version: 1.0.0
@@ -115,6 +119,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         hostname:
           type: string
         application_type:
@@ -194,6 +201,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         hostname:
           type: string
         application_type:
@@ -275,6 +285,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         hostname:
           type: string
         application_type:

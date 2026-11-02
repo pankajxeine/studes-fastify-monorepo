@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: org_legal_entity
+x-sql-references:
+  - column: "country_code"
+    table: "platform_country"
+    key: "country_code"
+  - column: "functional_currency_code"
+    table: "platform_currency"
+    key: "currency_code"
 info:
   title: LegalEntityResponse API
   version: 1.0.0
@@ -122,12 +129,18 @@ components:
           type: string
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         tax_registration_no:
           type: string
           nullable: true
           maxLength: 40
         functional_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         registered_address:
         invoice_prefix:
           type: string
@@ -155,12 +168,18 @@ components:
           type: string
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         tax_registration_no:
           type: string
           nullable: true
           maxLength: 40
         functional_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         registered_address:
         invoice_prefix:
           type: string
@@ -198,12 +217,18 @@ components:
           type: string
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         tax_registration_no:
           type: string
           nullable: true
           maxLength: 40
         functional_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         registered_address:
         invoice_prefix:
           type: string

@@ -1,4 +1,4 @@
-import type { Sequelize } from 'sequelize'
+import type { Model, ModelStatic, Sequelize } from 'sequelize'
 import { initCatalogApplicationEntity } from './catalog_application/catalog_application.entity'
 import { initCatalogModuleEntity } from './catalog_module/catalog_module.entity'
 import { initCatalogModuleDependencyEntity } from './catalog_module_dependency/catalog_module_dependency.entity'
@@ -24,7 +24,14 @@ export function createGeneratedModels(sequelize: Sequelize): GeneratedModels {
   return models
 }
 
-export function associateGeneratedModels(models: GeneratedModels): void {
+export function associateGeneratedModels(models: GeneratedModels, allModels: object = models): void {
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['platform_industry']
+    if (target) {
+      models.catalog_application.belongsTo(target, { as: 'industry', foreignKey: 'industryCode', targetKey: 'industryCode' })
+      target.hasMany(models.catalog_application, { as: 'catalogApplicationByIndustryCode', foreignKey: 'industryCode', sourceKey: 'industryCode' })
+    }
+  }
   models.catalog_module.belongsTo(models.catalog_application, { as: 'application', foreignKey: 'applicationId', targetKey: 'applicationId' })
   models.catalog_application.hasMany(models.catalog_module, { as: 'catalogModule', foreignKey: 'applicationId', sourceKey: 'applicationId' })
   models.catalog_module_dependency.belongsTo(models.catalog_module, { as: 'module', foreignKey: 'moduleId', targetKey: 'moduleId', onDelete: 'CASCADE' })

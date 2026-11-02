@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: payment_reconciliation_batch
+x-sql-references:
+  - column: "currency_code"
+    table: "platform_currency"
+    key: "currency_code"
+  - column: "closed_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: ReconciliationBatchResponse API
   version: 1.0.0
@@ -127,6 +134,9 @@ components:
           format: date
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         gross_amount:
           type: string
         fee_amount:
@@ -142,6 +152,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         closed_at:
           type: string
           format: date-time
@@ -173,6 +186,9 @@ components:
           format: date
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         gross_amount:
           type: string
         fee_amount:
@@ -188,6 +204,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         closed_at:
           type: string
           format: date-time
@@ -227,6 +246,9 @@ components:
           format: date
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         gross_amount:
           type: string
         fee_amount:
@@ -242,6 +264,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         closed_at:
           type: string
           format: date-time

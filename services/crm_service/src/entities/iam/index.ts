@@ -1,4 +1,4 @@
-import type { Sequelize } from 'sequelize'
+import type { Model, ModelStatic, Sequelize } from 'sequelize'
 import { initIamAppUserEntity } from './iam_app_user/iam_app_user.entity'
 import { initIamRoleEntity } from './iam_role/iam_role.entity'
 import { initIamPermissionEntity } from './iam_permission/iam_permission.entity'
@@ -51,7 +51,7 @@ export function createGeneratedModels(sequelize: Sequelize): GeneratedModels {
   return models
 }
 
-export function associateGeneratedModels(models: GeneratedModels): void {
+export function associateGeneratedModels(models: GeneratedModels, allModels: object = models): void {
   models.iam_app_user.belongsTo(models.iam_app_user, { as: 'managerUser', foreignKey: 'managerUserId', targetKey: 'appUserId' })
   models.iam_app_user.hasMany(models.iam_app_user, { as: 'iamAppUser', foreignKey: 'managerUserId', sourceKey: 'appUserId' })
   models.iam_role_permission.belongsTo(models.iam_role, { as: 'role', foreignKey: 'roleCode', targetKey: 'roleCode', onDelete: 'CASCADE', onUpdate: 'CASCADE' })

@@ -1,5 +1,36 @@
 openapi: 3.0.0
 x-sql-table: payment_acceptance_configuration
+x-sql-references:
+  - column: "tenant_application_id"
+    table: "payment_outlet"
+    key: "tenant_application_id"
+  - column: "outlet_id"
+    table: "payment_outlet"
+    key: "outlet_id"
+  - column: "tenant_application_id"
+    table: "payment_merchant_account"
+    key: "tenant_application_id"
+  - column: "merchant_account_id"
+    table: "payment_merchant_account"
+    key: "merchant_account_id"
+  - column: "tenant_application_id"
+    table: "payment_pos_terminal"
+    key: "tenant_application_id"
+  - column: "outlet_id"
+    table: "payment_pos_terminal"
+    key: "outlet_id"
+  - column: "merchant_account_id"
+    table: "payment_pos_terminal"
+    key: "merchant_account_id"
+  - column: "pos_terminal_id"
+    table: "payment_pos_terminal"
+    key: "pos_terminal_id"
+  - column: "mode_code"
+    table: "payment_acceptance_mode"
+    key: "mode_code"
+  - column: "currency_code"
+    table: "platform_currency"
+    key: "currency_code"
 info:
   title: AcceptanceConfigurationResponse API
   version: 1.0.0
@@ -118,19 +149,34 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_pos_terminal"
+            column: "tenant_application_id"
         outlet_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_pos_terminal"
+            column: "outlet_id"
         mode_code:
           type: string
+          x-reference:
+            table: "payment_acceptance_mode"
+            column: "mode_code"
         merchant_account_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_pos_terminal"
+            column: "merchant_account_id"
         pos_terminal_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_pos_terminal"
+            column: "pos_terminal_id"
         channel:
           type: string
           maxLength: 10
@@ -141,6 +187,9 @@ components:
             - "backoffice"
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         upi_flow:
           type: string
           nullable: true
@@ -206,19 +255,34 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_pos_terminal"
+            column: "tenant_application_id"
         outlet_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_pos_terminal"
+            column: "outlet_id"
         mode_code:
           type: string
+          x-reference:
+            table: "payment_acceptance_mode"
+            column: "mode_code"
         merchant_account_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_pos_terminal"
+            column: "merchant_account_id"
         pos_terminal_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_pos_terminal"
+            column: "pos_terminal_id"
         channel:
           type: string
           maxLength: 10
@@ -229,6 +293,9 @@ components:
             - "backoffice"
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         upi_flow:
           type: string
           nullable: true
@@ -298,19 +365,34 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_pos_terminal"
+            column: "tenant_application_id"
         outlet_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_pos_terminal"
+            column: "outlet_id"
         mode_code:
           type: string
+          x-reference:
+            table: "payment_acceptance_mode"
+            column: "mode_code"
         merchant_account_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_pos_terminal"
+            column: "merchant_account_id"
         pos_terminal_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_pos_terminal"
+            column: "pos_terminal_id"
         channel:
           type: string
           maxLength: 10
@@ -321,6 +403,9 @@ components:
             - "backoffice"
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         upi_flow:
           type: string
           nullable: true

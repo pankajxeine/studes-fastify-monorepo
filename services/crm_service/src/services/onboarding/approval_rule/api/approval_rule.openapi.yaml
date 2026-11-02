@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: onboarding_approval_rule
+x-sql-references:
+  - column: "approver_role_code"
+    table: "iam_role"
+    key: "role_code"
 info:
   title: ApprovalRuleResponse API
   version: 1.0.0
@@ -118,6 +122,9 @@ components:
           format: int32
         approver_role_code:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         applies_if:
           type: string
           maxLength: 20
@@ -144,6 +151,9 @@ components:
           format: int32
         approver_role_code:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         applies_if:
           type: string
           maxLength: 20
@@ -179,6 +189,9 @@ components:
           format: int32
         approver_role_code:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         applies_if:
           type: string
           maxLength: 20

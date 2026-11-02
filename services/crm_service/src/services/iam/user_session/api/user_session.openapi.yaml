@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: iam_user_session
+x-sql-references:
+  - column: "app_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
+  - column: "impersonating_tenant_id"
+    table: "tenancy_tenant"
+    key: "tenant_id"
 info:
   title: UserSessionResponse API
   version: 1.0.0
@@ -117,6 +124,9 @@ components:
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         token_hash:
           type: string
         scope_type:
@@ -138,6 +148,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         impersonation_reason:
           type: string
           nullable: true
@@ -197,6 +210,9 @@ components:
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         token_hash:
           type: string
         scope_type:
@@ -218,6 +234,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         impersonation_reason:
           type: string
           nullable: true
@@ -278,6 +297,9 @@ components:
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         token_hash:
           type: string
         scope_type:
@@ -299,6 +321,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         impersonation_reason:
           type: string
           nullable: true

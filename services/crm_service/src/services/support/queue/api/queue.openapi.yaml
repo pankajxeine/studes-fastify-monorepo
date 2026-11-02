@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: support_queue
+x-sql-references:
+  - column: "team_id"
+    table: "org_team"
+    key: "team_id"
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
 info:
   title: QueueResponse API
   version: 1.0.0
@@ -120,10 +127,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_team"
+            column: "team_id"
         application_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         is_default:
           type: boolean
           default: false
@@ -150,10 +163,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_team"
+            column: "team_id"
         application_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         is_default:
           type: boolean
           default: false
@@ -189,10 +208,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_team"
+            column: "team_id"
         application_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         is_default:
           type: boolean
           default: false

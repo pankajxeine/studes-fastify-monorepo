@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: subscription_subscription_item
+x-sql-references:
+  - column: "subscription_id"
+    table: "subscription_subscription"
+    key: "subscription_id"
+  - column: "addon_price_id"
+    table: "commerce_addon_price"
+    key: "addon_price_id"
 info:
   title: SubscriptionItemResponse API
   version: 1.0.0
@@ -115,9 +122,15 @@ components:
         subscription_id:
           type: string
           format: uuid
+          x-reference:
+            table: "subscription_subscription"
+            column: "subscription_id"
         addon_price_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_addon_price"
+            column: "addon_price_id"
         quantity:
           type: integer
           format: int32
@@ -143,9 +156,15 @@ components:
         subscription_id:
           type: string
           format: uuid
+          x-reference:
+            table: "subscription_subscription"
+            column: "subscription_id"
         addon_price_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_addon_price"
+            column: "addon_price_id"
         quantity:
           type: integer
           format: int32
@@ -181,9 +200,15 @@ components:
         subscription_id:
           type: string
           format: uuid
+          x-reference:
+            table: "subscription_subscription"
+            column: "subscription_id"
         addon_price_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_addon_price"
+            column: "addon_price_id"
         quantity:
           type: integer
           format: int32

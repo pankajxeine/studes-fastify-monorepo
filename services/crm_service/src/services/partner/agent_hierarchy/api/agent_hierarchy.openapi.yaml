@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: partner_agent_hierarchy
+x-sql-references:
+  - column: "ancestor_id"
+    table: "partner_sales_agent"
+    key: "sales_agent_id"
+  - column: "descendant_id"
+    table: "partner_sales_agent"
+    key: "sales_agent_id"
 info:
   title: AgentHierarchyResponse API
   version: 1.0.0
@@ -116,9 +123,15 @@ components:
         ancestor_id:
           type: string
           format: uuid
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         descendant_id:
           type: string
           format: uuid
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         depth:
           type: integer
           format: int32
@@ -134,9 +147,15 @@ components:
         ancestor_id:
           type: string
           format: uuid
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         descendant_id:
           type: string
           format: uuid
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         depth:
           type: integer
           format: int32
@@ -161,9 +180,15 @@ components:
         ancestor_id:
           type: string
           format: uuid
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         descendant_id:
           type: string
           format: uuid
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         depth:
           type: integer
           format: int32

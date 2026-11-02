@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: support_kb_article
+x-sql-references:
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
+  - column: "module_id"
+    table: "catalog_module"
+    key: "module_id"
+  - column: "author_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: KbArticleResponse API
   version: 1.0.0
@@ -121,10 +131,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         module_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         locale:
           type: string
           default: "en-US"
@@ -147,6 +163,9 @@ components:
         author_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         published_at:
           type: string
           format: date-time
@@ -175,10 +194,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         module_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         locale:
           type: string
           default: "en-US"
@@ -201,6 +226,9 @@ components:
         author_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         published_at:
           type: string
           format: date-time
@@ -237,10 +265,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         module_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         locale:
           type: string
           default: "en-US"
@@ -263,6 +297,9 @@ components:
         author_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         published_at:
           type: string
           format: date-time

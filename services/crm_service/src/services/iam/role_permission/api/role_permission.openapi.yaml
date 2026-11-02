@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: iam_role_permission
+x-sql-references:
+  - column: "role_code"
+    table: "iam_role"
+    key: "role_code"
+  - column: "permission_code"
+    table: "iam_permission"
+    key: "permission_code"
 info:
   title: RolePermissionResponse API
   version: 1.0.0
@@ -114,8 +121,14 @@ components:
       properties:
         role_code:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         permission_code:
           type: string
+          x-reference:
+            table: "iam_permission"
+            column: "permission_code"
 
     RolePermissionUpdateRequest:
       type: object
@@ -126,8 +139,14 @@ components:
       properties:
         role_code:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         permission_code:
           type: string
+          x-reference:
+            table: "iam_permission"
+            column: "permission_code"
 
     RolePermissionResponse:
       type: object
@@ -148,8 +167,14 @@ components:
           readOnly: true
         role_code:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         permission_code:
           type: string
+          x-reference:
+            table: "iam_permission"
+            column: "permission_code"
         created_at:
           type: string
           format: date-time

@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: metering_usage_event
+x-sql-references:
+  - column: "tenant_application_id"
+    table: "tenancy_tenant_application"
+    key: "tenant_application_id"
+  - column: "meter_id"
+    table: "metering_meter"
+    key: "meter_id"
 info:
   title: UsageEventResponse API
   version: 1.0.0
@@ -117,9 +124,15 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         meter_id:
           type: string
           format: uuid
+          x-reference:
+            table: "metering_meter"
+            column: "meter_id"
         quantity:
           type: number
           format: double
@@ -151,9 +164,15 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         meter_id:
           type: string
           format: uuid
+          x-reference:
+            table: "metering_meter"
+            column: "meter_id"
         quantity:
           type: number
           format: double
@@ -193,9 +212,15 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         meter_id:
           type: string
           format: uuid
+          x-reference:
+            table: "metering_meter"
+            column: "meter_id"
         quantity:
           type: number
           format: double

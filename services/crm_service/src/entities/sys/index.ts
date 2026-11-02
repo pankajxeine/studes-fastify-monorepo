@@ -1,4 +1,4 @@
-import type { Sequelize } from 'sequelize'
+import type { Model, ModelStatic, Sequelize } from 'sequelize'
 import { initSysStateTransitionEntity } from './sys_state_transition/sys_state_transition.entity'
 import { initIFEntity } from './IF/IF.entity'
 
@@ -15,6 +15,6 @@ export function createGeneratedModels(sequelize: Sequelize): GeneratedModels {
   return models
 }
 
-export function associateGeneratedModels(models: GeneratedModels): void {
+export function associateGeneratedModels(models: GeneratedModels, allModels: object = models): void {
 
 }

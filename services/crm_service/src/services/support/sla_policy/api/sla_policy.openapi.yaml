@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: support_sla_policy
+x-sql-references:
+  - column: "calendar_id"
+    table: "platform_calendar"
+    key: "calendar_id"
 info:
   title: SlaPolicyResponse API
   version: 1.0.0
@@ -120,6 +124,9 @@ components:
         calendar_id:
           type: string
           format: uuid
+          x-reference:
+            table: "platform_calendar"
+            column: "calendar_id"
         is_default:
           type: boolean
           default: false
@@ -140,6 +147,9 @@ components:
         calendar_id:
           type: string
           format: uuid
+          x-reference:
+            table: "platform_calendar"
+            column: "calendar_id"
         is_default:
           type: boolean
           default: false
@@ -171,6 +181,9 @@ components:
         calendar_id:
           type: string
           format: uuid
+          x-reference:
+            table: "platform_calendar"
+            column: "calendar_id"
         is_default:
           type: boolean
           default: false

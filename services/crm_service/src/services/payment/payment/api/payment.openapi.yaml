@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: payment_payment
+x-sql-references:
+  - column: "billing_account_id"
+    table: "billing_billing_account"
+    key: "billing_account_id"
+  - column: "payment_method_id"
+    table: "payment_payment_method"
+    key: "payment_method_id"
+  - column: "currency_code"
+    table: "platform_currency"
+    key: "currency_code"
 info:
   title: PaymentResponse API
   version: 1.0.0
@@ -122,10 +132,16 @@ components:
         billing_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_billing_account"
+            column: "billing_account_id"
         payment_method_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_payment_method"
+            column: "payment_method_id"
         gateway:
           type: string
           maxLength: 20
@@ -141,6 +157,9 @@ components:
           maxLength: 14
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         amount:
           type: string
         fee_amount:
@@ -194,10 +213,16 @@ components:
         billing_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_billing_account"
+            column: "billing_account_id"
         payment_method_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_payment_method"
+            column: "payment_method_id"
         gateway:
           type: string
           maxLength: 20
@@ -213,6 +238,9 @@ components:
           maxLength: 14
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         amount:
           type: string
         fee_amount:
@@ -272,10 +300,16 @@ components:
         billing_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_billing_account"
+            column: "billing_account_id"
         payment_method_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_payment_method"
+            column: "payment_method_id"
         gateway:
           type: string
           maxLength: 20
@@ -291,6 +325,9 @@ components:
           maxLength: 14
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         amount:
           type: string
         fee_amount:

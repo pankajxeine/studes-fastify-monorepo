@@ -1,5 +1,18 @@
 openapi: 3.0.0
 x-sql-table: commerce_plan_item
+x-sql-references:
+  - column: "module_id"
+    table: "catalog_feature"
+    key: "module_id"
+  - column: "feature_id"
+    table: "catalog_feature"
+    key: "feature_id"
+  - column: "plan_version_id"
+    table: "commerce_plan_version"
+    key: "plan_version_id"
+  - column: "module_id"
+    table: "catalog_module"
+    key: "module_id"
 info:
   title: PlanItemResponse API
   version: 1.0.0
@@ -115,13 +128,22 @@ components:
         plan_version_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_plan_version"
+            column: "plan_version_id"
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         feature_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         value:
           nullable: true
 
@@ -137,13 +159,22 @@ components:
         plan_version_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_plan_version"
+            column: "plan_version_id"
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         feature_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         value:
           nullable: true
 
@@ -166,13 +197,22 @@ components:
         plan_version_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_plan_version"
+            column: "plan_version_id"
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         feature_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         value:
           nullable: true
   

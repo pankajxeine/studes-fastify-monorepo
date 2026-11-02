@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: tenancy_api_client
+x-sql-references:
+  - column: "tenant_application_id"
+    table: "tenancy_tenant_application"
+    key: "tenant_application_id"
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
 info:
   title: ApiClientResponse API
   version: 1.0.0
@@ -120,10 +127,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         application_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         client_key:
           type: string
           maxLength: 40
@@ -170,10 +183,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         application_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         client_key:
           type: string
           maxLength: 40
@@ -224,10 +243,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         application_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         client_key:
           type: string
           maxLength: 40

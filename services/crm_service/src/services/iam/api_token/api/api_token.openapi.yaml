@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: iam_api_token
+x-sql-references:
+  - column: "app_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
+  - column: "revoked_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: ApiTokenResponse API
   version: 1.0.0
@@ -119,6 +126,9 @@ components:
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         name:
           type: string
           maxLength: 60
@@ -150,6 +160,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
 
     ApiTokenUpdateRequest:
       type: object
@@ -170,6 +183,9 @@ components:
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         name:
           type: string
           maxLength: 60
@@ -201,6 +217,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
 
     ApiTokenResponse:
       type: object
@@ -226,6 +245,9 @@ components:
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         name:
           type: string
           maxLength: 60
@@ -257,6 +279,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         created_at:
           type: string
           format: date-time

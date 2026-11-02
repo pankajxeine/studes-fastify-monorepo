@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: support_csat_response
+x-sql-references:
+  - column: "ticket_id"
+    table: "support_ticket"
+    key: "ticket_id"
 info:
   title: CsatResponseResponse API
   version: 1.0.0
@@ -115,6 +119,9 @@ components:
         ticket_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_ticket"
+            column: "ticket_id"
         score:
           type: integer
           format: int32
@@ -139,6 +146,9 @@ components:
         ticket_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_ticket"
+            column: "ticket_id"
         score:
           type: integer
           format: int32
@@ -171,6 +181,9 @@ components:
         ticket_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_ticket"
+            column: "ticket_id"
         score:
           type: integer
           format: int32

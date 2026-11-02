@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: provisioning_deprovision_request
+x-sql-references:
+  - column: "tenant_id"
+    table: "tenancy_tenant"
+    key: "tenant_id"
+  - column: "requested_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
+  - column: "approved_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: DeprovisionRequestResponse API
   version: 1.0.0
@@ -116,6 +126,9 @@ components:
         tenant_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         reason:
           type: string
         export_requested:
@@ -135,10 +148,16 @@ components:
         requested_by_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_by_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_at:
           type: string
           format: date-time
@@ -166,6 +185,9 @@ components:
         tenant_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         reason:
           type: string
         export_requested:
@@ -185,10 +207,16 @@ components:
         requested_by_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_by_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_at:
           type: string
           format: date-time
@@ -222,6 +250,9 @@ components:
         tenant_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         reason:
           type: string
         export_requested:
@@ -241,10 +272,16 @@ components:
         requested_by_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_by_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_at:
           type: string
           format: date-time

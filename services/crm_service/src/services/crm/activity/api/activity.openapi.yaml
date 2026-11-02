@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: crm_activity
+x-sql-references:
+  - column: "owner_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: ActivityResponse API
   version: 1.0.0
@@ -132,6 +136,9 @@ components:
         owner_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         due_at:
           type: string
           format: date-time
@@ -171,6 +178,9 @@ components:
         owner_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         due_at:
           type: string
           format: date-time
@@ -218,6 +228,9 @@ components:
         owner_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         due_at:
           type: string
           format: date-time

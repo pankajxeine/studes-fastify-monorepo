@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: integration_webhook_subscription
+x-sql-references:
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
+  - column: "tenant_id"
+    table: "tenancy_tenant"
+    key: "tenant_id"
 info:
   title: WebhookSubscriptionResponse API
   version: 1.0.0
@@ -121,10 +128,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         application_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         url:
           type: string
         event_types:
@@ -164,10 +177,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         application_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         url:
           type: string
         event_types:
@@ -215,10 +234,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         application_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         url:
           type: string
         event_types:

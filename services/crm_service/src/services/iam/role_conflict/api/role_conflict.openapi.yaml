@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: iam_role_conflict
+x-sql-references:
+  - column: "role_code_a"
+    table: "iam_role"
+    key: "role_code"
+  - column: "role_code_b"
+    table: "iam_role"
+    key: "role_code"
 info:
   title: RoleConflictResponse API
   version: 1.0.0
@@ -115,8 +122,14 @@ components:
       properties:
         role_code_a:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         role_code_b:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         severity:
           type: string
           maxLength: 10
@@ -135,8 +148,14 @@ components:
       properties:
         role_code_a:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         role_code_b:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         severity:
           type: string
           maxLength: 10
@@ -165,8 +184,14 @@ components:
           readOnly: true
         role_code_a:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         role_code_b:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         severity:
           type: string
           maxLength: 10

@@ -1,4 +1,4 @@
-import type { Sequelize } from 'sequelize'
+import type { Model, ModelStatic, Sequelize } from 'sequelize'
 import { initAuditSensitiveColumnEntity } from './audit_sensitive_column/audit_sensitive_column.entity'
 import { initAuditEventEntity } from './audit_event/audit_event.entity'
 import { initAuditDataAccessLogEntity } from './audit_data_access_log/audit_data_access_log.entity'
@@ -24,6 +24,12 @@ export function createGeneratedModels(sequelize: Sequelize): GeneratedModels {
   return models
 }
 
-export function associateGeneratedModels(models: GeneratedModels): void {
-
+export function associateGeneratedModels(models: GeneratedModels, allModels: object = models): void {
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['iam_app_user']
+    if (target) {
+      models.audit_data_access_log.belongsTo(target, { as: 'appUser', foreignKey: 'appUserId', targetKey: 'appUserId' })
+      target.hasMany(models.audit_data_access_log, { as: 'auditDataAccessLogByAppUserId', foreignKey: 'appUserId', sourceKey: 'appUserId' })
+    }
+  }
 }

@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: crm_contact
+x-sql-references:
+  - column: "account_id"
+    table: "crm_account"
+    key: "account_id"
 info:
   title: ContactResponse API
   version: 1.0.0
@@ -117,6 +121,9 @@ components:
         account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         first_name:
           type: string
         last_name:
@@ -164,6 +171,9 @@ components:
         account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         first_name:
           type: string
         last_name:
@@ -220,6 +230,9 @@ components:
         account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         first_name:
           type: string
         last_name:

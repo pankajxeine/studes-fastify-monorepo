@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: provisioning_provisioning_job
+x-sql-references:
+  - column: "tenant_application_id"
+    table: "tenancy_tenant_application"
+    key: "tenant_application_id"
+  - column: "requested_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: ProvisioningJobResponse API
   version: 1.0.0
@@ -116,6 +123,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         job_type:
           type: string
           maxLength: 12
@@ -164,6 +174,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
 
     ProvisioningJobUpdateRequest:
       type: object
@@ -188,6 +201,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         job_type:
           type: string
           maxLength: 12
@@ -236,6 +252,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
 
     ProvisioningJobResponse:
       type: object
@@ -264,6 +283,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         job_type:
           type: string
           maxLength: 12
@@ -312,6 +334,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         created_at:
           type: string
           format: date-time

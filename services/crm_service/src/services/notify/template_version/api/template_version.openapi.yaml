@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: notify_template_version
+x-sql-references:
+  - column: "template_id"
+    table: "notify_template"
+    key: "template_id"
+  - column: "published_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: TemplateVersionResponse API
   version: 1.0.0
@@ -115,6 +122,9 @@ components:
         template_id:
           type: string
           format: uuid
+          x-reference:
+            table: "notify_template"
+            column: "template_id"
         version_no:
           type: integer
           format: int32
@@ -130,6 +140,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
 
     TemplateVersionUpdateRequest:
       type: object
@@ -144,6 +157,9 @@ components:
         template_id:
           type: string
           format: uuid
+          x-reference:
+            table: "notify_template"
+            column: "template_id"
         version_no:
           type: integer
           format: int32
@@ -159,6 +175,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
 
     TemplateVersionResponse:
       type: object
@@ -182,6 +201,9 @@ components:
         template_id:
           type: string
           format: uuid
+          x-reference:
+            table: "notify_template"
+            column: "template_id"
         version_no:
           type: integer
           format: int32
@@ -197,6 +219,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         created_at:
           type: string
           format: date-time

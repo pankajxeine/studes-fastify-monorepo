@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: iam_access_review_item
+x-sql-references:
+  - column: "access_review_id"
+    table: "iam_access_review"
+    key: "access_review_id"
+  - column: "user_role_id"
+    table: "iam_user_role"
+    key: "user_role_id"
+  - column: "reviewer_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: AccessReviewItemResponse API
   version: 1.0.0
@@ -116,12 +126,21 @@ components:
         access_review_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_access_review"
+            column: "access_review_id"
         user_role_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_user_role"
+            column: "user_role_id"
         reviewer_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         decision:
           type: string
           nullable: true
@@ -148,12 +167,21 @@ components:
         access_review_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_access_review"
+            column: "access_review_id"
         user_role_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_user_role"
+            column: "user_role_id"
         reviewer_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         decision:
           type: string
           nullable: true
@@ -186,12 +214,21 @@ components:
         access_review_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_access_review"
+            column: "access_review_id"
         user_role_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_user_role"
+            column: "user_role_id"
         reviewer_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         decision:
           type: string
           nullable: true

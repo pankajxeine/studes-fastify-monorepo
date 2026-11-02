@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: billing_dunning_step
+x-sql-references:
+  - column: "dunning_policy_id"
+    table: "billing_dunning_policy"
+    key: "dunning_policy_id"
 info:
   title: DunningStepResponse API
   version: 1.0.0
@@ -117,6 +121,9 @@ components:
         dunning_policy_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_dunning_policy"
+            column: "dunning_policy_id"
         step_no:
           type: integer
           format: int32
@@ -148,6 +155,9 @@ components:
         dunning_policy_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_dunning_policy"
+            column: "dunning_policy_id"
         step_no:
           type: integer
           format: int32
@@ -186,6 +196,9 @@ components:
         dunning_policy_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_dunning_policy"
+            column: "dunning_policy_id"
         step_no:
           type: integer
           format: int32

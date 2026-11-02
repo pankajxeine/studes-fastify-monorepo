@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: billing_credit_note
+x-sql-references:
+  - column: "invoice_id"
+    table: "billing_invoice"
+    key: "invoice_id"
+  - column: "issued_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
+  - column: "approved_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: CreditNoteResponse API
   version: 1.0.0
@@ -121,6 +131,9 @@ components:
         invoice_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_invoice"
+            column: "invoice_id"
         amount:
           type: string
         reason:
@@ -138,10 +151,16 @@ components:
         issued_by_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_by_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         voided_at:
           type: string
           format: date-time
@@ -169,6 +188,9 @@ components:
         invoice_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_invoice"
+            column: "invoice_id"
         amount:
           type: string
         reason:
@@ -186,10 +208,16 @@ components:
         issued_by_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_by_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         voided_at:
           type: string
           format: date-time
@@ -222,6 +250,9 @@ components:
         invoice_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_invoice"
+            column: "invoice_id"
         amount:
           type: string
         reason:
@@ -239,10 +270,16 @@ components:
         issued_by_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_by_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         voided_at:
           type: string
           format: date-time

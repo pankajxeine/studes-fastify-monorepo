@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class TerritoryService implements TerritoryController {
       public async listTerritory(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<TerritoryResponse[]>>> {
@@ -25,6 +47,15 @@ export class TerritoryService implements TerritoryController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.org_territory.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "orgTerritory",
+          attributes: [
+            "record_code",
+            "territory_id"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +64,8 @@ export class TerritoryService implements TerritoryController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +110,18 @@ export class TerritoryService implements TerritoryController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.org_territory.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "orgTerritory",
+          attributes: [
+            "record_code",
+            "territory_id"
+          ],
+        }
+      ]);
       const { territory_id } = (request?.params ?? {}) as { territory_id?: string | number }
       if (territory_id === undefined || territory_id === '') throw httpError(400, 'territory_id is required')
-      const row = await model.findByPk(territory_id)
+      const row = await model.findByPk(territory_id, { include })
       if (!row) {
         throw httpError(404, 'org_territory not found')
       }

@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: catalog_module
+x-sql-references:
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
 info:
   title: ModuleResponse API
   version: 1.0.0
@@ -116,6 +120,9 @@ components:
         application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         module_code:
           type: string
         name:
@@ -154,6 +161,9 @@ components:
         application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         module_code:
           type: string
         name:
@@ -201,6 +211,9 @@ components:
         application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         module_code:
           type: string
         name:

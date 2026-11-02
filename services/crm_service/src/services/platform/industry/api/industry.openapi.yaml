@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: platform_industry
+x-sql-references:
+  - column: "parent_industry_code"
+    table: "platform_industry"
+    key: "industry_code"
 info:
   title: IndustryResponse API
   version: 1.0.0
@@ -119,6 +123,9 @@ components:
         parent_industry_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_industry"
+            column: "industry_code"
         requires_kyc:
           type: boolean
           default: false
@@ -148,6 +155,9 @@ components:
         parent_industry_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_industry"
+            column: "industry_code"
         requires_kyc:
           type: boolean
           default: false
@@ -187,6 +197,9 @@ components:
         parent_industry_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_industry"
+            column: "industry_code"
         requires_kyc:
           type: boolean
           default: false

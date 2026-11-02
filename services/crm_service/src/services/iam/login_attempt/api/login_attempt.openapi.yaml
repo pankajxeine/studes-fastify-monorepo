@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: iam_login_attempt
+x-sql-references:
+  - column: "app_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: LoginAttemptResponse API
   version: 1.0.0
@@ -116,6 +120,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         username_entered:
           type: string
           maxLength: 254
@@ -166,6 +173,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         username_entered:
           type: string
           maxLength: 254
@@ -219,6 +229,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         username_entered:
           type: string
           maxLength: 254

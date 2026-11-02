@@ -55,10 +55,12 @@ function main() {
     throw new Error(`Enum SQL file not found: ${options.enumsFile}`)
   }
 
-  const sqlFiles = fs.readdirSync(modulesDir)
+  const allSqlFiles = fs.readdirSync(modulesDir)
     .filter((file) => file.toLowerCase().endsWith('.sql'))
     .sort((a, b) => a.localeCompare(b))
     .map((file) => path.join(modulesDir, file))
+
+  const sqlFiles = allSqlFiles
     .filter((file) => /\bcreate\s+table\b/i.test(fs.readFileSync(file, 'utf8')))
 
   if (sqlFiles.length === 0) throw new Error(`No SQL modules containing CREATE TABLE found in ${modulesDir}`)
@@ -74,6 +76,9 @@ function main() {
       '--out', serviceDir,
     ]
     if (options.enumsFile) args.push('--enums', path.resolve(process.cwd(), options.enumsFile))
+    for (const referenceSqlFile of allSqlFiles) {
+      if (referenceSqlFile !== sqlFile) args.push('--reference-sql', referenceSqlFile)
+    }
 
     console.log(`\n[${serviceName}]`)
     execFileSync(process.execPath, [tsxCliPath, ...args], { stdio: 'inherit' })

@@ -22,42 +22,30 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
 }
 {{/hasHttpErrors}}
 
-{{#hasForeignKeys}}
-function getBelongsToIncludes(model: any, schema: string) {
-  const associations = Object.values(model.associations ?? {}) as any[]
-  const byForeignKey = new Map<string, any>()
-
-  for (const association of associations) {
-    if (association.associationType !== 'BelongsTo') continue
-
-    const foreignKey = String(association.foreignKey ?? '')
-    const key = foreignKey
-      .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
-      .replace(/_?id$/i, '')
-      .toLowerCase()
-    if (!key) continue
-
-    const current = byForeignKey.get(key)
-    if (!current || String(association.as).toLowerCase() === key) {
-      byForeignKey.set(key, association)
+{{#hasReferenceIncludes}}
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
     }
-  }
-
-  return Array.from(byForeignKey.values()).map((association) => {
-    const target = association.target
-    const targetAttributes = target.rawAttributes ?? {}
-    const labelAttribute = ['name', 'title', 'username', 'code', 'firstName']
-      .find((attribute) => Object.prototype.hasOwnProperty.call(targetAttributes, attribute))
-    const attributes = ['id', ...(labelAttribute ? [labelAttribute] : [])]
 
     return {
-      model: target.schema(schema),
+      association: association.as,
+      model: association.target.schema(schema),
       as: association.as,
-      attributes,
+      attributes: ref.attributes,
     }
   })
 }
-{{/hasForeignKeys}}
+{{/hasReferenceIncludes}}
 
 export class {{ServiceName}} implements {{ControllerName}} {
 {{#methods}}
@@ -71,9 +59,16 @@ export class {{ServiceName}} implements {{ControllerName}} {
       const models = app.models;
       verifyDbModel(models);
       const model = models.{{modelKey}}.schema(schema!);
-{{#hasForeignKeys}}      const include = getBelongsToIncludes(model, schema!);
-{{/hasForeignKeys}}
 {{#isList}}
+{{#hasReferenceIncludes}}      const include = getIncludes(model, schema!, [
+{{#referenceIncludes}}        {
+          association: {{{associationJson}}},
+          attributes: [
+{{#attributes}}            {{{valueJson}}}{{#hasNext}},{{/hasNext}}
+{{/attributes}}          ],
+        }{{#hasNext}},{{/hasNext}}
+{{/referenceIncludes}}      ]);
+{{/hasReferenceIncludes}}
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -82,9 +77,9 @@ export class {{ServiceName}} implements {{ControllerName}} {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-{{#hasForeignKeys}}        include,
+{{#hasReferenceIncludes}}        include,
         distinct: true,
-{{/hasForeignKeys}}
+{{/hasReferenceIncludes}}
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,9 +96,18 @@ export class {{ServiceName}} implements {{ControllerName}} {
       const row = await model.create(toModelAttributes(input) as any)
       return toApiAttributes<{{returnType}}>(row.get({ plain: true }) as Record<string, unknown>)
 {{/isCreate}}{{#isRead}}
+{{#hasReferenceIncludes}}      const include = getIncludes(model, schema!, [
+{{#referenceIncludes}}        {
+          association: {{{associationJson}}},
+          attributes: [
+{{#attributes}}            {{{valueJson}}}{{#hasNext}},{{/hasNext}}
+{{/attributes}}          ],
+        }{{#hasNext}},{{/hasNext}}
+{{/referenceIncludes}}      ]);
+{{/hasReferenceIncludes}}
       const { {{primaryKey}} } = (request?.params ?? {}) as { {{primaryKey}}?: string | number }
       if ({{primaryKey}} === undefined || {{primaryKey}} === '') throw httpError(400, '{{primaryKey}} is required')
-      const row = await model.findByPk({{primaryKey}}{{#hasForeignKeys}}, { include }{{/hasForeignKeys}})
+      const row = await model.findByPk({{primaryKey}}{{#hasReferenceIncludes}}, { include }{{/hasReferenceIncludes}})
       if (!row) {
         throw httpError(404, '{{modelKey}} not found')
       }
@@ -111,7 +115,7 @@ export class {{ServiceName}} implements {{ControllerName}} {
 {{/isRead}}{{#isUpdate}}
       const { {{primaryKey}} } = (request?.params ?? {}) as { {{primaryKey}}?: string | number }
       if ({{primaryKey}} === undefined || {{primaryKey}} === '') throw httpError(400, '{{primaryKey}} is required')
-      const row = await model.findByPk({{primaryKey}}{{#hasForeignKeys}}, { include }{{/hasForeignKeys}})
+      const row = await model.findByPk({{primaryKey}})
       if (!row) {
         throw httpError(404, '{{modelKey}} not found')
       }

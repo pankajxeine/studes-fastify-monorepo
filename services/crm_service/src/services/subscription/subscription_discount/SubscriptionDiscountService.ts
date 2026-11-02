@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class SubscriptionDiscountService implements SubscriptionDiscountController {
       public async listSubscriptionDiscount(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<SubscriptionDiscountResponse[]>>> {
@@ -25,6 +47,22 @@ export class SubscriptionDiscountService implements SubscriptionDiscountControll
       const models = app.models;
       verifyDbModel(models);
       const model = models.subscription_subscription_discount.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "subscriptionSubscription",
+          attributes: [
+            "record_code",
+            "subscription_id"
+          ],
+        },
+        {
+          association: "commerceCoupon",
+          attributes: [
+            "record_code",
+            "coupon_id"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +71,8 @@ export class SubscriptionDiscountService implements SubscriptionDiscountControll
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +117,25 @@ export class SubscriptionDiscountService implements SubscriptionDiscountControll
       const models = app.models;
       verifyDbModel(models);
       const model = models.subscription_subscription_discount.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "subscriptionSubscription",
+          attributes: [
+            "record_code",
+            "subscription_id"
+          ],
+        },
+        {
+          association: "commerceCoupon",
+          attributes: [
+            "record_code",
+            "coupon_id"
+          ],
+        }
+      ]);
       const { subscription_discount_id } = (request?.params ?? {}) as { subscription_discount_id?: string | number }
       if (subscription_discount_id === undefined || subscription_discount_id === '') throw httpError(400, 'subscription_discount_id is required')
-      const row = await model.findByPk(subscription_discount_id)
+      const row = await model.findByPk(subscription_discount_id, { include })
       if (!row) {
         throw httpError(404, 'subscription_subscription_discount not found')
       }

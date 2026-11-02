@@ -1,5 +1,24 @@
 openapi: 3.0.0
 x-sql-table: partner_sales_agent
+x-sql-references:
+  - column: "app_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
+  - column: "country_code"
+    table: "platform_country"
+    key: "country_code"
+  - column: "territory_id"
+    table: "org_territory"
+    key: "territory_id"
+  - column: "branch_id"
+    table: "org_branch"
+    key: "branch_id"
+  - column: "parent_agent_id"
+    table: "partner_sales_agent"
+    key: "sales_agent_id"
+  - column: "payout_currency_code"
+    table: "platform_currency"
+    key: "currency_code"
 info:
   title: SalesAgentResponse API
   version: 1.0.0
@@ -127,6 +146,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         legal_name:
           type: string
         display_name:
@@ -138,18 +160,30 @@ components:
           nullable: true
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         territory_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_territory"
+            column: "territory_id"
         branch_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         parent_agent_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         tier:
           type: string
           maxLength: 10
@@ -164,6 +198,9 @@ components:
           maxLength: 40
         payout_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         payout_account_ref:
           type: string
           nullable: true
@@ -214,6 +251,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         legal_name:
           type: string
         display_name:
@@ -225,18 +265,30 @@ components:
           nullable: true
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         territory_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_territory"
+            column: "territory_id"
         branch_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         parent_agent_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         tier:
           type: string
           maxLength: 10
@@ -251,6 +303,9 @@ components:
           maxLength: 40
         payout_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         payout_account_ref:
           type: string
           nullable: true
@@ -302,6 +357,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         legal_name:
           type: string
         display_name:
@@ -313,18 +371,30 @@ components:
           nullable: true
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         territory_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_territory"
+            column: "territory_id"
         branch_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         parent_agent_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         tier:
           type: string
           maxLength: 10
@@ -339,6 +409,9 @@ components:
           maxLength: 40
         payout_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         payout_account_ref:
           type: string
           nullable: true

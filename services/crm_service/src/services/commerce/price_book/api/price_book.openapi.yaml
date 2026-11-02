@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: commerce_price_book
+x-sql-references:
+  - column: "currency_code"
+    table: "platform_currency"
+    key: "currency_code"
+  - column: "legal_entity_id"
+    table: "org_legal_entity"
+    key: "legal_entity_id"
 info:
   title: PriceBookResponse API
   version: 1.0.0
@@ -119,10 +126,16 @@ components:
           type: string
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         legal_entity_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         is_default:
           type: boolean
           default: false
@@ -156,10 +169,16 @@ components:
           type: string
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         legal_entity_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         is_default:
           type: boolean
           default: false
@@ -202,10 +221,16 @@ components:
           type: string
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         legal_entity_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         is_default:
           type: boolean
           default: false

@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: notify_template
+x-sql-references:
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
 info:
   title: TemplateResponse API
   version: 1.0.0
@@ -119,6 +123,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         category:
           type: string
           maxLength: 14
@@ -156,6 +163,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         category:
           type: string
           maxLength: 14
@@ -202,6 +212,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         category:
           type: string
           maxLength: 14

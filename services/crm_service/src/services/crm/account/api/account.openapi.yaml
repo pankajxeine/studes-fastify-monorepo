@@ -1,5 +1,27 @@
 openapi: 3.0.0
 x-sql-table: crm_account
+x-sql-references:
+  - column: "industry_code"
+    table: "platform_industry"
+    key: "industry_code"
+  - column: "country_code"
+    table: "platform_country"
+    key: "country_code"
+  - column: "owner_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
+  - column: "branch_id"
+    table: "org_branch"
+    key: "branch_id"
+  - column: "territory_id"
+    table: "org_territory"
+    key: "territory_id"
+  - column: "parent_account_id"
+    table: "crm_account"
+    key: "account_id"
+  - column: "sales_agent_id"
+    table: "partner_sales_agent"
+    key: "sales_agent_id"
 info:
   title: AccountResponse API
   version: 1.0.0
@@ -127,8 +149,14 @@ components:
         industry_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_industry"
+            column: "industry_code"
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         tax_id:
           type: string
           nullable: true
@@ -145,22 +173,37 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         branch_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         territory_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_territory"
+            column: "territory_id"
         sales_agent_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         parent_account_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
 
     AccountUpdateRequest:
       type: object
@@ -196,8 +239,14 @@ components:
         industry_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_industry"
+            column: "industry_code"
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         tax_id:
           type: string
           nullable: true
@@ -214,22 +263,37 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         branch_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         territory_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_territory"
+            column: "territory_id"
         sales_agent_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         parent_account_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
 
     AccountResponse:
       type: object
@@ -266,8 +330,14 @@ components:
         industry_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_industry"
+            column: "industry_code"
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         tax_id:
           type: string
           nullable: true
@@ -284,22 +354,37 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         branch_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         territory_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_territory"
+            column: "territory_id"
         sales_agent_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         parent_account_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         created_at:
           type: string
           format: date-time

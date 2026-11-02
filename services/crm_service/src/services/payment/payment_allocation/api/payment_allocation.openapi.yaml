@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: payment_payment_allocation
+x-sql-references:
+  - column: "payment_id"
+    table: "payment_payment"
+    key: "payment_id"
+  - column: "invoice_id"
+    table: "billing_invoice"
+    key: "invoice_id"
+  - column: "reversal_of_id"
+    table: "payment_payment_allocation"
+    key: "payment_allocation_id"
 info:
   title: PaymentAllocationResponse API
   version: 1.0.0
@@ -116,15 +126,24 @@ components:
         payment_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_payment"
+            column: "payment_id"
         invoice_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_invoice"
+            column: "invoice_id"
         amount:
           type: string
         reversal_of_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_payment_allocation"
+            column: "payment_allocation_id"
         allocated_at:
           type: string
           format: date-time
@@ -147,15 +166,24 @@ components:
         payment_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_payment"
+            column: "payment_id"
         invoice_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_invoice"
+            column: "invoice_id"
         amount:
           type: string
         reversal_of_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_payment_allocation"
+            column: "payment_allocation_id"
         allocated_at:
           type: string
           format: date-time
@@ -185,15 +213,24 @@ components:
         payment_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_payment"
+            column: "payment_id"
         invoice_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_invoice"
+            column: "invoice_id"
         amount:
           type: string
         reversal_of_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_payment_allocation"
+            column: "payment_allocation_id"
         allocated_at:
           type: string
           format: date-time

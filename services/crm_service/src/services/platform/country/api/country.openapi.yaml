@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: platform_country
+x-sql-references:
+  - column: "default_currency_code"
+    table: "platform_currency"
+    key: "currency_code"
 info:
   title: CountryResponse API
   version: 1.0.0
@@ -127,6 +131,9 @@ components:
         default_currency_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         is_active:
           type: boolean
           default: true
@@ -156,6 +163,9 @@ components:
         default_currency_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         is_active:
           type: boolean
           default: true
@@ -194,6 +204,9 @@ components:
         default_currency_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         is_active:
           type: boolean
           default: true

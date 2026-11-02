@@ -1,5 +1,27 @@
 openapi: 3.0.0
 x-sql-table: crm_opportunity
+x-sql-references:
+  - column: "account_id"
+    table: "crm_account"
+    key: "account_id"
+  - column: "lead_id"
+    table: "crm_lead"
+    key: "lead_id"
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
+  - column: "currency_code"
+    table: "platform_currency"
+    key: "currency_code"
+  - column: "owner_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
+  - column: "branch_id"
+    table: "org_branch"
+    key: "branch_id"
+  - column: "sales_agent_id"
+    table: "partner_sales_agent"
+    key: "sales_agent_id"
 info:
   title: OpportunityResponse API
   version: 1.0.0
@@ -120,15 +142,24 @@ components:
         account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         lead_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_lead"
+            column: "lead_id"
         name:
           type: string
         application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         deal_type:
           type: string
           maxLength: 12
@@ -142,6 +173,9 @@ components:
           nullable: true
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         probability:
           type: string
           default: 10
@@ -153,14 +187,23 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         sales_agent_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         branch_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         lost_reason:
           type: string
           nullable: true
@@ -196,15 +239,24 @@ components:
         account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         lead_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_lead"
+            column: "lead_id"
         name:
           type: string
         application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         deal_type:
           type: string
           maxLength: 12
@@ -218,6 +270,9 @@ components:
           nullable: true
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         probability:
           type: string
           default: 10
@@ -229,14 +284,23 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         sales_agent_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         branch_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         lost_reason:
           type: string
           nullable: true
@@ -275,15 +339,24 @@ components:
         account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         lead_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_lead"
+            column: "lead_id"
         name:
           type: string
         application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         deal_type:
           type: string
           maxLength: 12
@@ -297,6 +370,9 @@ components:
           nullable: true
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         probability:
           type: string
           default: 10
@@ -308,14 +384,23 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         sales_agent_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         branch_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         lost_reason:
           type: string
           nullable: true

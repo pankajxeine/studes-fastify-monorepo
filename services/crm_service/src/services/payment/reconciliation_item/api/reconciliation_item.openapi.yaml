@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: payment_reconciliation_item
+x-sql-references:
+  - column: "reconciliation_batch_id"
+    table: "payment_reconciliation_batch"
+    key: "reconciliation_batch_id"
+  - column: "payment_id"
+    table: "payment_payment"
+    key: "payment_id"
 info:
   title: ReconciliationItemResponse API
   version: 1.0.0
@@ -117,6 +124,9 @@ components:
         reconciliation_batch_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_reconciliation_batch"
+            column: "reconciliation_batch_id"
         gateway_payment_ref:
           type: string
           maxLength: 100
@@ -124,6 +134,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_payment"
+            column: "payment_id"
         amount:
           type: string
         fee_amount:
@@ -151,6 +164,9 @@ components:
         reconciliation_batch_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_reconciliation_batch"
+            column: "reconciliation_batch_id"
         gateway_payment_ref:
           type: string
           maxLength: 100
@@ -158,6 +174,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_payment"
+            column: "payment_id"
         amount:
           type: string
         fee_amount:
@@ -192,6 +211,9 @@ components:
         reconciliation_batch_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_reconciliation_batch"
+            column: "reconciliation_batch_id"
         gateway_payment_ref:
           type: string
           maxLength: 100
@@ -199,6 +221,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "payment_payment"
+            column: "payment_id"
         amount:
           type: string
         fee_amount:

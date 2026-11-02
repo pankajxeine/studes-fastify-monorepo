@@ -65,6 +65,7 @@ To generate YAML for every table module in a service's `sql/modules` directory, 
 | `--service <name>` | Required service group under `src/services`. |
 | `--out <service-dir>` | Required service root directory. |
 | `--enums <file>` | Optional SQL file containing enum definitions. Defaults to `enums.sql` beside the schema file when present. |
+| `--reference-sql <file>` | Optional SQL file to scan for deferred `ALTER TABLE ... FOREIGN KEY` constraints. Repeatable. |
 | `--table <name>` | Generate only the named table. Without it, generate specs for every parsed table. |
 | `--help`, `-h` | Print usage and options. |
 
@@ -83,9 +84,14 @@ npm run openapi:sql -- --sql services/school_service/sql/modules/org.sql --servi
 # Supply enum definitions from a separate file
 npm run openapi:sql -- --sql path/to/schema.sql --enums path/to/enums.sql --service org --out services/school_service
 
+# Include deferred foreign-key constraints from a separate SQL file
+npm run openapi:sql -- --sql path/to/schema.sql --reference-sql path/to/deferred_fks.sql --service org --out services/school_service
+
 # Print usage
 npm run openapi:sql -- --help
 ```
+
+Generated schemas retain each foreign-key target as `x-reference` on the source column and list the table's references in the root `x-sql-references` extension. The service template uses the model's `belongsTo` associations in GET list and detail queries.
 
 Generated files are written under `<service-dir>/src/services/<service>/<table>/api/<table>.openapi.yaml`.
 
@@ -118,4 +124,3 @@ npm run entities:gen -- --sql path/to/schema.sql --out services/example/src/enti
 # Print usage
 npm run entities:gen -- --help
 ```
-

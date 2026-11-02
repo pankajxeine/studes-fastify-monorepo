@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: crm_campaign
+x-sql-references:
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
+  - column: "currency_code"
+    table: "platform_currency"
+    key: "currency_code"
+  - column: "owner_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: CampaignResponse API
   version: 1.0.0
@@ -125,6 +135,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         start_date:
           type: string
           format: date
@@ -138,10 +151,16 @@ components:
         currency_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         owner_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
 
     CampaignUpdateRequest:
       type: object
@@ -168,6 +187,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         start_date:
           type: string
           format: date
@@ -181,10 +203,16 @@ components:
         currency_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         owner_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
 
     CampaignResponse:
       type: object
@@ -217,6 +245,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         start_date:
           type: string
           format: date
@@ -230,10 +261,16 @@ components:
         currency_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         owner_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         created_at:
           type: string
           format: date-time

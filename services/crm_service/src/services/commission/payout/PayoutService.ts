@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class PayoutService implements PayoutController {
       public async listPayout(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<PayoutResponse[]>>> {
@@ -25,6 +47,29 @@ export class PayoutService implements PayoutController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commission_payout.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "partnerSalesAgent",
+          attributes: [
+            "record_code",
+            "sales_agent_id"
+          ],
+        },
+        {
+          association: "platformCurrency",
+          attributes: [
+            "record_code",
+            "currency_code"
+          ],
+        },
+        {
+          association: "iamAppUser",
+          attributes: [
+            "record_code",
+            "app_user_id"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +78,8 @@ export class PayoutService implements PayoutController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +124,32 @@ export class PayoutService implements PayoutController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commission_payout.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "partnerSalesAgent",
+          attributes: [
+            "record_code",
+            "sales_agent_id"
+          ],
+        },
+        {
+          association: "platformCurrency",
+          attributes: [
+            "record_code",
+            "currency_code"
+          ],
+        },
+        {
+          association: "iamAppUser",
+          attributes: [
+            "record_code",
+            "app_user_id"
+          ],
+        }
+      ]);
       const { payout_id } = (request?.params ?? {}) as { payout_id?: string | number }
       if (payout_id === undefined || payout_id === '') throw httpError(400, 'payout_id is required')
-      const row = await model.findByPk(payout_id)
+      const row = await model.findByPk(payout_id, { include })
       if (!row) {
         throw httpError(404, 'commission_payout not found')
       }

@@ -1,5 +1,33 @@
 openapi: 3.0.0
 x-sql-table: support_ticket
+x-sql-references:
+  - column: "tenant_id"
+    table: "tenancy_tenant"
+    key: "tenant_id"
+  - column: "account_id"
+    table: "crm_account"
+    key: "account_id"
+  - column: "contact_id"
+    table: "crm_contact"
+    key: "contact_id"
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
+  - column: "module_id"
+    table: "catalog_module"
+    key: "module_id"
+  - column: "queue_id"
+    table: "support_queue"
+    key: "queue_id"
+  - column: "assignee_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
+  - column: "sla_policy_id"
+    table: "support_sla_policy"
+    key: "sla_policy_id"
+  - column: "parent_ticket_id"
+    table: "support_ticket"
+    key: "ticket_id"
 info:
   title: TicketResponse API
   version: 1.0.0
@@ -126,24 +154,42 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         contact_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_contact"
+            column: "contact_id"
         application_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         module_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         queue_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_queue"
+            column: "queue_id"
         category:
           type: string
         subject:
@@ -163,9 +209,15 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         sla_policy_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_sla_policy"
+            column: "sla_policy_id"
         first_response_due_at:
           type: string
           format: date-time
@@ -202,6 +254,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "support_ticket"
+            column: "ticket_id"
         external_ref:
           type: string
           nullable: true
@@ -245,24 +300,42 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         contact_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_contact"
+            column: "contact_id"
         application_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         module_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         queue_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_queue"
+            column: "queue_id"
         category:
           type: string
         subject:
@@ -282,9 +355,15 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         sla_policy_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_sla_policy"
+            column: "sla_policy_id"
         first_response_due_at:
           type: string
           format: date-time
@@ -321,6 +400,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "support_ticket"
+            column: "ticket_id"
         external_ref:
           type: string
           nullable: true
@@ -364,24 +446,42 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         contact_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "crm_contact"
+            column: "contact_id"
         application_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         module_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         queue_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_queue"
+            column: "queue_id"
         category:
           type: string
         subject:
@@ -401,9 +501,15 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         sla_policy_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_sla_policy"
+            column: "sla_policy_id"
         first_response_due_at:
           type: string
           format: date-time
@@ -440,6 +546,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "support_ticket"
+            column: "ticket_id"
         external_ref:
           type: string
           nullable: true

@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: subscription_subscription_discount
+x-sql-references:
+  - column: "subscription_id"
+    table: "subscription_subscription"
+    key: "subscription_id"
+  - column: "coupon_id"
+    table: "commerce_coupon"
+    key: "coupon_id"
 info:
   title: SubscriptionDiscountResponse API
   version: 1.0.0
@@ -115,9 +122,15 @@ components:
         subscription_id:
           type: string
           format: uuid
+          x-reference:
+            table: "subscription_subscription"
+            column: "subscription_id"
         coupon_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_coupon"
+            column: "coupon_id"
         applied_at:
           type: string
           format: date-time
@@ -138,9 +151,15 @@ components:
         subscription_id:
           type: string
           format: uuid
+          x-reference:
+            table: "subscription_subscription"
+            column: "subscription_id"
         coupon_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_coupon"
+            column: "coupon_id"
         applied_at:
           type: string
           format: date-time
@@ -169,9 +188,15 @@ components:
         subscription_id:
           type: string
           format: uuid
+          x-reference:
+            table: "subscription_subscription"
+            column: "subscription_id"
         coupon_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_coupon"
+            column: "coupon_id"
         applied_at:
           type: string
           format: date-time

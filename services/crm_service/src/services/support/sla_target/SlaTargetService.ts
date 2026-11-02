@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class SlaTargetService implements SlaTargetController {
       public async listSlaTarget(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<SlaTargetResponse[]>>> {
@@ -25,6 +47,15 @@ export class SlaTargetService implements SlaTargetController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.support_sla_target.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "supportSlaPolicy",
+          attributes: [
+            "record_code",
+            "sla_policy_id"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +64,8 @@ export class SlaTargetService implements SlaTargetController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +110,18 @@ export class SlaTargetService implements SlaTargetController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.support_sla_target.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "supportSlaPolicy",
+          attributes: [
+            "record_code",
+            "sla_policy_id"
+          ],
+        }
+      ]);
       const { sla_target_id } = (request?.params ?? {}) as { sla_target_id?: string | number }
       if (sla_target_id === undefined || sla_target_id === '') throw httpError(400, 'sla_target_id is required')
-      const row = await model.findByPk(sla_target_id)
+      const row = await model.findByPk(sla_target_id, { include })
       if (!row) {
         throw httpError(404, 'support_sla_target not found')
       }

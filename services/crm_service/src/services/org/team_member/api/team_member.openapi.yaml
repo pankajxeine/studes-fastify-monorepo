@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: org_team_member
+x-sql-references:
+  - column: "team_id"
+    table: "org_team"
+    key: "team_id"
+  - column: "app_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: TeamMemberResponse API
   version: 1.0.0
@@ -115,9 +122,15 @@ components:
         team_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_team"
+            column: "team_id"
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         member_role:
           type: string
           maxLength: 10
@@ -143,9 +156,15 @@ components:
         team_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_team"
+            column: "team_id"
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         member_role:
           type: string
           maxLength: 10
@@ -180,9 +199,15 @@ components:
         team_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_team"
+            column: "team_id"
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         member_role:
           type: string
           maxLength: 10

@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: org_team
+x-sql-references:
+  - column: "branch_id"
+    table: "org_branch"
+    key: "branch_id"
+  - column: "lead_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: TeamResponse API
   version: 1.0.0
@@ -124,10 +131,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         lead_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         is_active:
           type: boolean
           default: true
@@ -154,10 +167,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         lead_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         is_active:
           type: boolean
           default: true
@@ -193,10 +212,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         lead_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         is_active:
           type: boolean
           default: true

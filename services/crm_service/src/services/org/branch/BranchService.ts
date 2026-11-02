@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class BranchService implements BranchController {
       public async listBranch(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<BranchResponse[]>>> {
@@ -25,6 +47,43 @@ export class BranchService implements BranchController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.org_branch.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "orgLegalEntity",
+          attributes: [
+            "record_code",
+            "legal_entity_id"
+          ],
+        },
+        {
+          association: "orgTerritory",
+          attributes: [
+            "record_code",
+            "territory_id"
+          ],
+        },
+        {
+          association: "platformCountry",
+          attributes: [
+            "record_code",
+            "country_code"
+          ],
+        },
+        {
+          association: "platformCalendar",
+          attributes: [
+            "record_code",
+            "calendar_id"
+          ],
+        },
+        {
+          association: "iamAppUser",
+          attributes: [
+            "record_code",
+            "app_user_id"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +92,8 @@ export class BranchService implements BranchController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +138,46 @@ export class BranchService implements BranchController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.org_branch.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "orgLegalEntity",
+          attributes: [
+            "record_code",
+            "legal_entity_id"
+          ],
+        },
+        {
+          association: "orgTerritory",
+          attributes: [
+            "record_code",
+            "territory_id"
+          ],
+        },
+        {
+          association: "platformCountry",
+          attributes: [
+            "record_code",
+            "country_code"
+          ],
+        },
+        {
+          association: "platformCalendar",
+          attributes: [
+            "record_code",
+            "calendar_id"
+          ],
+        },
+        {
+          association: "iamAppUser",
+          attributes: [
+            "record_code",
+            "app_user_id"
+          ],
+        }
+      ]);
       const { branch_id } = (request?.params ?? {}) as { branch_id?: string | number }
       if (branch_id === undefined || branch_id === '') throw httpError(400, 'branch_id is required')
-      const row = await model.findByPk(branch_id)
+      const row = await model.findByPk(branch_id, { include })
       if (!row) {
         throw httpError(404, 'org_branch not found')
       }

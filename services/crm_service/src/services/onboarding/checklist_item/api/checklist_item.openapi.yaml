@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: onboarding_checklist_item
+x-sql-references:
+  - column: "request_id"
+    table: "onboarding_onboarding_request"
+    key: "request_id"
+  - column: "completed_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: ChecklistItemResponse API
   version: 1.0.0
@@ -116,6 +123,9 @@ components:
         request_id:
           type: string
           format: uuid
+          x-reference:
+            table: "onboarding_onboarding_request"
+            column: "request_id"
         item_code:
           type: string
         title:
@@ -131,6 +141,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         completed_at:
           type: string
           format: date-time
@@ -155,6 +168,9 @@ components:
         request_id:
           type: string
           format: uuid
+          x-reference:
+            table: "onboarding_onboarding_request"
+            column: "request_id"
         item_code:
           type: string
         title:
@@ -170,6 +186,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         completed_at:
           type: string
           format: date-time
@@ -200,6 +219,9 @@ components:
         request_id:
           type: string
           format: uuid
+          x-reference:
+            table: "onboarding_onboarding_request"
+            column: "request_id"
         item_code:
           type: string
         title:
@@ -215,6 +237,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         completed_at:
           type: string
           format: date-time

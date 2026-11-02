@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: billing_dunning_run
+x-sql-references:
+  - column: "invoice_id"
+    table: "billing_invoice"
+    key: "invoice_id"
 info:
   title: DunningRunResponse API
   version: 1.0.0
@@ -116,6 +120,9 @@ components:
         invoice_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_invoice"
+            column: "invoice_id"
         step_no:
           type: integer
           format: int32
@@ -142,6 +149,9 @@ components:
         invoice_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_invoice"
+            column: "invoice_id"
         step_no:
           type: integer
           format: int32
@@ -176,6 +186,9 @@ components:
         invoice_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_invoice"
+            column: "invoice_id"
         step_no:
           type: integer
           format: int32

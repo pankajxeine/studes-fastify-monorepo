@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: iam_privileged_access_request
+x-sql-references:
+  - column: "app_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
+  - column: "role_code"
+    table: "iam_role"
+    key: "role_code"
+  - column: "decided_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: PrivilegedAccessRequestResponse API
   version: 1.0.0
@@ -117,8 +127,14 @@ components:
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         role_code:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         scope_type:
           type: string
           default: "global"
@@ -145,6 +161,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         decided_at:
           type: string
           format: date-time
@@ -176,8 +195,14 @@ components:
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         role_code:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         scope_type:
           type: string
           default: "global"
@@ -204,6 +229,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         decided_at:
           type: string
           format: date-time
@@ -239,8 +267,14 @@ components:
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         role_code:
           type: string
+          x-reference:
+            table: "iam_role"
+            column: "role_code"
         scope_type:
           type: string
           default: "global"
@@ -267,6 +301,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         decided_at:
           type: string
           format: date-time

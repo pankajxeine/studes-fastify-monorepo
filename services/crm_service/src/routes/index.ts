@@ -34,6 +34,12 @@ import CommissionPlanRoutes from './commission/commission_plan.router'
 import CommissionRuleRoutes from './commission/commission_rule.router'
 import PayoutRoutes from './commission/payout.router'
 import CommonRoutes from './common/common.router'
+import DomainsRouteRoutes from './cpanel_router/domains_route.router'
+import MasterPasswordsRoutes from './cpanel_router/master_passwords.router'
+import MigrationsDetailsRoutes from './cpanel_router/migrations_details.router'
+import ProvisioningRunsRoutes from './cpanel_router/provisioning_runs.router'
+import SkeletonDbDetailsRoutes from './cpanel_router/skeleton_db_details.router'
+import TenantRegistrationsRoutes from './cpanel_router/tenant_registrations.router'
 import AccountRoutes from './crm/account.router'
 import ActivityRoutes from './crm/activity.router'
 import CampaignRoutes from './crm/campaign.router'
@@ -181,6 +187,12 @@ export default async function registerRoutes(app: FastifyInstance) {
   await app.register(CommissionRuleRoutes)
   await app.register(PayoutRoutes)
   await app.register(CommonRoutes)
+  await app.register(DomainsRouteRoutes)
+  await app.register(MasterPasswordsRoutes)
+  await app.register(MigrationsDetailsRoutes)
+  await app.register(ProvisioningRunsRoutes)
+  await app.register(SkeletonDbDetailsRoutes)
+  await app.register(TenantRegistrationsRoutes)
   await app.register(AccountRoutes)
   await app.register(ActivityRoutes)
   await app.register(CampaignRoutes)

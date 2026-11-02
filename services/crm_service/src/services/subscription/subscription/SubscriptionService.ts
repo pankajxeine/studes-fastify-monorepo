@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class SubscriptionService implements SubscriptionController {
       public async listSubscription(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<SubscriptionResponse[]>>> {
@@ -25,6 +47,50 @@ export class SubscriptionService implements SubscriptionController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.subscription_subscription.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "tenancyTenantApplication",
+          attributes: [
+            "record_code",
+            "tenant_application_id"
+          ],
+        },
+        {
+          association: "billingBillingAccount",
+          attributes: [
+            "record_code",
+            "billing_account_id"
+          ],
+        },
+        {
+          association: "commercePlanVersion",
+          attributes: [
+            "record_code",
+            "plan_version_id"
+          ],
+        },
+        {
+          association: "commercePlanPrice",
+          attributes: [
+            "record_code",
+            "plan_price_id"
+          ],
+        },
+        {
+          association: "crmQuote",
+          attributes: [
+            "record_code",
+            "quote_id"
+          ],
+        },
+        {
+          association: "partnerSalesAgent",
+          attributes: [
+            "record_code",
+            "sales_agent_id"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +99,8 @@ export class SubscriptionService implements SubscriptionController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +145,53 @@ export class SubscriptionService implements SubscriptionController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.subscription_subscription.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "tenancyTenantApplication",
+          attributes: [
+            "record_code",
+            "tenant_application_id"
+          ],
+        },
+        {
+          association: "billingBillingAccount",
+          attributes: [
+            "record_code",
+            "billing_account_id"
+          ],
+        },
+        {
+          association: "commercePlanVersion",
+          attributes: [
+            "record_code",
+            "plan_version_id"
+          ],
+        },
+        {
+          association: "commercePlanPrice",
+          attributes: [
+            "record_code",
+            "plan_price_id"
+          ],
+        },
+        {
+          association: "crmQuote",
+          attributes: [
+            "record_code",
+            "quote_id"
+          ],
+        },
+        {
+          association: "partnerSalesAgent",
+          attributes: [
+            "record_code",
+            "sales_agent_id"
+          ],
+        }
+      ]);
       const { subscription_id } = (request?.params ?? {}) as { subscription_id?: string | number }
       if (subscription_id === undefined || subscription_id === '') throw httpError(400, 'subscription_id is required')
-      const row = await model.findByPk(subscription_id)
+      const row = await model.findByPk(subscription_id, { include })
       if (!row) {
         throw httpError(404, 'subscription_subscription not found')
       }

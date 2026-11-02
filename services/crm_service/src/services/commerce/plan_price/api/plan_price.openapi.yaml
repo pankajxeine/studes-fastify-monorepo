@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: commerce_plan_price
+x-sql-references:
+  - column: "plan_version_id"
+    table: "commerce_plan_version"
+    key: "plan_version_id"
+  - column: "price_book_id"
+    table: "commerce_price_book"
+    key: "price_book_id"
 info:
   title: PlanPriceResponse API
   version: 1.0.0
@@ -118,9 +125,15 @@ components:
         plan_version_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_plan_version"
+            column: "plan_version_id"
         price_book_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_price_book"
+            column: "price_book_id"
         billing_period:
           type: string
           maxLength: 10
@@ -154,9 +167,15 @@ components:
         plan_version_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_plan_version"
+            column: "plan_version_id"
         price_book_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_price_book"
+            column: "price_book_id"
         billing_period:
           type: string
           maxLength: 10
@@ -199,9 +218,15 @@ components:
         plan_version_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_plan_version"
+            column: "plan_version_id"
         price_book_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_price_book"
+            column: "price_book_id"
         billing_period:
           type: string
           maxLength: 10

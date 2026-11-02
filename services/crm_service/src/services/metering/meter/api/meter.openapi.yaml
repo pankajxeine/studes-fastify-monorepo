@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: metering_meter
+x-sql-references:
+  - column: "feature_id"
+    table: "catalog_feature"
+    key: "feature_id"
 info:
   title: MeterResponse API
   version: 1.0.0
@@ -116,6 +120,9 @@ components:
         feature_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         meter_code:
           type: string
         aggregation:
@@ -141,6 +148,9 @@ components:
         feature_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         meter_code:
           type: string
         aggregation:
@@ -176,6 +186,9 @@ components:
         feature_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         meter_code:
           type: string
         aggregation:

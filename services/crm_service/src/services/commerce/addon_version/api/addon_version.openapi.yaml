@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: commerce_addon_version
+x-sql-references:
+  - column: "addon_id"
+    table: "commerce_addon"
+    key: "addon_id"
 info:
   title: AddonVersionResponse API
   version: 1.0.0
@@ -115,6 +119,9 @@ components:
         addon_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_addon"
+            column: "addon_id"
         version_no:
           type: integer
           format: int32
@@ -144,6 +151,9 @@ components:
         addon_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_addon"
+            column: "addon_id"
         version_no:
           type: integer
           format: int32
@@ -182,6 +192,9 @@ components:
         addon_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commerce_addon"
+            column: "addon_id"
         version_no:
           type: integer
           format: int32

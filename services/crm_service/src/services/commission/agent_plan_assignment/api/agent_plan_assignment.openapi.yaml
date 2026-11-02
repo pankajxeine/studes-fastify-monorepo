@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: commission_agent_plan_assignment
+x-sql-references:
+  - column: "sales_agent_id"
+    table: "partner_sales_agent"
+    key: "sales_agent_id"
+  - column: "commission_plan_id"
+    table: "commission_commission_plan"
+    key: "commission_plan_id"
 info:
   title: AgentPlanAssignmentResponse API
   version: 1.0.0
@@ -116,9 +123,15 @@ components:
         sales_agent_id:
           type: string
           format: uuid
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         commission_plan_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commission_commission_plan"
+            column: "commission_plan_id"
         valid_from:
           type: string
           format: date
@@ -139,9 +152,15 @@ components:
         sales_agent_id:
           type: string
           format: uuid
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         commission_plan_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commission_commission_plan"
+            column: "commission_plan_id"
         valid_from:
           type: string
           format: date
@@ -171,9 +190,15 @@ components:
         sales_agent_id:
           type: string
           format: uuid
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         commission_plan_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commission_commission_plan"
+            column: "commission_plan_id"
         valid_from:
           type: string
           format: date

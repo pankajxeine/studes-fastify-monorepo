@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: commerce_plan
+x-sql-references:
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
 info:
   title: PlanResponse API
   version: 1.0.0
@@ -117,6 +121,9 @@ components:
         application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         plan_code:
           type: string
         name:
@@ -151,6 +158,9 @@ components:
         application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         plan_code:
           type: string
         name:
@@ -195,6 +205,9 @@ components:
         application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         plan_code:
           type: string
         name:

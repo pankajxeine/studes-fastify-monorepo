@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: entitlement_entitlement_snapshot
+x-sql-references:
+  - column: "tenant_application_id"
+    table: "tenancy_tenant_application"
+    key: "tenant_application_id"
 info:
   title: EntitlementSnapshotResponse API
   version: 1.0.0
@@ -120,6 +124,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         version:
           type: integer
           format: int64
@@ -153,6 +160,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         version:
           type: integer
           format: int64
@@ -195,6 +205,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         version:
           type: integer
           format: int64

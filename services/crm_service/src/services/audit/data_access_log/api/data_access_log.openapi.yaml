@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: audit_data_access_log
+x-sql-references:
+  - column: "app_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: DataAccessLogResponse API
   version: 1.0.0
@@ -116,6 +120,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         tenant_id:
           type: string
           format: uuid
@@ -152,6 +159,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         tenant_id:
           type: string
           format: uuid
@@ -193,6 +203,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         tenant_id:
           type: string
           format: uuid

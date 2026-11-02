@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class EntitlementGrantService implements EntitlementGrantController {
       public async listEntitlementGrant(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<EntitlementGrantResponse[]>>> {
@@ -25,6 +47,29 @@ export class EntitlementGrantService implements EntitlementGrantController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.entitlement_entitlement_grant.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "tenancyTenantApplication",
+          attributes: [
+            "record_code",
+            "tenant_application_id"
+          ],
+        },
+        {
+          association: "catalogModule",
+          attributes: [
+            "record_code",
+            "module_id"
+          ],
+        },
+        {
+          association: "catalogFeature",
+          attributes: [
+            "record_code",
+            "feature_id"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +78,8 @@ export class EntitlementGrantService implements EntitlementGrantController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +124,32 @@ export class EntitlementGrantService implements EntitlementGrantController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.entitlement_entitlement_grant.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "tenancyTenantApplication",
+          attributes: [
+            "record_code",
+            "tenant_application_id"
+          ],
+        },
+        {
+          association: "catalogModule",
+          attributes: [
+            "record_code",
+            "module_id"
+          ],
+        },
+        {
+          association: "catalogFeature",
+          attributes: [
+            "record_code",
+            "feature_id"
+          ],
+        }
+      ]);
       const { entitlement_grant_id } = (request?.params ?? {}) as { entitlement_grant_id?: string | number }
       if (entitlement_grant_id === undefined || entitlement_grant_id === '') throw httpError(400, 'entitlement_grant_id is required')
-      const row = await model.findByPk(entitlement_grant_id)
+      const row = await model.findByPk(entitlement_grant_id, { include })
       if (!row) {
         throw httpError(404, 'entitlement_entitlement_grant not found')
       }

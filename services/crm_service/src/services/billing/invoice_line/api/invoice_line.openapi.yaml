@@ -1,5 +1,27 @@
 openapi: 3.0.0
 x-sql-table: billing_invoice_line
+x-sql-references:
+  - column: "invoice_id"
+    table: "billing_invoice"
+    key: "invoice_id"
+  - column: "plan_price_id"
+    table: "commerce_plan_price"
+    key: "plan_price_id"
+  - column: "addon_price_id"
+    table: "commerce_addon_price"
+    key: "addon_price_id"
+  - column: "subscription_item_id"
+    table: "subscription_subscription_item"
+    key: "subscription_item_id"
+  - column: "feature_id"
+    table: "catalog_feature"
+    key: "feature_id"
+  - column: "coupon_id"
+    table: "commerce_coupon"
+    key: "coupon_id"
+  - column: "tax_rate_id"
+    table: "platform_tax_rate"
+    key: "tax_rate_id"
 info:
   title: InvoiceLineResponse API
   version: 1.0.0
@@ -118,6 +140,9 @@ components:
         invoice_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_invoice"
+            column: "invoice_id"
         line_no:
           type: integer
           format: int32
@@ -130,22 +155,37 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan_price"
+            column: "plan_price_id"
         addon_price_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_addon_price"
+            column: "addon_price_id"
         subscription_item_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "subscription_subscription_item"
+            column: "subscription_item_id"
         feature_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         coupon_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_coupon"
+            column: "coupon_id"
         period_start:
           type: string
           format: date-time
@@ -167,6 +207,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "platform_tax_rate"
+            column: "tax_rate_id"
         tax_rate:
           type: string
           default: 0
@@ -203,6 +246,9 @@ components:
         invoice_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_invoice"
+            column: "invoice_id"
         line_no:
           type: integer
           format: int32
@@ -215,22 +261,37 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan_price"
+            column: "plan_price_id"
         addon_price_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_addon_price"
+            column: "addon_price_id"
         subscription_item_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "subscription_subscription_item"
+            column: "subscription_item_id"
         feature_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         coupon_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_coupon"
+            column: "coupon_id"
         period_start:
           type: string
           format: date-time
@@ -252,6 +313,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "platform_tax_rate"
+            column: "tax_rate_id"
         tax_rate:
           type: string
           default: 0
@@ -288,6 +352,9 @@ components:
         invoice_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_invoice"
+            column: "invoice_id"
         line_no:
           type: integer
           format: int32
@@ -300,22 +367,37 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan_price"
+            column: "plan_price_id"
         addon_price_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_addon_price"
+            column: "addon_price_id"
         subscription_item_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "subscription_subscription_item"
+            column: "subscription_item_id"
         feature_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         coupon_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_coupon"
+            column: "coupon_id"
         period_start:
           type: string
           format: date-time
@@ -337,6 +419,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "platform_tax_rate"
+            column: "tax_rate_id"
         tax_rate:
           type: string
           default: 0

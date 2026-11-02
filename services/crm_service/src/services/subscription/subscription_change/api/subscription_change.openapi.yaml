@@ -1,5 +1,18 @@
 openapi: 3.0.0
 x-sql-table: subscription_subscription_change
+x-sql-references:
+  - column: "subscription_id"
+    table: "subscription_subscription"
+    key: "subscription_id"
+  - column: "from_plan_version_id"
+    table: "commerce_plan_version"
+    key: "plan_version_id"
+  - column: "to_plan_version_id"
+    table: "commerce_plan_version"
+    key: "plan_version_id"
+  - column: "requested_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: SubscriptionChangeResponse API
   version: 1.0.0
@@ -115,6 +128,9 @@ components:
         subscription_id:
           type: string
           format: uuid
+          x-reference:
+            table: "subscription_subscription"
+            column: "subscription_id"
         change_type:
           type: string
           maxLength: 16
@@ -122,10 +138,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan_version"
+            column: "plan_version_id"
         to_plan_version_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan_version"
+            column: "plan_version_id"
         from_quantity:
           type: integer
           format: int32
@@ -155,6 +177,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
 
     SubscriptionChangeUpdateRequest:
       type: object
@@ -176,6 +201,9 @@ components:
         subscription_id:
           type: string
           format: uuid
+          x-reference:
+            table: "subscription_subscription"
+            column: "subscription_id"
         change_type:
           type: string
           maxLength: 16
@@ -183,10 +211,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan_version"
+            column: "plan_version_id"
         to_plan_version_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan_version"
+            column: "plan_version_id"
         from_quantity:
           type: integer
           format: int32
@@ -216,6 +250,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
 
     SubscriptionChangeResponse:
       type: object
@@ -238,6 +275,9 @@ components:
         subscription_id:
           type: string
           format: uuid
+          x-reference:
+            table: "subscription_subscription"
+            column: "subscription_id"
         change_type:
           type: string
           maxLength: 16
@@ -245,10 +285,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan_version"
+            column: "plan_version_id"
         to_plan_version_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan_version"
+            column: "plan_version_id"
         from_quantity:
           type: integer
           format: int32
@@ -278,6 +324,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         created_at:
           type: string
           format: date-time

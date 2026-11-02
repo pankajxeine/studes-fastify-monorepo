@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: platform_config_definition
+x-sql-references:
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
 info:
   title: ConfigDefinitionResponse API
   version: 1.0.0
@@ -119,6 +123,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         value_type:
           type: string
           maxLength: 10
@@ -158,6 +165,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         value_type:
           type: string
           maxLength: 10
@@ -205,6 +215,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         value_type:
           type: string
           maxLength: 10

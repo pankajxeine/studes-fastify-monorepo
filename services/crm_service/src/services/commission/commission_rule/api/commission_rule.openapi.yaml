@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: commission_commission_rule
+x-sql-references:
+  - column: "commission_plan_id"
+    table: "commission_commission_plan"
+    key: "commission_plan_id"
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
+  - column: "plan_id"
+    table: "commerce_plan"
+    key: "plan_id"
 info:
   title: CommissionRuleResponse API
   version: 1.0.0
@@ -115,6 +125,9 @@ components:
         commission_plan_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commission_commission_plan"
+            column: "commission_plan_id"
         hierarchy_depth:
           type: integer
           format: int32
@@ -125,10 +138,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         plan_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan"
+            column: "plan_id"
         line_types:
           type: string
           default: "{subscription,addon}"
@@ -164,6 +183,9 @@ components:
         commission_plan_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commission_commission_plan"
+            column: "commission_plan_id"
         hierarchy_depth:
           type: integer
           format: int32
@@ -174,10 +196,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         plan_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan"
+            column: "plan_id"
         line_types:
           type: string
           default: "{subscription,addon}"
@@ -220,6 +248,9 @@ components:
         commission_plan_id:
           type: string
           format: uuid
+          x-reference:
+            table: "commission_commission_plan"
+            column: "commission_plan_id"
         hierarchy_depth:
           type: integer
           format: int32
@@ -230,10 +261,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
         plan_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan"
+            column: "plan_id"
         line_types:
           type: string
           default: "{subscription,addon}"

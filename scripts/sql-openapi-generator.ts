@@ -9,6 +9,7 @@ export interface Column {
   isGenerated?: boolean;
   isUnique?: boolean;
   nullable?: boolean;
+  references?: { table: string; column: string };
   minimum?: number;
   maximum?: number;
   maxLength?: number;        // for VARCHAR/CHAR types
@@ -21,9 +22,39 @@ export interface Column {
 interface Table {
   name: string;
   columns: Column[];
+  references: Array<{ column: string; table: string; key: string }>;
 }
 
 // Parse SQL file (very simplified)
+function parseForeignKeyReferences(definition: string): Array<{ column: string; table: string; key: string }> {
+  const match = definition.match(
+    /\bforeign\s+key\s*\(([^)]+)\)\s*references\s+((?:"[^"]+"|`[^`]+`|[\w$]+)(?:\s*\.\s*(?:"[^"]+"|`[^`]+`|[\w$]+))?)\s*\(([^)]+)\)/i
+  );
+  if (!match) return [];
+
+  const columns = match[1].split(',').map(value => value.trim().replace(/["`]/g, ''));
+  const table = match[2].split('.').pop()!.trim().replace(/["`]/g, '');
+  const keys = match[3].split(',').map(value => value.trim().replace(/["`]/g, ''));
+
+  return columns.flatMap((column, index) => {
+    const key = keys[index];
+    return key ? [{ column, table, key }] : [];
+  });
+}
+
+function addReference(
+  references: Array<{ column: string; table: string; key: string }>,
+  reference: { column: string; table: string; key: string }
+) {
+  if (!references.some(existing =>
+    existing.column.toLowerCase() === reference.column.toLowerCase() &&
+    existing.table.toLowerCase() === reference.table.toLowerCase() &&
+    existing.key.toLowerCase() === reference.key.toLowerCase()
+  )) {
+    references.push(reference);
+  }
+}
+
 function parseEnumTypes(sql: string): Map<string, string[]> {
   const enumTypes = new Map<string, string[]>();
   const enumRegex = /CREATE\s+TYPE\s+(?:IF\s+NOT\s+EXISTS\s+)?((?:"[^"]+"|[\w$]+)(?:\s*\.\s*(?:"[^"]+"|[\w$]+))?)\s+AS\s+ENUM\s*\(([^)]*)\)\s*;/gi;
@@ -54,11 +85,15 @@ function parseSqlType(rest: string): string {
 function parseSQL(sql: string, knownEnumTypes = new Map<string, string[]>()): Table[] {
   const enumTypes = new Map([...parseEnumTypes(sql), ...knownEnumTypes]);
   const tables: Table[] = [];
-  const regex = /CREATE TABLE\s+(?:IF NOT EXISTS\s+)?(?:"([^"]+)"|`([^`]+)`|(\w+))\s*\(([\s\S]+?)\);/gi;
+  const identifier = '(?:"[^"]+"|`[^`]+`|[\\w$]+)';
+  const regex = new RegExp(
+    `CREATE TABLE\\s+(?:IF NOT EXISTS\\s+)?(${identifier}(?:\\s*\\.\\s*${identifier})?)\\s*\\(([\\s\\S]+?)\\);`,
+    'gi'
+  );
   let match;
   while ((match = regex.exec(sql)) !== null) {
-    const tableName = match[1] ?? match[2] ?? match[3];
-    const body = match[4];
+    const tableName = match[1].split('.').pop()!.trim().replace(/["`]/g, '');
+    const body = match[2];
 
     // Split top-level by commas, but not inside parentheses
     const parts: string[] = [];
@@ -100,17 +135,31 @@ function parseSQL(sql: string, knownEnumTypes = new Map<string, string[]>()): Ta
     }
     if (current.trim()) parts.push(current.trim());
 
+    const references: Array<{ column: string; table: string; key: string }> = [];
+    for (const part of parts) {
+      for (const reference of parseForeignKeyReferences(part)) addReference(references, reference);
+    }
+
     const columns: Column[] = parts
       .filter(c =>
         !/^constraint/i.test(c) &&
         !/^primary key/i.test(c) &&
         !/^unique/i.test(c)
       )
-      .map(c => {
+      .map((c): Column | null => {
         const columnMatch = c.trim().match(/^(?:"([^"]+)"|`([^`]+)`|([\w$]+))\s+([\s\S]+)$/);
         if (!columnMatch) return null;
         const name = columnMatch[1] ?? columnMatch[2] ?? columnMatch[3];
         const rest = columnMatch[4].trim();
+        const referenceMatch = rest.match(
+          /\breferences\s+((?:"[^"]+"|`[^`]+`|[\w$]+)(?:\s*\.\s*(?:"[^"]+"|`[^`]+`|[\w$]+))?)\s*\(([^)]+)\)/i
+        );
+        const referenceTable = referenceMatch?.[1].split('.').pop()?.trim().replace(/["`]/g, '');
+        const referenceColumn = referenceMatch?.[2].split(',')[0].trim().replace(/["`]/g, '');
+        const reference = referenceTable && referenceColumn
+          ? { table: referenceTable, column: referenceColumn }
+          : undefined;
+        if (reference) addReference(references, { column: name, table: reference.table, key: reference.column });
         const type = parseSqlType(rest);
         const required = /\bNOT\s+NULL\b/i.test(rest) || /\bPRIMARY\s+KEY\b/i.test(rest);
         const defaultMatch = rest.match(/\bDEFAULT\s+([\s\S]*?)(?=\s+(?:NOT\s+NULL|NULL|PRIMARY\s+KEY|UNIQUE|REFERENCES|CHECK|CONSTRAINT|COLLATE|GENERATED)\b|$)/i);
@@ -136,12 +185,17 @@ function parseSQL(sql: string, knownEnumTypes = new Map<string, string[]>()): Ta
         const isAuditField = /^(?:created_at|updated_at|deleted_at|created_by|updated_by)$/i.test(name);
 
         return {
-          name, type, required, defaultValue, maxLength, isPrimaryKey, isUnique, isGenerated,
+          name, type, required, defaultValue, maxLength, isPrimaryKey, isUnique, isGenerated, references: reference,
           nullable: !required, isAuditField, enumValues,
           minimum: rangeMatch ? Number(rangeMatch[1]) : undefined,
           maximum: rangeMatch ? Number(rangeMatch[2]) : undefined,
         };
       }).filter((column): column is Column => column !== null);
+
+    for (const reference of references) {
+      const column = columns.find(item => item.name.toLowerCase() === reference.column.toLowerCase());
+      if (column) column.references = { table: reference.table, column: reference.key };
+    }
 
     // A table-level CHECK can constrain a column just like an inline CHECK.
     for (const part of parts) {
@@ -165,9 +219,27 @@ function parseSQL(sql: string, knownEnumTypes = new Map<string, string[]>()): Ta
       }
     }
 
-    tables.push({ name: tableName, columns });
+    tables.push({ name: tableName, columns, references });
   }
   return tables;
+}
+
+function addAlterTableReferences(sql: string, tables: Table[]) {
+  const tableByName = new Map(tables.map(table => [table.name.toLowerCase(), table]));
+  const alterPattern = /\balter\s+table\s+(?:only\s+)?((?:"[^"]+"|`[^`]+`|[\w$]+)(?:\s*\.\s*(?:"[^"]+"|`[^`]+`|[\w$]+))?)\s+([\s\S]*?);/gi;
+  let match: RegExpExecArray | null;
+
+  while ((match = alterPattern.exec(sql)) !== null) {
+    const tableName = match[1].split('.').pop()!.trim().replace(/["`]/g, '').toLowerCase();
+    const table = tableByName.get(tableName);
+    if (!table) continue;
+
+    for (const reference of parseForeignKeyReferences(match[2])) {
+      addReference(table.references, reference);
+      const column = table.columns.find(item => item.name.toLowerCase() === reference.column.toLowerCase());
+      if (column) column.references = { table: reference.table, column: reference.key };
+    }
+  }
 }
 
 function toPascalCase(str: string): string {
@@ -252,6 +324,11 @@ function columnToOpenAPI(col: Column): string {
   if (col.maxLength) lines.push(`          maxLength: ${col.maxLength}`);
   if (col.minimum !== undefined) lines.push(`          minimum: ${col.minimum}`);
   if (col.maximum !== undefined) lines.push(`          maximum: ${col.maximum}`);
+  if (col.references) {
+    lines.push('          x-reference:');
+    lines.push(`            table: ${JSON.stringify(col.references.table)}`);
+    lines.push(`            column: ${JSON.stringify(col.references.column)}`);
+  }
   const defaultValue = openApiDefault(col.defaultValue);
   if (defaultValue && !col.isPrimaryKey && !col.isGenerated) lines.push(`          default: ${defaultValue}`);
   if (col.isPrimaryKey || col.isGenerated || col.isAuditField) lines.push('          readOnly: true');
@@ -269,9 +346,15 @@ function generateTableOpenAPI(table: Table, moduleName: string): string {
   const schemas = generateSchemas(table, moduleName);
   const primaryKeyName = getPrimaryKey(table).name;
 
+  const references = table.references.length
+    ? `x-sql-references:\n${table.references.map(reference =>
+      `  - column: ${JSON.stringify(reference.column)}\n    table: ${JSON.stringify(reference.table)}\n    key: ${JSON.stringify(reference.key)}`
+    ).join('\n')}\n`
+    : '';
+
   return `openapi: 3.0.0
 x-sql-table: ${table.name}
-info:
+${references}info:
   title: ${schemaName} API
   version: 1.0.0
 paths:
@@ -450,6 +533,7 @@ let enumsFile: string | undefined;
 let outDir: string | undefined;
 let service: string | undefined;
 let onlyTable: string | undefined;
+const referenceSqlFiles: string[] = [];
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--sql') sqlFile = args[++i];
@@ -457,8 +541,13 @@ for (let i = 0; i < args.length; i++) {
   else if (args[i] === '--service') service = args[++i];
   else if (args[i] === '--out') outDir = args[++i];
   else if (args[i] === '--table') onlyTable = args[++i];
+  else if (args[i] === '--reference-sql') {
+    const referenceSqlFile = args[++i];
+    if (!referenceSqlFile) throw new Error('--reference-sql requires a file path');
+    referenceSqlFiles.push(referenceSqlFile);
+  }
   else if (args[i] === '--help' || args[i] === '-h') {
-    console.log('Usage: npm run openapi:sql -- --sql <schema.sql> --service <service-name> --out <service-dir> [--enums <enums.sql>] [--table <table-name>]');
+    console.log('Usage: npm run openapi:sql -- --sql <schema.sql> --service <service-name> --out <service-dir> [--enums <enums.sql>] [--reference-sql <foreign-keys.sql>] [--table <table-name>]');
     process.exit(0);
   } else {
     console.error(`Unknown option: ${args[i]}`);
@@ -467,7 +556,7 @@ for (let i = 0; i < args.length; i++) {
 }
 
 if (!sqlFile || !outDir || !service) {
-  console.error('Usage: npm run openapi:sql -- --sql <schema.sql> --service <service-name> --out <service-dir> [--enums <enums.sql>] [--table <table-name>]');
+  console.error('Usage: npm run openapi:sql -- --sql <schema.sql> --service <service-name> --out <service-dir> [--enums <enums.sql>] [--reference-sql <foreign-keys.sql>] [--table <table-name>]');
   process.exit(1);
 }
 
@@ -479,6 +568,13 @@ const companionEnumsFile = enumsFile
   : path.join(path.dirname(resolvedSqlFile), 'enums.sql');
 const enumSql = fs.existsSync(companionEnumsFile) ? fs.readFileSync(companionEnumsFile, 'utf-8') : '';
 const parsedTables = parseSQL(sql, parseEnumTypes(enumSql));
+for (const referenceSqlFile of referenceSqlFiles) {
+  const resolvedReferenceSqlFile = path.resolve(referenceSqlFile);
+  if (!fs.existsSync(resolvedReferenceSqlFile)) {
+    throw new Error(`Reference SQL file not found: ${resolvedReferenceSqlFile}`);
+  }
+  addAlterTableReferences(fs.readFileSync(resolvedReferenceSqlFile, 'utf-8'), parsedTables);
+}
 const tables = onlyTable
   ? parsedTables.filter(table => table.name.toLowerCase() === onlyTable!.toLowerCase())
   : parsedTables;

@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: notify_delivery_attempt
+x-sql-references:
+  - column: "notification_id"
+    table: "notify_notification"
+    key: "notification_id"
+  - column: "provider_code"
+    table: "notify_channel_provider"
+    key: "provider_code"
 info:
   title: DeliveryAttemptResponse API
   version: 1.0.0
@@ -117,11 +124,17 @@ components:
         notification_id:
           type: string
           format: uuid
+          x-reference:
+            table: "notify_notification"
+            column: "notification_id"
         attempt_no:
           type: integer
           format: int32
         provider_code:
           type: string
+          x-reference:
+            table: "notify_channel_provider"
+            column: "provider_code"
         provider_message_id:
           type: string
           nullable: true
@@ -151,11 +164,17 @@ components:
         notification_id:
           type: string
           format: uuid
+          x-reference:
+            table: "notify_notification"
+            column: "notification_id"
         attempt_no:
           type: integer
           format: int32
         provider_code:
           type: string
+          x-reference:
+            table: "notify_channel_provider"
+            column: "provider_code"
         provider_message_id:
           type: string
           nullable: true
@@ -192,11 +211,17 @@ components:
         notification_id:
           type: string
           format: uuid
+          x-reference:
+            table: "notify_notification"
+            column: "notification_id"
         attempt_no:
           type: integer
           format: int32
         provider_code:
           type: string
+          x-reference:
+            table: "notify_channel_provider"
+            column: "provider_code"
         provider_message_id:
           type: string
           nullable: true

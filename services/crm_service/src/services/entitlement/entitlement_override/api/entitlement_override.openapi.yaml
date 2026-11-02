@@ -1,5 +1,24 @@
 openapi: 3.0.0
 x-sql-table: entitlement_entitlement_override
+x-sql-references:
+  - column: "module_id"
+    table: "catalog_feature"
+    key: "module_id"
+  - column: "feature_id"
+    table: "catalog_feature"
+    key: "feature_id"
+  - column: "tenant_application_id"
+    table: "tenancy_tenant_application"
+    key: "tenant_application_id"
+  - column: "module_id"
+    table: "catalog_module"
+    key: "module_id"
+  - column: "requested_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
+  - column: "approved_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: EntitlementOverrideResponse API
   version: 1.0.0
@@ -119,13 +138,22 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         feature_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         value:
         reason:
           type: string
@@ -140,10 +168,16 @@ components:
         requested_by_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_by_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_at:
           type: string
           format: date-time
@@ -180,13 +214,22 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         feature_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         value:
         reason:
           type: string
@@ -201,10 +244,16 @@ components:
         requested_by_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_by_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_at:
           type: string
           format: date-time
@@ -247,13 +296,22 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         feature_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         value:
         reason:
           type: string
@@ -268,10 +326,16 @@ components:
         requested_by_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_by_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_at:
           type: string
           format: date-time

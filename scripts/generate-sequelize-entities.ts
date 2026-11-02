@@ -550,16 +550,25 @@ function renderIndex(tables: Table[]): string {
     )
     .join(',\n')
 
-  const tableNames = new Set(tables.map((table) => table.name.toLowerCase()))
-  // const belongsToAliases = new Map<string, Set<string>>()
-  // const hasManyAliases = new Map<string, Set<string>>()
-
   const reservedAliases = new Map<string, Set<string>>(
     tables.map((table) => [table.name, new Set(table.columns.map((column) => toCamelCase(column.name)))])
   )
+  const externalAliases = new Map<string, Set<string>>()
 
   const allocateAlias = (table: Table, preferred: string, fallback: string): string => {
     const reserved = reservedAliases.get(table.name)!
+    let alias = preferred
+    if (reserved.has(alias)) alias = fallback
+    const base = alias
+    let suffix = 2
+    while (reserved.has(alias)) alias = `${base}${suffix++}`
+    reserved.add(alias)
+    return alias
+  }
+  const allocateExternalAlias = (targetName: string, preferred: string, fallback: string): string => {
+    const key = targetName.toLowerCase()
+    const reserved = externalAliases.get(key) ?? new Set<string>()
+    externalAliases.set(key, reserved)
     let alias = preferred
     if (reserved.has(alias)) alias = fallback
     const base = alias
@@ -572,39 +581,46 @@ function renderIndex(tables: Table[]): string {
   for (const table of tables) {
     for (const foreignKey of table.foreignKeys) {
       const target = tables.find((item) => item.name.toLowerCase() === foreignKey.model.toLowerCase())
-      if (!target || !tableNames.has(table.name.toLowerCase())) continue
+      const targetName = target?.name ?? foreignKey.model
 
       const foreignKeyAttribute = toCamelCase(foreignKey.column)
       const targetKeyAttribute = toCamelCase(foreignKey.key)
-      // const baseAlias = toLowerCamelCase(foreignKey.column.replace(/_id$/i, '')) || toLowerCamelCase(target.name)
-      // const sourceAliases = belongsToAliases.get(table.name) ?? new Set<string>()
-      // const belongsToAlias = sourceAliases.has(baseAlias) ? `${baseAlias}${toPascalCase(target.name)}` : baseAlias
-      // sourceAliases.add(belongsToAlias)
-      // belongsToAliases.set(table.name, sourceAliases)
-
-      // const targetAliases = hasManyAliases.get(target.name) ?? new Set<string>()
-      const baseAlias = toLowerCamelCase(foreignKey.column).replace(/(?:Id|Code)$/, '') || toLowerCamelCase(target.name)
-      const belongsToAlias = allocateAlias(table, baseAlias, `${baseAlias}${toPascalCase(target.name)}`)
+      const targetAlias = toLowerCamelCase(targetName)
+      const belongsToAlias = allocateAlias(
+        table,
+        targetAlias,
+        `${targetAlias}By${toPascalCase(foreignKey.column)}`
+      )
       const reverseBaseAlias = toLowerCamelCase(table.name)
-      // const hasManyAlias = targetAliases.has(reverseBaseAlias)
-      //   ? `${reverseBaseAlias}By${toPascalCase(foreignKey.column)}`
-      //   : reverseBaseAlias
-      // targetAliases.add(hasManyAlias)
-      // hasManyAliases.set(target.name, targetAliases)
-
-      const hasManyAlias = allocateAlias(target, reverseBaseAlias, `${reverseBaseAlias}By${toPascalCase(foreignKey.column)}`)
+      const hasManyFallback = `${reverseBaseAlias}By${toPascalCase(foreignKey.column)}`
+      const hasManyAlias = target
+        ? allocateAlias(target, reverseBaseAlias, hasManyFallback)
+        : allocateExternalAlias(targetName, reverseBaseAlias, hasManyFallback)
       const options = [
         `foreignKey: '${foreignKeyAttribute}'`,
         `targetKey: '${targetKeyAttribute}'`,
         ...(foreignKey.onDelete ? [`onDelete: '${foreignKey.onDelete}'`] : []),
         ...(foreignKey.onUpdate ? [`onUpdate: '${foreignKey.onUpdate}'`] : []),
       ].join(', ')
-      associationLines.push(`  models.${table.name}.belongsTo(models.${target.name}, { as: '${belongsToAlias}', ${options} })`)
-      associationLines.push(`  models.${target.name}.hasMany(models.${table.name}, { as: '${hasManyAlias}', foreignKey: '${foreignKeyAttribute}', sourceKey: '${targetKeyAttribute}'${foreignKey.onDelete ? `, onDelete: '${foreignKey.onDelete}'` : ''}${foreignKey.onUpdate ? `, onUpdate: '${foreignKey.onUpdate}'` : ''} })`)
+      const belongsTo = `models.${table.name}.belongsTo(${target ? `models.${target.name}` : 'target'}, { as: '${belongsToAlias}', ${options} })`
+      const hasMany = `${target ? `models.${target.name}` : 'target'}.hasMany(models.${table.name}, { as: '${hasManyAlias}', foreignKey: '${foreignKeyAttribute}', sourceKey: '${targetKeyAttribute}'${foreignKey.onDelete ? `, onDelete: '${foreignKey.onDelete}'` : ''}${foreignKey.onUpdate ? `, onUpdate: '${foreignKey.onUpdate}'` : ''} })`
+
+      if (target) {
+        associationLines.push(`  ${belongsTo}`)
+        associationLines.push(`  ${hasMany}`)
+      } else {
+        associationLines.push(`  {`)
+        associationLines.push(`    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['${targetName}']`)
+        associationLines.push(`    if (target) {`)
+        associationLines.push(`      ${belongsTo}`)
+        associationLines.push(`      ${hasMany}`)
+        associationLines.push(`    }`)
+        associationLines.push(`  }`)
+      }
     }
   }
 
-  return `import type { Sequelize } from 'sequelize'
+  return `import type { Model, ModelStatic, Sequelize } from 'sequelize'
 ${imports}
 
 export type GeneratedModels = {
@@ -618,7 +634,7 @@ ${models}
   return models
 }
 
-export function associateGeneratedModels(models: GeneratedModels): void {
+export function associateGeneratedModels(models: GeneratedModels, allModels: object = models): void {
 ${associationLines.join('\n')}
 }
 `
@@ -665,10 +681,6 @@ function renderRootEntitiesIndex(modules: EntityModule[]): string {
     .map((module) => `  const ${module.decoratorName} = create${module.exportName}Models(sequelize)`)
     .join('\n')
 
-  const associationLines = modules
-    .map((module) => `  associate${module.exportName}Models(${module.decoratorName})`)
-    .join('\n')
-
   const modelTypeEntries = modules
     .map((module) => `  ${module.exportName}Models`)
     .join(' &\n')
@@ -676,6 +688,10 @@ function renderRootEntitiesIndex(modules: EntityModule[]): string {
   const registryEntries = modules
     .map((module) => `    ...${module.decoratorName}`)
     .join(',\n')
+
+  const associationLines = modules
+    .map((module) => `  associate${module.exportName}Models(${module.decoratorName}, models)`)
+    .join('\n')
 
   return `import type { FastifyInstance } from 'fastify'
 import type { Sequelize } from 'sequelize'
@@ -686,10 +702,10 @@ ${modelTypeEntries}
 
 export function registerGeneratedEntityDecorators(app: FastifyInstance, sequelize: Sequelize): GeneratedEntityDecorations {
 ${createLines}
-${associationLines}
   const models: GeneratedEntityDecorations = {
 ${registryEntries}
   }
+${associationLines}
   app.decorate('models', models)
 
   return models

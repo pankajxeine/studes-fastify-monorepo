@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: commission_commission_plan
+x-sql-references:
+  - column: "currency_code"
+    table: "platform_currency"
+    key: "currency_code"
 info:
   title: CommissionPlanResponse API
   version: 1.0.0
@@ -120,6 +124,9 @@ components:
           type: string
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         clawback_days:
           type: integer
           format: int32
@@ -155,6 +162,9 @@ components:
           type: string
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         clawback_days:
           type: integer
           format: int32
@@ -200,6 +210,9 @@ components:
           type: string
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         clawback_days:
           type: integer
           format: int32

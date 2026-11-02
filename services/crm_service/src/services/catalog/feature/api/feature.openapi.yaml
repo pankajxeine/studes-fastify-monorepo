@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: catalog_feature
+x-sql-references:
+  - column: "module_id"
+    table: "catalog_module"
+    key: "module_id"
 info:
   title: FeatureResponse API
   version: 1.0.0
@@ -117,6 +121,9 @@ components:
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         feature_code:
           type: string
         name:
@@ -169,6 +176,9 @@ components:
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         feature_code:
           type: string
         name:
@@ -229,6 +239,9 @@ components:
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         feature_code:
           type: string
         name:

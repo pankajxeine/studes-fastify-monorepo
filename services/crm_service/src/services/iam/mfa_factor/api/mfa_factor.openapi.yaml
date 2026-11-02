@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: iam_mfa_factor
+x-sql-references:
+  - column: "app_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: MfaFactorResponse API
   version: 1.0.0
@@ -116,6 +120,9 @@ components:
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         kind:
           type: string
         label:
@@ -160,6 +167,9 @@ components:
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         kind:
           type: string
         label:
@@ -209,6 +219,9 @@ components:
         app_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         kind:
           type: string
         label:

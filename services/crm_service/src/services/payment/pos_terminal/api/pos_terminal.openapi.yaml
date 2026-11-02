@@ -1,5 +1,18 @@
 openapi: 3.0.0
 x-sql-table: payment_pos_terminal
+x-sql-references:
+  - column: "tenant_application_id"
+    table: "payment_outlet"
+    key: "tenant_application_id"
+  - column: "outlet_id"
+    table: "payment_outlet"
+    key: "outlet_id"
+  - column: "tenant_application_id"
+    table: "payment_merchant_account"
+    key: "tenant_application_id"
+  - column: "merchant_account_id"
+    table: "payment_merchant_account"
+    key: "merchant_account_id"
 info:
   title: PosTerminalResponse API
   version: 1.0.0
@@ -119,12 +132,21 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_merchant_account"
+            column: "tenant_application_id"
         outlet_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_outlet"
+            column: "outlet_id"
         merchant_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_merchant_account"
+            column: "merchant_account_id"
         terminal_code:
           type: string
         provider_terminal_ref:
@@ -188,12 +210,21 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_merchant_account"
+            column: "tenant_application_id"
         outlet_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_outlet"
+            column: "outlet_id"
         merchant_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_merchant_account"
+            column: "merchant_account_id"
         terminal_code:
           type: string
         provider_terminal_ref:
@@ -263,12 +294,21 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_merchant_account"
+            column: "tenant_application_id"
         outlet_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_outlet"
+            column: "outlet_id"
         merchant_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_merchant_account"
+            column: "merchant_account_id"
         terminal_code:
           type: string
         provider_terminal_ref:

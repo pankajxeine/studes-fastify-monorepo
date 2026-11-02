@@ -1,4 +1,4 @@
-import type { Sequelize } from 'sequelize'
+import type { Model, ModelStatic, Sequelize } from 'sequelize'
 import { initPlatformCurrencyEntity } from './platform_currency/platform_currency.entity'
 import { initPlatformCountryEntity } from './platform_country/platform_country.entity'
 import { initPlatformFxRateEntity } from './platform_fx_rate/platform_fx_rate.entity'
@@ -54,7 +54,7 @@ export function createGeneratedModels(sequelize: Sequelize): GeneratedModels {
   return models
 }
 
-export function associateGeneratedModels(models: GeneratedModels): void {
+export function associateGeneratedModels(models: GeneratedModels, allModels: object = models): void {
   models.platform_country.belongsTo(models.platform_currency, { as: 'defaultCurrency', foreignKey: 'defaultCurrencyCode', targetKey: 'currencyCode' })
   models.platform_currency.hasMany(models.platform_country, { as: 'platformCountry', foreignKey: 'defaultCurrencyCode', sourceKey: 'currencyCode' })
   models.platform_fx_rate.belongsTo(models.platform_currency, { as: 'baseCurrency', foreignKey: 'baseCurrencyCode', targetKey: 'currencyCode' })

@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: iam_app_user
+x-sql-references:
+  - column: "manager_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: AppUserResponse API
   version: 1.0.0
@@ -154,6 +158,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         last_login_at:
           type: string
           format: date-time
@@ -267,6 +274,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         last_login_at:
           type: string
           format: date-time
@@ -378,6 +388,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         last_login_at:
           type: string
           format: date-time

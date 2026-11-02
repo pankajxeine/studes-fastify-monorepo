@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class NumberSeriesService implements NumberSeriesController {
       public async listNumberSeries(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<NumberSeriesResponse[]>>> {
@@ -25,6 +47,15 @@ export class NumberSeriesService implements NumberSeriesController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.billing_number_series.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "orgLegalEntity",
+          attributes: [
+            "record_code",
+            "legal_entity_id"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +64,8 @@ export class NumberSeriesService implements NumberSeriesController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +110,18 @@ export class NumberSeriesService implements NumberSeriesController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.billing_number_series.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "orgLegalEntity",
+          attributes: [
+            "record_code",
+            "legal_entity_id"
+          ],
+        }
+      ]);
       const { number_series_id } = (request?.params ?? {}) as { number_series_id?: string | number }
       if (number_series_id === undefined || number_series_id === '') throw httpError(400, 'number_series_id is required')
-      const row = await model.findByPk(number_series_id)
+      const row = await model.findByPk(number_series_id, { include })
       if (!row) {
         throw httpError(404, 'billing_number_series not found')
       }

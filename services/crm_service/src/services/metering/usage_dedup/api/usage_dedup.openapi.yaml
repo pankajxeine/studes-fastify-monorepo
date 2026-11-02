@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: metering_usage_dedup
+x-sql-references:
+  - column: "tenant_application_id"
+    table: "tenancy_tenant_application"
+    key: "tenant_application_id"
 info:
   title: UsageDedupResponse API
   version: 1.0.0
@@ -115,6 +119,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         idempotency_key:
           type: string
           maxLength: 100
@@ -133,6 +140,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         idempotency_key:
           type: string
           maxLength: 100
@@ -160,6 +170,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         idempotency_key:
           type: string
           maxLength: 100

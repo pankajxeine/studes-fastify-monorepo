@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: crm_quote_line
+x-sql-references:
+  - column: "quote_id"
+    table: "crm_quote"
+    key: "quote_id"
+  - column: "plan_price_id"
+    table: "commerce_plan_price"
+    key: "plan_price_id"
+  - column: "addon_price_id"
+    table: "commerce_addon_price"
+    key: "addon_price_id"
 info:
   title: QuoteLineResponse API
   version: 1.0.0
@@ -117,6 +127,9 @@ components:
         quote_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_quote"
+            column: "quote_id"
         line_no:
           type: integer
           format: int32
@@ -124,10 +137,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan_price"
+            column: "plan_price_id"
         addon_price_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_addon_price"
+            column: "addon_price_id"
         description:
           type: string
         quantity:
@@ -160,6 +179,9 @@ components:
         quote_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_quote"
+            column: "quote_id"
         line_no:
           type: integer
           format: int32
@@ -167,10 +189,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan_price"
+            column: "plan_price_id"
         addon_price_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_addon_price"
+            column: "addon_price_id"
         description:
           type: string
         quantity:
@@ -209,6 +237,9 @@ components:
         quote_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_quote"
+            column: "quote_id"
         line_no:
           type: integer
           format: int32
@@ -216,10 +247,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_plan_price"
+            column: "plan_price_id"
         addon_price_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "commerce_addon_price"
+            column: "addon_price_id"
         description:
           type: string
         quantity:

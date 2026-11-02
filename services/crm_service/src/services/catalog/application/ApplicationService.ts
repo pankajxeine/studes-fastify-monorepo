@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class ApplicationService implements ApplicationController {
       public async listApplication(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<ApplicationResponse[]>>> {
@@ -25,6 +47,15 @@ export class ApplicationService implements ApplicationController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.catalog_application.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "platformIndustry",
+          attributes: [
+            "record_code",
+            "industry_code"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +64,8 @@ export class ApplicationService implements ApplicationController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +110,18 @@ export class ApplicationService implements ApplicationController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.catalog_application.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "platformIndustry",
+          attributes: [
+            "record_code",
+            "industry_code"
+          ],
+        }
+      ]);
       const { application_id } = (request?.params ?? {}) as { application_id?: string | number }
       if (application_id === undefined || application_id === '') throw httpError(400, 'application_id is required')
-      const row = await model.findByPk(application_id)
+      const row = await model.findByPk(application_id, { include })
       if (!row) {
         throw httpError(404, 'catalog_application not found')
       }

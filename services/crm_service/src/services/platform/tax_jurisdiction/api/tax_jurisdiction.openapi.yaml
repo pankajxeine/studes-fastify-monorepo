@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: platform_tax_jurisdiction
+x-sql-references:
+  - column: "country_code"
+    table: "platform_country"
+    key: "country_code"
 info:
   title: TaxJurisdictionResponse API
   version: 1.0.0
@@ -118,6 +122,9 @@ components:
           type: string
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         subdivision_code:
           type: string
           nullable: true
@@ -142,6 +149,9 @@ components:
           type: string
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         subdivision_code:
           type: string
           nullable: true
@@ -176,6 +186,9 @@ components:
           type: string
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         subdivision_code:
           type: string
           nullable: true

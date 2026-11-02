@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: org_territory
+x-sql-references:
+  - column: "parent_territory_id"
+    table: "org_territory"
+    key: "territory_id"
 info:
   title: TerritoryResponse API
   version: 1.0.0
@@ -120,6 +124,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_territory"
+            column: "territory_id"
         country_codes:
           type: string
           nullable: true
@@ -146,6 +153,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_territory"
+            column: "territory_id"
         country_codes:
           type: string
           nullable: true
@@ -181,6 +191,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_territory"
+            column: "territory_id"
         country_codes:
           type: string
           nullable: true

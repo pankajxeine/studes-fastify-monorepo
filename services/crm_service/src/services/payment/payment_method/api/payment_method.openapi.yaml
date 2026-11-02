@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: payment_payment_method
+x-sql-references:
+  - column: "billing_account_id"
+    table: "billing_billing_account"
+    key: "billing_account_id"
 info:
   title: PaymentMethodResponse API
   version: 1.0.0
@@ -118,6 +122,9 @@ components:
         billing_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_billing_account"
+            column: "billing_account_id"
         gateway:
           type: string
           maxLength: 20
@@ -178,6 +185,9 @@ components:
         billing_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_billing_account"
+            column: "billing_account_id"
         gateway:
           type: string
           maxLength: 20
@@ -244,6 +254,9 @@ components:
         billing_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_billing_account"
+            column: "billing_account_id"
         gateway:
           type: string
           maxLength: 20

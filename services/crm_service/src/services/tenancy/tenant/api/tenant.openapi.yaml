@@ -1,5 +1,27 @@
 openapi: 3.0.0
 x-sql-table: tenancy_tenant
+x-sql-references:
+  - column: "customer_account_id"
+    table: "crm_account"
+    key: "account_id"
+  - column: "region_code"
+    table: "platform_region"
+    key: "region_code"
+  - column: "data_residency"
+    table: "platform_country"
+    key: "country_code"
+  - column: "default_currency_code"
+    table: "platform_currency"
+    key: "currency_code"
+  - column: "owning_branch_id"
+    table: "org_branch"
+    key: "branch_id"
+  - column: "sales_agent_id"
+    table: "partner_sales_agent"
+    key: "sales_agent_id"
+  - column: "parent_tenant_id"
+    table: "tenancy_tenant"
+    key: "tenant_id"
 info:
   title: TenantResponse API
   version: 1.0.0
@@ -123,6 +145,9 @@ components:
         customer_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         legal_name:
           type: string
         display_name:
@@ -132,8 +157,14 @@ components:
           default: "draft"
         region_code:
           type: string
+          x-reference:
+            table: "platform_region"
+            column: "region_code"
         data_residency:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         timezone:
           type: string
           default: "UTC"
@@ -142,14 +173,23 @@ components:
           default: "en-US"
         default_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         owning_branch_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         sales_agent_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         is_sandbox:
           type: boolean
           default: false
@@ -157,6 +197,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         legal_hold:
           type: boolean
           default: false
@@ -207,6 +250,9 @@ components:
         customer_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         legal_name:
           type: string
         display_name:
@@ -216,8 +262,14 @@ components:
           default: "draft"
         region_code:
           type: string
+          x-reference:
+            table: "platform_region"
+            column: "region_code"
         data_residency:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         timezone:
           type: string
           default: "UTC"
@@ -226,14 +278,23 @@ components:
           default: "en-US"
         default_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         owning_branch_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         sales_agent_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         is_sandbox:
           type: boolean
           default: false
@@ -241,6 +302,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         legal_hold:
           type: boolean
           default: false
@@ -295,6 +359,9 @@ components:
         customer_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_account"
+            column: "account_id"
         legal_name:
           type: string
         display_name:
@@ -304,8 +371,14 @@ components:
           default: "draft"
         region_code:
           type: string
+          x-reference:
+            table: "platform_region"
+            column: "region_code"
         data_residency:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         timezone:
           type: string
           default: "UTC"
@@ -314,14 +387,23 @@ components:
           default: "en-US"
         default_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         owning_branch_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_branch"
+            column: "branch_id"
         sales_agent_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "partner_sales_agent"
+            column: "sales_agent_id"
         is_sandbox:
           type: boolean
           default: false
@@ -329,6 +411,9 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         legal_hold:
           type: boolean
           default: false

@@ -6,29 +6,6 @@ const Mustache = require('mustache')
 
 const servicesDir = path.resolve(process.cwd(), 'services')
 
-function loadForeignKeyTables(): Set<string> {
-  const schemaPath = path.resolve(process.cwd(), 'infra', 'skeleton_cpanel.sql')
-  if (!fs.existsSync(schemaPath)) return new Set()
-
-  const sql = fs.readFileSync(schemaPath, 'utf8')
-  const tables = new Set<string>()
-  const foreignKeyPattern = /ALTER\s+TABLE\s+(?:"([\w$]+)"|`([\w$]+)`|([\w$]+))\s+ADD\s+(?:CONSTRAINT\s+[\w$]+\s+)?FOREIGN\s+KEY\s*\(/gi
-  let match: RegExpExecArray | null
-  while ((match = foreignKeyPattern.exec(sql)) !== null) {
-    tables.add((match[1] || match[2] || match[3]).toLowerCase())
-  }
-
-  const inlineForeignKeyPattern = /CREATE\s+TABLE\s+(?:"([\w$]+)"|`([\w$]+)`|([\w$]+))\s*\(([\s\S]*?)\n\);/gi
-  while ((match = inlineForeignKeyPattern.exec(sql)) !== null) {
-    if (/\bFOREIGN\s+KEY\s*\(/i.test(match[4])) {
-      tables.add((match[1] || match[2] || match[3]).toLowerCase())
-    }
-  }
-  return tables
-}
-
-const foreignKeyTables = loadForeignKeyTables()
-
 function toPascalCase(input: string): string {
   return input
     .split(/[^a-zA-Z0-9]+/)
@@ -137,6 +114,39 @@ function typeFromResponse(resp: any): string {
   const content = resp.content['application/json'] || resp.content['text/plain']
   if (!content || !content.schema) return 'void'
   return tsTypeFromSchema(content.schema)
+}
+
+function getResponseReferences(responseSchema: any, schemas: Record<string, any>) {
+  const references = new Map<string, { table: string; column: string; foreignKey: string }>()
+  const visited = new Set<string>()
+
+  const collect = (schema: any): void => {
+    if (!schema) return
+    if (schema.$ref) {
+      const schemaName = resolveRef(schema.$ref)
+      if (visited.has(schemaName)) return
+      visited.add(schemaName)
+      collect(schemas[schemaName])
+      return
+    }
+    if (schema.type === 'array') {
+      collect(schema.items)
+      return
+    }
+    if (schema.allOf || schema.oneOf || schema.anyOf) {
+      for (const part of schema.allOf || schema.oneOf || schema.anyOf) collect(part)
+    }
+
+    for (const [foreignKey, property] of Object.entries(schema.properties ?? {}) as [string, any][]) {
+      const reference = property?.['x-reference']
+      if (typeof reference?.table !== 'string' || typeof reference?.column !== 'string') continue
+      const key = `${foreignKey.toLowerCase()}:${reference.table.toLowerCase()}:${reference.column.toLowerCase()}`
+      references.set(key, { table: reference.table, column: reference.column, foreignKey })
+    }
+  }
+
+  collect(responseSchema)
+  return [...references.values()]
 }
 
 function typeFromRequestBody(body: any): string | null {
@@ -384,7 +394,7 @@ function generateService(
     ControllerName: controllerName,
     imports: schemaNames.length > 0 ? schemaNames : false,
     methods: methods.length > 0 ? methods : false,
-    hasForeignKeys: methods.some((method) => method.hasForeignKeys),
+    hasReferenceIncludes: methods.some((method) => method.hasReferenceIncludes),
     hasList: methods.some((method) => method.isList),
     hasCrud: methods.some((method) => method.hasModel && method.isCrud),
     hasWrites: methods.some((method) => method.hasModel && method.isCrud && (method.isCreate || method.isUpdate)),
@@ -552,7 +562,12 @@ function writeGeneratorFiles(
         const operationId = operation.operationId || operationNameFromPath(lower, pathKey)
 
         const requestType = typeFromRequestBody(operation.requestBody)
-        const responseType = typeFromResponse(pickSuccessResponse(operation.responses))
+        const successResponse = pickSuccessResponse(operation.responses)
+        const responseType = typeFromResponse(successResponse)
+        const responseContent = successResponse?.content?.['application/json'] || successResponse?.content?.['text/plain']
+        const referenceIncludes = lower === 'get'
+          ? getResponseReferences(responseContent?.schema, schemas)
+          : []
         const httpMethod = lower
         const routePath = toRoutePath(pathKey)
         const crudAction = crudActionFromOperation(httpMethod, routePath)
@@ -607,7 +622,15 @@ function writeGeneratorFiles(
         methodImpl.modelDecoratorName = modelDecoratorName
         methodImpl.modelKey = sqlTableName
         methodImpl.hasModel = Boolean(modelDecoratorName)
-        methodImpl.hasForeignKeys = modelDecoratorName === 'cpanelModels' && foreignKeyTables.has(sqlTableName.toLowerCase())
+        methodImpl.referenceIncludes = referenceIncludes.map((reference, index) => ({
+          associationJson: JSON.stringify(toLowerCamelCase(reference.table)),
+          attributes: [...new Set(['record_code', reference.column])].map((attribute, attributeIndex, attributes) => ({
+            valueJson: JSON.stringify(attribute),
+            hasNext: attributeIndex < attributes.length - 1,
+          })),
+          hasNext: index < referenceIncludes.length - 1,
+        }))
+        methodImpl.hasReferenceIncludes = referenceIncludes.length > 0
         methodImpl.isList = crudAction === 'list'
         methodImpl.isCreate = crudAction === 'create'
         methodImpl.isRead = crudAction === 'read'

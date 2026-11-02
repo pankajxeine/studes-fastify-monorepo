@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: tenancy_tenant_contact
+x-sql-references:
+  - column: "tenant_id"
+    table: "tenancy_tenant"
+    key: "tenant_id"
+  - column: "contact_id"
+    table: "crm_contact"
+    key: "contact_id"
 info:
   title: TenantContactResponse API
   version: 1.0.0
@@ -116,9 +123,15 @@ components:
         tenant_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         contact_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_contact"
+            column: "contact_id"
         contact_role:
           type: string
           maxLength: 12
@@ -134,9 +147,15 @@ components:
         tenant_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         contact_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_contact"
+            column: "contact_id"
         contact_role:
           type: string
           maxLength: 12
@@ -162,9 +181,15 @@ components:
         tenant_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant"
+            column: "tenant_id"
         contact_id:
           type: string
           format: uuid
+          x-reference:
+            table: "crm_contact"
+            column: "contact_id"
         contact_role:
           type: string
           maxLength: 12

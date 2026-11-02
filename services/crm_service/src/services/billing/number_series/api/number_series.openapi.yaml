@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: billing_number_series
+x-sql-references:
+  - column: "legal_entity_id"
+    table: "org_legal_entity"
+    key: "legal_entity_id"
 info:
   title: NumberSeriesResponse API
   version: 1.0.0
@@ -117,6 +121,9 @@ components:
         legal_entity_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         document_type:
           type: string
           maxLength: 12
@@ -149,6 +156,9 @@ components:
         legal_entity_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         document_type:
           type: string
           maxLength: 12
@@ -190,6 +200,9 @@ components:
         legal_entity_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         document_type:
           type: string
           maxLength: 12

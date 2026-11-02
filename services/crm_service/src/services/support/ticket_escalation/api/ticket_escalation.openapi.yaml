@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: support_ticket_escalation
+x-sql-references:
+  - column: "ticket_id"
+    table: "support_ticket"
+    key: "ticket_id"
+  - column: "escalation_rule_id"
+    table: "support_escalation_rule"
+    key: "escalation_rule_id"
 info:
   title: TicketEscalationResponse API
   version: 1.0.0
@@ -115,9 +122,15 @@ components:
         ticket_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_ticket"
+            column: "ticket_id"
         escalation_rule_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_escalation_rule"
+            column: "escalation_rule_id"
         escalated_at:
           type: string
           format: date-time
@@ -133,9 +146,15 @@ components:
         ticket_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_ticket"
+            column: "ticket_id"
         escalation_rule_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_escalation_rule"
+            column: "escalation_rule_id"
         escalated_at:
           type: string
           format: date-time
@@ -160,9 +179,15 @@ components:
         ticket_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_ticket"
+            column: "ticket_id"
         escalation_rule_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_escalation_rule"
+            column: "escalation_rule_id"
         escalated_at:
           type: string
           format: date-time

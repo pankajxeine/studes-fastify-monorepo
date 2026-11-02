@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: commerce_coupon
+x-sql-references:
+  - column: "currency_code"
+    table: "platform_currency"
+    key: "currency_code"
 info:
   title: CouponResponse API
   version: 1.0.0
@@ -129,6 +133,9 @@ components:
         currency_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         duration:
           type: string
           maxLength: 10
@@ -191,6 +198,9 @@ components:
         currency_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         duration:
           type: string
           maxLength: 10
@@ -259,6 +269,9 @@ components:
         currency_code:
           type: string
           nullable: true
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         duration:
           type: string
           maxLength: 10

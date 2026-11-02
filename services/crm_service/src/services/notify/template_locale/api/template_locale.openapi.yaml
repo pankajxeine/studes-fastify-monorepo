@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: notify_template_locale
+x-sql-references:
+  - column: "template_version_id"
+    table: "notify_template_version"
+    key: "template_version_id"
 info:
   title: TemplateLocaleResponse API
   version: 1.0.0
@@ -116,6 +120,9 @@ components:
         template_version_id:
           type: string
           format: uuid
+          x-reference:
+            table: "notify_template_version"
+            column: "template_version_id"
         locale:
           type: string
         subject:
@@ -140,6 +147,9 @@ components:
         template_version_id:
           type: string
           format: uuid
+          x-reference:
+            table: "notify_template_version"
+            column: "template_version_id"
         locale:
           type: string
         subject:
@@ -171,6 +181,9 @@ components:
         template_version_id:
           type: string
           format: uuid
+          x-reference:
+            table: "notify_template_version"
+            column: "template_version_id"
         locale:
           type: string
         subject:

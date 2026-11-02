@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: platform_environment
+x-sql-references:
+  - column: "region_code"
+    table: "platform_region"
+    key: "region_code"
 info:
   title: EnvironmentResponse API
   version: 1.0.0
@@ -116,6 +120,9 @@ components:
           type: string
         region_code:
           type: string
+          x-reference:
+            table: "platform_region"
+            column: "region_code"
         kind:
           type: string
           maxLength: 12
@@ -152,6 +159,9 @@ components:
           type: string
         region_code:
           type: string
+          x-reference:
+            table: "platform_region"
+            column: "region_code"
         kind:
           type: string
           maxLength: 12
@@ -197,6 +207,9 @@ components:
           type: string
         region_code:
           type: string
+          x-reference:
+            table: "platform_region"
+            column: "region_code"
         kind:
           type: string
           maxLength: 12

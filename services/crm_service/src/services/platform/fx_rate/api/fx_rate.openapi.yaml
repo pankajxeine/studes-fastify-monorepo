@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: platform_fx_rate
+x-sql-references:
+  - column: "base_currency_code"
+    table: "platform_currency"
+    key: "currency_code"
+  - column: "quote_currency_code"
+    table: "platform_currency"
+    key: "currency_code"
 info:
   title: FxRateResponse API
   version: 1.0.0
@@ -116,8 +123,14 @@ components:
       properties:
         base_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         quote_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         rate_date:
           type: string
           format: date
@@ -141,8 +154,14 @@ components:
       properties:
         base_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         quote_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         rate_date:
           type: string
           format: date
@@ -176,8 +195,14 @@ components:
           readOnly: true
         base_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         quote_currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         rate_date:
           type: string
           format: date

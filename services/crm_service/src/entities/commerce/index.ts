@@ -1,4 +1,4 @@
-import type { Sequelize } from 'sequelize'
+import type { Model, ModelStatic, Sequelize } from 'sequelize'
 import { initCommercePriceBookEntity } from './commerce_price_book/commerce_price_book.entity'
 import { initCommercePlanEntity } from './commerce_plan/commerce_plan.entity'
 import { initCommercePlanVersionEntity } from './commerce_plan_version/commerce_plan_version.entity'
@@ -42,19 +42,82 @@ export function createGeneratedModels(sequelize: Sequelize): GeneratedModels {
   return models
 }
 
-export function associateGeneratedModels(models: GeneratedModels): void {
+export function associateGeneratedModels(models: GeneratedModels, allModels: object = models): void {
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['platform_currency']
+    if (target) {
+      models.commerce_price_book.belongsTo(target, { as: 'currency', foreignKey: 'currencyCode', targetKey: 'currencyCode' })
+      target.hasMany(models.commerce_price_book, { as: 'commercePriceBookByCurrencyCode', foreignKey: 'currencyCode', sourceKey: 'currencyCode' })
+    }
+  }
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['org_legal_entity']
+    if (target) {
+      models.commerce_price_book.belongsTo(target, { as: 'legalEntity', foreignKey: 'legalEntityId', targetKey: 'legalEntityId' })
+      target.hasMany(models.commerce_price_book, { as: 'commercePriceBookByLegalEntityId', foreignKey: 'legalEntityId', sourceKey: 'legalEntityId' })
+    }
+  }
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['catalog_application']
+    if (target) {
+      models.commerce_plan.belongsTo(target, { as: 'application', foreignKey: 'applicationId', targetKey: 'applicationId' })
+      target.hasMany(models.commerce_plan, { as: 'commercePlanByApplicationId', foreignKey: 'applicationId', sourceKey: 'applicationId' })
+    }
+  }
   models.commerce_plan_version.belongsTo(models.commerce_plan, { as: 'plan', foreignKey: 'planId', targetKey: 'planId' })
   models.commerce_plan.hasMany(models.commerce_plan_version, { as: 'commercePlanVersion', foreignKey: 'planId', sourceKey: 'planId' })
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['iam_app_user']
+    if (target) {
+      models.commerce_plan_version.belongsTo(target, { as: 'publishedByUser', foreignKey: 'publishedByUserId', targetKey: 'appUserId' })
+      target.hasMany(models.commerce_plan_version, { as: 'commercePlanVersionByPublishedByUserId', foreignKey: 'publishedByUserId', sourceKey: 'appUserId' })
+    }
+  }
   models.commerce_plan_item.belongsTo(models.commerce_plan_version, { as: 'planVersion', foreignKey: 'planVersionId', targetKey: 'planVersionId', onDelete: 'CASCADE' })
   models.commerce_plan_version.hasMany(models.commerce_plan_item, { as: 'commercePlanItem', foreignKey: 'planVersionId', sourceKey: 'planVersionId', onDelete: 'CASCADE' })
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['catalog_module']
+    if (target) {
+      models.commerce_plan_item.belongsTo(target, { as: 'module', foreignKey: 'moduleId', targetKey: 'moduleId' })
+      target.hasMany(models.commerce_plan_item, { as: 'commercePlanItemByModuleId', foreignKey: 'moduleId', sourceKey: 'moduleId' })
+    }
+  }
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['catalog_feature']
+    if (target) {
+      models.commerce_plan_item.belongsTo(target, { as: 'moduleCatalogFeature', foreignKey: 'moduleId', targetKey: 'moduleId' })
+      target.hasMany(models.commerce_plan_item, { as: 'commercePlanItemByModuleId', foreignKey: 'moduleId', sourceKey: 'moduleId' })
+    }
+  }
   models.commerce_plan_price.belongsTo(models.commerce_plan_version, { as: 'planVersion', foreignKey: 'planVersionId', targetKey: 'planVersionId', onDelete: 'CASCADE' })
   models.commerce_plan_version.hasMany(models.commerce_plan_price, { as: 'commercePlanPrice', foreignKey: 'planVersionId', sourceKey: 'planVersionId', onDelete: 'CASCADE' })
   models.commerce_plan_price.belongsTo(models.commerce_price_book, { as: 'priceBook', foreignKey: 'priceBookId', targetKey: 'priceBookId' })
   models.commerce_price_book.hasMany(models.commerce_plan_price, { as: 'commercePlanPrice', foreignKey: 'priceBookId', sourceKey: 'priceBookId' })
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['catalog_application']
+    if (target) {
+      models.commerce_addon.belongsTo(target, { as: 'application', foreignKey: 'applicationId', targetKey: 'applicationId' })
+      target.hasMany(models.commerce_addon, { as: 'commerceAddonByApplicationId', foreignKey: 'applicationId', sourceKey: 'applicationId' })
+    }
+  }
   models.commerce_addon_version.belongsTo(models.commerce_addon, { as: 'addon', foreignKey: 'addonId', targetKey: 'addonId' })
   models.commerce_addon.hasMany(models.commerce_addon_version, { as: 'commerceAddonVersion', foreignKey: 'addonId', sourceKey: 'addonId' })
   models.commerce_addon_item.belongsTo(models.commerce_addon_version, { as: 'addonVersion', foreignKey: 'addonVersionId', targetKey: 'addonVersionId', onDelete: 'CASCADE' })
   models.commerce_addon_version.hasMany(models.commerce_addon_item, { as: 'commerceAddonItem', foreignKey: 'addonVersionId', sourceKey: 'addonVersionId', onDelete: 'CASCADE' })
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['catalog_module']
+    if (target) {
+      models.commerce_addon_item.belongsTo(target, { as: 'module', foreignKey: 'moduleId', targetKey: 'moduleId' })
+      target.hasMany(models.commerce_addon_item, { as: 'commerceAddonItemByModuleId', foreignKey: 'moduleId', sourceKey: 'moduleId' })
+    }
+  }
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['catalog_feature']
+    if (target) {
+      models.commerce_addon_item.belongsTo(target, { as: 'moduleCatalogFeature', foreignKey: 'moduleId', targetKey: 'moduleId' })
+      target.hasMany(models.commerce_addon_item, { as: 'commerceAddonItemByModuleId', foreignKey: 'moduleId', sourceKey: 'moduleId' })
+    }
+  }
   models.commerce_addon_price.belongsTo(models.commerce_addon_version, { as: 'addonVersion', foreignKey: 'addonVersionId', targetKey: 'addonVersionId', onDelete: 'CASCADE' })
   models.commerce_addon_version.hasMany(models.commerce_addon_price, { as: 'commerceAddonPrice', foreignKey: 'addonVersionId', sourceKey: 'addonVersionId', onDelete: 'CASCADE' })
   models.commerce_addon_price.belongsTo(models.commerce_price_book, { as: 'priceBook', foreignKey: 'priceBookId', targetKey: 'priceBookId' })
@@ -63,4 +126,11 @@ export function associateGeneratedModels(models: GeneratedModels): void {
   models.commerce_plan_version.hasMany(models.commerce_plan_addon, { as: 'commercePlanAddon', foreignKey: 'planVersionId', sourceKey: 'planVersionId', onDelete: 'CASCADE' })
   models.commerce_plan_addon.belongsTo(models.commerce_addon, { as: 'addon', foreignKey: 'addonId', targetKey: 'addonId' })
   models.commerce_addon.hasMany(models.commerce_plan_addon, { as: 'commercePlanAddon', foreignKey: 'addonId', sourceKey: 'addonId' })
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['platform_currency']
+    if (target) {
+      models.commerce_coupon.belongsTo(target, { as: 'currency', foreignKey: 'currencyCode', targetKey: 'currencyCode' })
+      target.hasMany(models.commerce_coupon, { as: 'commerceCouponByCurrencyCode', foreignKey: 'currencyCode', sourceKey: 'currencyCode' })
+    }
+  }
 }

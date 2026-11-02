@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class RoleConflictService implements RoleConflictController {
       public async listRoleConflict(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<RoleConflictResponse[]>>> {
@@ -25,6 +47,22 @@ export class RoleConflictService implements RoleConflictController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_role_conflict.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "iamRole",
+          attributes: [
+            "record_code",
+            "role_code"
+          ],
+        },
+        {
+          association: "iamRole",
+          attributes: [
+            "record_code",
+            "role_code"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +71,8 @@ export class RoleConflictService implements RoleConflictController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +117,25 @@ export class RoleConflictService implements RoleConflictController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_role_conflict.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "iamRole",
+          attributes: [
+            "record_code",
+            "role_code"
+          ],
+        },
+        {
+          association: "iamRole",
+          attributes: [
+            "record_code",
+            "role_code"
+          ],
+        }
+      ]);
       const { role_conflict_id } = (request?.params ?? {}) as { role_conflict_id?: string | number }
       if (role_conflict_id === undefined || role_conflict_id === '') throw httpError(400, 'role_conflict_id is required')
-      const row = await model.findByPk(role_conflict_id)
+      const row = await model.findByPk(role_conflict_id, { include })
       if (!row) {
         throw httpError(404, 'iam_role_conflict not found')
       }

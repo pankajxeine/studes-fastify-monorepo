@@ -1,4 +1,4 @@
-import type { Sequelize } from 'sequelize'
+import type { Model, ModelStatic, Sequelize } from 'sequelize'
 import { initMeteringMeterEntity } from './metering_meter/metering_meter.entity'
 import { initMeteringUsageDedupEntity } from './metering_usage_dedup/metering_usage_dedup.entity'
 import { initMeteringUsageEventEntity } from './metering_usage_event/metering_usage_event.entity'
@@ -24,11 +24,39 @@ export function createGeneratedModels(sequelize: Sequelize): GeneratedModels {
   return models
 }
 
-export function associateGeneratedModels(models: GeneratedModels): void {
+export function associateGeneratedModels(models: GeneratedModels, allModels: object = models): void {
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['catalog_feature']
+    if (target) {
+      models.metering_meter.belongsTo(target, { as: 'feature', foreignKey: 'featureId', targetKey: 'featureId' })
+      target.hasMany(models.metering_meter, { as: 'meteringMeterByFeatureId', foreignKey: 'featureId', sourceKey: 'featureId' })
+    }
+  }
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['tenancy_tenant_application']
+    if (target) {
+      models.metering_usage_event.belongsTo(target, { as: 'tenantApplication', foreignKey: 'tenantApplicationId', targetKey: 'tenantApplicationId' })
+      target.hasMany(models.metering_usage_event, { as: 'meteringUsageEventByTenantApplicationId', foreignKey: 'tenantApplicationId', sourceKey: 'tenantApplicationId' })
+    }
+  }
   models.metering_usage_event.belongsTo(models.metering_meter, { as: 'meter', foreignKey: 'meterId', targetKey: 'meterId' })
   models.metering_meter.hasMany(models.metering_usage_event, { as: 'meteringUsageEvent', foreignKey: 'meterId', sourceKey: 'meterId' })
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['tenancy_tenant_application']
+    if (target) {
+      models.metering_usage_counter.belongsTo(target, { as: 'tenantApplication', foreignKey: 'tenantApplicationId', targetKey: 'tenantApplicationId', onDelete: 'CASCADE' })
+      target.hasMany(models.metering_usage_counter, { as: 'meteringUsageCounterByTenantApplicationId', foreignKey: 'tenantApplicationId', sourceKey: 'tenantApplicationId', onDelete: 'CASCADE' })
+    }
+  }
   models.metering_usage_counter.belongsTo(models.metering_meter, { as: 'meter', foreignKey: 'meterId', targetKey: 'meterId' })
   models.metering_meter.hasMany(models.metering_usage_counter, { as: 'meteringUsageCounter', foreignKey: 'meterId', sourceKey: 'meterId' })
+  {
+    const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['tenancy_tenant_application']
+    if (target) {
+      models.metering_quota_alert.belongsTo(target, { as: 'tenantApplication', foreignKey: 'tenantApplicationId', targetKey: 'tenantApplicationId', onDelete: 'CASCADE' })
+      target.hasMany(models.metering_quota_alert, { as: 'meteringQuotaAlertByTenantApplicationId', foreignKey: 'tenantApplicationId', sourceKey: 'tenantApplicationId', onDelete: 'CASCADE' })
+    }
+  }
   models.metering_quota_alert.belongsTo(models.metering_meter, { as: 'meter', foreignKey: 'meterId', targetKey: 'meterId' })
   models.metering_meter.hasMany(models.metering_quota_alert, { as: 'meteringQuotaAlert', foreignKey: 'meterId', sourceKey: 'meterId' })
 }

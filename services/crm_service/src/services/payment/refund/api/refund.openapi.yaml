@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: payment_refund
+x-sql-references:
+  - column: "payment_id"
+    table: "payment_payment"
+    key: "payment_id"
+  - column: "requested_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
+  - column: "approved_by_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: RefundResponse API
   version: 1.0.0
@@ -117,6 +127,9 @@ components:
         payment_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_payment"
+            column: "payment_id"
         amount:
           type: string
         reason:
@@ -128,10 +141,16 @@ components:
         requested_by_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_by_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_at:
           type: string
           format: date-time
@@ -166,6 +185,9 @@ components:
         payment_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_payment"
+            column: "payment_id"
         amount:
           type: string
         reason:
@@ -177,10 +199,16 @@ components:
         requested_by_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_by_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_at:
           type: string
           format: date-time
@@ -221,6 +249,9 @@ components:
         payment_id:
           type: string
           format: uuid
+          x-reference:
+            table: "payment_payment"
+            column: "payment_id"
         amount:
           type: string
         reason:
@@ -232,10 +263,16 @@ components:
         requested_by_user_id:
           type: string
           format: uuid
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_by_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         approved_at:
           type: string
           format: date-time

@@ -1,5 +1,15 @@
 openapi: 3.0.0
 x-sql-table: entitlement_entitlement_grant
+x-sql-references:
+  - column: "tenant_application_id"
+    table: "tenancy_tenant_application"
+    key: "tenant_application_id"
+  - column: "module_id"
+    table: "catalog_module"
+    key: "module_id"
+  - column: "feature_id"
+    table: "catalog_feature"
+    key: "feature_id"
 info:
   title: EntitlementGrantResponse API
   version: 1.0.0
@@ -118,13 +128,22 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         feature_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         source:
           type: string
         source_ref_id:
@@ -156,13 +175,22 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         feature_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         source:
           type: string
         source_ref_id:
@@ -200,13 +228,22 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         feature_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "catalog_feature"
+            column: "feature_id"
         source:
           type: string
         source_ref_id:

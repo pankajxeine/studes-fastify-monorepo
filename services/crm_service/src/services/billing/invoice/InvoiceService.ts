@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class InvoiceService implements InvoiceController {
       public async listInvoice(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<InvoiceResponse[]>>> {
@@ -25,6 +47,36 @@ export class InvoiceService implements InvoiceController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.billing_invoice.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "billingBillingAccount",
+          attributes: [
+            "record_code",
+            "billing_account_id"
+          ],
+        },
+        {
+          association: "orgLegalEntity",
+          attributes: [
+            "record_code",
+            "legal_entity_id"
+          ],
+        },
+        {
+          association: "subscriptionSubscription",
+          attributes: [
+            "record_code",
+            "subscription_id"
+          ],
+        },
+        {
+          association: "platformCurrency",
+          attributes: [
+            "record_code",
+            "currency_code"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +85,8 @@ export class InvoiceService implements InvoiceController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +131,39 @@ export class InvoiceService implements InvoiceController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.billing_invoice.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "billingBillingAccount",
+          attributes: [
+            "record_code",
+            "billing_account_id"
+          ],
+        },
+        {
+          association: "orgLegalEntity",
+          attributes: [
+            "record_code",
+            "legal_entity_id"
+          ],
+        },
+        {
+          association: "subscriptionSubscription",
+          attributes: [
+            "record_code",
+            "subscription_id"
+          ],
+        },
+        {
+          association: "platformCurrency",
+          attributes: [
+            "record_code",
+            "currency_code"
+          ],
+        }
+      ]);
       const { invoice_id } = (request?.params ?? {}) as { invoice_id?: string | number }
       if (invoice_id === undefined || invoice_id === '') throw httpError(400, 'invoice_id is required')
-      const row = await model.findByPk(invoice_id)
+      const row = await model.findByPk(invoice_id, { include })
       if (!row) {
         throw httpError(404, 'billing_invoice not found')
       }

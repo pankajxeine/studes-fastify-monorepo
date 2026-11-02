@@ -14,6 +14,28 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
+export function getIncludes(
+  model: any,
+  schema: string,
+  references: Array<{
+    association: string
+    attributes?: string[]
+  }>
+) {
+  return references.map(ref => {
+    const association = model.associations?.[ref.association]
+    if (!association) {
+      throw new Error(`Association "${ref.association}" not found`)
+    }
+
+    return {
+      association: association.as,
+      model: association.target.schema(schema),
+      as: association.as,
+      attributes: ref.attributes,
+    }
+  })
+}
 
 export class PlanItemService implements PlanItemController {
       public async listPlanItem(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<PlanItemResponse[]>>> {
@@ -25,6 +47,29 @@ export class PlanItemService implements PlanItemController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commerce_plan_item.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "commercePlanVersion",
+          attributes: [
+            "record_code",
+            "plan_version_id"
+          ],
+        },
+        {
+          association: "catalogModule",
+          attributes: [
+            "record_code",
+            "module_id"
+          ],
+        },
+        {
+          association: "catalogFeature",
+          attributes: [
+            "record_code",
+            "feature_id"
+          ],
+        }
+      ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -33,6 +78,8 @@ export class PlanItemService implements PlanItemController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        include,
+        distinct: true,
         limit,
         offset: (page - 1) * limit,
       })
@@ -77,9 +124,32 @@ export class PlanItemService implements PlanItemController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commerce_plan_item.schema(schema!);
+      const include = getIncludes(model, schema!, [
+        {
+          association: "commercePlanVersion",
+          attributes: [
+            "record_code",
+            "plan_version_id"
+          ],
+        },
+        {
+          association: "catalogModule",
+          attributes: [
+            "record_code",
+            "module_id"
+          ],
+        },
+        {
+          association: "catalogFeature",
+          attributes: [
+            "record_code",
+            "feature_id"
+          ],
+        }
+      ]);
       const { plan_item_id } = (request?.params ?? {}) as { plan_item_id?: string | number }
       if (plan_item_id === undefined || plan_item_id === '') throw httpError(400, 'plan_item_id is required')
-      const row = await model.findByPk(plan_item_id)
+      const row = await model.findByPk(plan_item_id, { include })
       if (!row) {
         throw httpError(404, 'commerce_plan_item not found')
       }

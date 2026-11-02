@@ -1,5 +1,18 @@
 openapi: 3.0.0
 x-sql-table: billing_invoice
+x-sql-references:
+  - column: "billing_account_id"
+    table: "billing_billing_account"
+    key: "billing_account_id"
+  - column: "legal_entity_id"
+    table: "org_legal_entity"
+    key: "legal_entity_id"
+  - column: "subscription_id"
+    table: "subscription_subscription"
+    key: "subscription_id"
+  - column: "currency_code"
+    table: "platform_currency"
+    key: "currency_code"
 info:
   title: InvoiceResponse API
   version: 1.0.0
@@ -120,19 +133,31 @@ components:
         billing_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_billing_account"
+            column: "billing_account_id"
         legal_entity_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         subscription_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "subscription_subscription"
+            column: "subscription_id"
         invoice_type:
           type: string
           maxLength: 12
           default: "subscription"
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         status:
           type: string
           default: "draft"
@@ -241,19 +266,31 @@ components:
         billing_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_billing_account"
+            column: "billing_account_id"
         legal_entity_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         subscription_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "subscription_subscription"
+            column: "subscription_id"
         invoice_type:
           type: string
           maxLength: 12
           default: "subscription"
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         status:
           type: string
           default: "draft"
@@ -358,19 +395,31 @@ components:
         billing_account_id:
           type: string
           format: uuid
+          x-reference:
+            table: "billing_billing_account"
+            column: "billing_account_id"
         legal_entity_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         subscription_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "subscription_subscription"
+            column: "subscription_id"
         invoice_type:
           type: string
           maxLength: 12
           default: "subscription"
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         status:
           type: string
           default: "draft"

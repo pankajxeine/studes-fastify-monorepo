@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: support_sla_target
+x-sql-references:
+  - column: "sla_policy_id"
+    table: "support_sla_policy"
+    key: "sla_policy_id"
 info:
   title: SlaTargetResponse API
   version: 1.0.0
@@ -117,6 +121,9 @@ components:
         sla_policy_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_sla_policy"
+            column: "sla_policy_id"
         priority:
           type: string
         first_response_minutes:
@@ -138,6 +145,9 @@ components:
         sla_policy_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_sla_policy"
+            column: "sla_policy_id"
         priority:
           type: string
         first_response_minutes:
@@ -168,6 +178,9 @@ components:
         sla_policy_id:
           type: string
           format: uuid
+          x-reference:
+            table: "support_sla_policy"
+            column: "sla_policy_id"
         priority:
           type: string
         first_response_minutes:

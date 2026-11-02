@@ -1,5 +1,21 @@
 openapi: 3.0.0
 x-sql-table: org_branch
+x-sql-references:
+  - column: "legal_entity_id"
+    table: "org_legal_entity"
+    key: "legal_entity_id"
+  - column: "territory_id"
+    table: "org_territory"
+    key: "territory_id"
+  - column: "country_code"
+    table: "platform_country"
+    key: "country_code"
+  - column: "calendar_id"
+    table: "platform_calendar"
+    key: "calendar_id"
+  - column: "manager_user_id"
+    table: "iam_app_user"
+    key: "app_user_id"
 info:
   title: BranchResponse API
   version: 1.0.0
@@ -122,12 +138,21 @@ components:
         legal_entity_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         territory_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_territory"
+            column: "territory_id"
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         timezone:
           type: string
         address:
@@ -136,10 +161,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "platform_calendar"
+            column: "calendar_id"
         manager_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         is_active:
           type: boolean
           default: true
@@ -166,12 +197,21 @@ components:
         legal_entity_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         territory_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_territory"
+            column: "territory_id"
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         timezone:
           type: string
         address:
@@ -180,10 +220,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "platform_calendar"
+            column: "calendar_id"
         manager_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         is_active:
           type: boolean
           default: true
@@ -217,12 +263,21 @@ components:
         legal_entity_id:
           type: string
           format: uuid
+          x-reference:
+            table: "org_legal_entity"
+            column: "legal_entity_id"
         territory_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "org_territory"
+            column: "territory_id"
         country_code:
           type: string
+          x-reference:
+            table: "platform_country"
+            column: "country_code"
         timezone:
           type: string
         address:
@@ -231,10 +286,16 @@ components:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "platform_calendar"
+            column: "calendar_id"
         manager_user_id:
           type: string
           format: uuid
           nullable: true
+          x-reference:
+            table: "iam_app_user"
+            column: "app_user_id"
         is_active:
           type: boolean
           default: true

@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: payment_merchant_account
+x-sql-references:
+  - column: "tenant_application_id"
+    table: "tenancy_tenant_application"
+    key: "tenant_application_id"
+  - column: "currency_code"
+    table: "platform_currency"
+    key: "currency_code"
 info:
   title: MerchantAccountResponse API
   version: 1.0.0
@@ -120,6 +127,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         name:
           type: string
         provider_code:
@@ -135,6 +145,9 @@ components:
             - "live"
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         credential_secret_ref:
           type: string
         webhook_secret_ref:
@@ -175,6 +188,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         name:
           type: string
         provider_code:
@@ -190,6 +206,9 @@ components:
             - "live"
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         credential_secret_ref:
           type: string
         webhook_secret_ref:
@@ -239,6 +258,9 @@ components:
         tenant_application_id:
           type: string
           format: uuid
+          x-reference:
+            table: "tenancy_tenant_application"
+            column: "tenant_application_id"
         name:
           type: string
         provider_code:
@@ -254,6 +276,9 @@ components:
             - "live"
         currency_code:
           type: string
+          x-reference:
+            table: "platform_currency"
+            column: "currency_code"
         credential_secret_ref:
           type: string
         webhook_secret_ref:

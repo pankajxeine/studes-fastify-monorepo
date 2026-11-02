@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: platform_tax_rate
+x-sql-references:
+  - column: "jurisdiction_code"
+    table: "platform_tax_jurisdiction"
+    key: "jurisdiction_code"
 info:
   title: TaxRateResponse API
   version: 1.0.0
@@ -116,6 +120,9 @@ components:
       properties:
         jurisdiction_code:
           type: string
+          x-reference:
+            table: "platform_tax_jurisdiction"
+            column: "jurisdiction_code"
         tax_code:
           type: string
           default: "standard"
@@ -144,6 +151,9 @@ components:
       properties:
         jurisdiction_code:
           type: string
+          x-reference:
+            table: "platform_tax_jurisdiction"
+            column: "jurisdiction_code"
         tax_code:
           type: string
           default: "standard"
@@ -181,6 +191,9 @@ components:
           readOnly: true
         jurisdiction_code:
           type: string
+          x-reference:
+            table: "platform_tax_jurisdiction"
+            column: "jurisdiction_code"
         tax_code:
           type: string
           default: "standard"

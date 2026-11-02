@@ -1,5 +1,12 @@
 openapi: 3.0.0
 x-sql-table: catalog_module_dependency
+x-sql-references:
+  - column: "module_id"
+    table: "catalog_module"
+    key: "module_id"
+  - column: "requires_module_id"
+    table: "catalog_module"
+    key: "module_id"
 info:
   title: ModuleDependencyResponse API
   version: 1.0.0
@@ -115,9 +122,15 @@ components:
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         requires_module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
 
     ModuleDependencyUpdateRequest:
       type: object
@@ -129,9 +142,15 @@ components:
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         requires_module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
 
     ModuleDependencyResponse:
       type: object
@@ -152,7 +171,13 @@ components:
         module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
         requires_module_id:
           type: string
           format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "module_id"
   

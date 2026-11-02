@@ -1,5 +1,9 @@
 openapi: 3.0.0
 x-sql-table: catalog_application
+x-sql-references:
+  - column: "industry_code"
+    table: "platform_industry"
+    key: "industry_code"
 info:
   title: ApplicationResponse API
   version: 1.0.0
@@ -123,6 +127,9 @@ components:
           nullable: true
         industry_code:
           type: string
+          x-reference:
+            table: "platform_industry"
+            column: "industry_code"
         base_domain:
           type: string
         supports_custom_domain:
@@ -172,6 +179,9 @@ components:
           nullable: true
         industry_code:
           type: string
+          x-reference:
+            table: "platform_industry"
+            column: "industry_code"
         base_domain:
           type: string
         supports_custom_domain:
@@ -231,6 +241,9 @@ components:
           nullable: true
         industry_code:
           type: string
+          x-reference:
+            table: "platform_industry"
+            column: "industry_code"
         base_domain:
           type: string
         supports_custom_domain:
