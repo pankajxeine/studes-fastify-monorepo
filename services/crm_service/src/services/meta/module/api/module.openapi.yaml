@@ -1,0 +1,312 @@
+openapi: 3.0.0
+x-sql-table: meta_module
+info:
+  title: ModuleResponse API
+  version: 1.0.0
+paths:
+  /module:
+    get:
+      operationId: listModule
+      summary: Get all module
+      responses:
+        '200':
+          description: List of module
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModuleResponse'
+    post:
+      operationId: createModule
+      summary: Create a new module
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleResponse'
+        '400':
+          description: Invalid request
+        '409':
+          description: Unique constraint conflict
+
+  /module/{module_id}:
+    get:
+      operationId: getModuleById
+      summary: Get module by module_id
+      parameters:
+        - in: path
+          name: module_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: module object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleResponse'
+        '404':
+          description: module not found
+    put:
+      operationId: updateModule
+      summary: Update module by module_id
+      parameters:
+        - in: path
+          name: module_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleUpdateRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleResponse'
+        '400':
+          description: Invalid request
+        '404':
+          description: module not found
+        '409':
+          description: Unique constraint conflict
+    delete:
+      operationId: deleteModule
+      summary: Delete module by module_id
+      parameters:
+        - in: path
+          name: module_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          description: module not found
+components:
+  schemas:
+
+    ModuleRequest:
+      type: object
+      required:
+        - module_code
+        - module_name
+        - schema_name
+        - table_name
+        - schema_json
+      additionalProperties: false
+      properties:
+        module_code:
+          type: string
+          maxLength: 100
+        module_name:
+          type: string
+          maxLength: 200
+        api_base_path:
+          type: string
+          nullable: true
+          maxLength: 255
+        icon:
+          type: string
+          nullable: true
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+        schema_name:
+          type: string
+          maxLength: 100
+        table_name:
+          type: string
+          maxLength: 100
+        is_active:
+          type: boolean
+          default: true
+        schema_json:
+          type: object
+          required:
+            - entity
+            - table
+            - primaryKey
+            - fields
+          properties:
+            entity:
+              type: string
+              minLength: 1
+            title:
+              type: string
+            table:
+              type: string
+              minLength: 1
+            primaryKey:
+              type: string
+              minLength: 1
+            api:
+              type: object
+              additionalProperties: true
+            fields:
+              type: array
+              items:
+                type: object
+                required:
+                  - name
+                properties:
+                  name:
+                    type: string
+                    pattern: '^[A-Za-z][A-Za-z0-9_]*$'
+                additionalProperties: true
+          additionalProperties: true
+
+    ModuleUpdateRequest:
+      type: object
+      required:
+        - module_code
+        - module_name
+        - api_base_path
+        - icon
+        - description
+        - schema_name
+        - table_name
+        - current_version
+        - is_active
+      additionalProperties: false
+      properties:
+        module_code:
+          type: string
+          maxLength: 100
+        module_name:
+          type: string
+          maxLength: 200
+        api_base_path:
+          type: string
+          nullable: true
+          maxLength: 255
+        icon:
+          type: string
+          nullable: true
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+        schema_name:
+          type: string
+          maxLength: 100
+        table_name:
+          type: string
+          maxLength: 100
+        current_version:
+          type: integer
+          format: int32
+          default: 0
+        is_active:
+          type: boolean
+          default: true
+
+    ModuleResponse:
+      type: object
+      required:
+        - module_id
+        - module_code
+        - module_name
+        - schema_name
+        - table_name
+        - current_version
+        - is_active
+        - created_at
+        - updated_at
+      additionalProperties: false
+      properties:
+        module_id:
+          type: string
+          format: uuid
+          readOnly: true
+        module_code:
+          type: string
+          maxLength: 100
+        module_name:
+          type: string
+          maxLength: 200
+        api_base_path:
+          type: string
+          nullable: true
+          maxLength: 255
+        icon:
+          type: string
+          nullable: true
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+        schema_name:
+          type: string
+          maxLength: 100
+        table_name:
+          type: string
+          maxLength: 100
+        current_version:
+          type: integer
+          format: int32
+          default: 0
+        is_active:
+          type: boolean
+          default: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        meta_module_version:
+          type: array
+          items:
+            type: object
+            required:
+              - moduleVersionId
+              - moduleId
+              - versionNo
+              - schemaJson
+              - publicationStatus
+            properties:
+              moduleVersionId:
+                type: string
+                format: uuid
+              moduleId:
+                type: string
+                format: uuid
+              versionNo:
+                type: integer
+              schemaJson:
+                type: object
+                additionalProperties: true
+              publicationStatus:
+                type: string
+                enum: [draft, published, archived]
+              publishedAt:
+                type: string
+                format: date-time
+                nullable: true
+              createdAt:
+                type: string
+                format: date-time
+  

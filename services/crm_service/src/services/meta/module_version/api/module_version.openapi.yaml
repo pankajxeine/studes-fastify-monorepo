@@ -1,0 +1,209 @@
+openapi: 3.0.0
+x-sql-table: meta_module_version
+x-sql-references:
+  - column: "module_id"
+    table: "meta_module"
+    key: "module_id"
+info:
+  title: ModuleVersionResponse API
+  version: 1.0.0
+paths:
+  /module_version:
+    get:
+      operationId: listModuleVersion
+      summary: Get all module_version
+      responses:
+        '200':
+          description: List of module_version
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModuleVersionResponse'
+    post:
+      operationId: createModuleVersion
+      summary: Create a new module_version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleVersionRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleVersionResponse'
+        '400':
+          description: Invalid request
+        '409':
+          description: Unique constraint conflict
+
+  /module_version/{module_version_id}:
+    get:
+      operationId: getModuleVersionById
+      summary: Get module_version by module_version_id
+      parameters:
+        - in: path
+          name: module_version_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: module_version object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleVersionResponse'
+        '404':
+          description: module_version not found
+    put:
+      operationId: updateModuleVersion
+      summary: Update module_version by module_version_id
+      parameters:
+        - in: path
+          name: module_version_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleVersionUpdateRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleVersionResponse'
+        '400':
+          description: Invalid request
+        '404':
+          description: module_version not found
+        '409':
+          description: Unique constraint conflict
+    delete:
+      operationId: deleteModuleVersion
+      summary: Delete module_version by module_version_id
+      parameters:
+        - in: path
+          name: module_version_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          description: module_version not found
+components:
+  schemas:
+
+    ModuleVersionRequest:
+      type: object
+      required:
+        - module_id
+        - schema_json
+      additionalProperties: false
+      properties:
+        module_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "meta_module"
+            column: "module_id"
+        version_no:
+          type: integer
+          format: int32
+          default: 0
+        schema_json:
+        publication_status:
+          type: string
+          default: "draft"
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    ModuleVersionUpdateRequest:
+      type: object
+      required:
+        - module_id
+        - version_no
+        - schema_json
+        - publication_status
+        - published_at
+      additionalProperties: false
+      properties:
+        module_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "meta_module"
+            column: "module_id"
+        version_no:
+          type: integer
+          format: int32
+          default: 0
+        schema_json:
+        publication_status:
+          type: string
+          default: "draft"
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    ModuleVersionResponse:
+      type: object
+      required:
+        - module_version_id
+        - module_id
+        - version_no
+        - schema_json
+        - publication_status
+        - created_at
+        - updated_at
+      additionalProperties: false
+      properties:
+        module_version_id:
+          type: string
+          format: uuid
+          readOnly: true
+        module_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "meta_module"
+            column: "module_id"
+        version_no:
+          type: integer
+          format: int32
+          default: 0
+        schema_json:
+        publication_status:
+          type: string
+          default: "draft"
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+  

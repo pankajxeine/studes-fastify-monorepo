@@ -21,6 +21,7 @@ import { createGeneratedModels as createSubscriptionModels, associateGeneratedMo
 import { createGeneratedModels as createSupportModels, associateGeneratedModels as associateSupportModels, type GeneratedModels as SupportModels } from './support'
 import { createGeneratedModels as createSysModels, associateGeneratedModels as associateSysModels, type GeneratedModels as SysModels } from './sys'
 import { createGeneratedModels as createTenancyModels, associateGeneratedModels as associateTenancyModels, type GeneratedModels as TenancyModels } from './tenancy'
+import { createGeneratedModels as createMetaModels, associateGeneratedModels as associateMetaModels, type GeneratedModels as metaModels } from './meta'
 
 export type GeneratedEntityDecorations =
   AuditModels &
@@ -43,7 +44,8 @@ export type GeneratedEntityDecorations =
   SubscriptionModels &
   SupportModels &
   SysModels &
-  TenancyModels
+  TenancyModels &
+  metaModels
 
 export function registerGeneratedEntityDecorators(app: FastifyInstance, sequelize: Sequelize): GeneratedEntityDecorations {
   const auditModels = createAuditModels(sequelize)
@@ -67,6 +69,7 @@ export function registerGeneratedEntityDecorators(app: FastifyInstance, sequeliz
   const supportModels = createSupportModels(sequelize)
   const sysModels = createSysModels(sequelize)
   const tenancyModels = createTenancyModels(sequelize)
+  const metaModels = createMetaModels(sequelize)
   const models: GeneratedEntityDecorations = {
     ...auditModels,
     ...billingModels,
@@ -88,7 +91,8 @@ export function registerGeneratedEntityDecorators(app: FastifyInstance, sequeliz
     ...subscriptionModels,
     ...supportModels,
     ...sysModels,
-    ...tenancyModels
+    ...tenancyModels,
+    ...metaModels
   }
   associateAuditModels(auditModels, models)
   associateBillingModels(billingModels, models)
@@ -111,6 +115,7 @@ export function registerGeneratedEntityDecorators(app: FastifyInstance, sequeliz
   associateSupportModels(supportModels, models)
   associateSysModels(sysModels, models)
   associateTenancyModels(tenancyModels, models)
+  associateMetaModels(metaModels, models)
   app.decorate('models', models)
 
   return models
