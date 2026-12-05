@@ -4,8 +4,8 @@ export type CommissionPayoutAttributes = {
   recordCode?: string
   payoutId: string | null
   salesAgentId: string
-  periodStart: string
-  periodEnd: string
+  periodStart: Date
+  periodEnd: Date
   currencyCode: string
   grossAmount?: string
   taxWithheld?: string
@@ -30,8 +30,8 @@ export class CommissionPayoutEntity
   declare recordCode: string
   declare payoutId: string | null
   declare salesAgentId: string
-  declare periodStart: string
-  declare periodEnd: string
+  declare periodStart: Date
+  declare periodEnd: Date
   declare currencyCode: string
   declare grossAmount: string
   declare taxWithheld: string
@@ -58,25 +58,25 @@ export function initCommissionPayoutEntity(sequelize: Sequelize): typeof Commiss
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('commission_payout')"),
       },
       payoutId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'payout_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       salesAgentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'sales_agent_id',
         allowNull: false,
         references: { model: 'partner_sales_agent', key: 'sales_agent_id' },
       },
       periodStart: {
-        type: DataTypes.TEXT,
+        type: DataTypes.DATEONLY,
         field: 'period_start',
         allowNull: false,
       },
       periodEnd: {
-        type: DataTypes.TEXT,
+        type: DataTypes.DATEONLY,
         field: 'period_end',
         allowNull: false,
       },
@@ -111,7 +111,7 @@ export function initCommissionPayoutEntity(sequelize: Sequelize): typeof Commiss
         defaultValue: "draft",
       },
       approvedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'approved_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

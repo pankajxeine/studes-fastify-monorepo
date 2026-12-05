@@ -48,7 +48,7 @@ export function initPlatformEnvironmentEntity(sequelize: Sequelize): typeof Plat
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_environment')"),
       },
       environmentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'environment_id',
         allowNull: true,
         primaryKey: true,

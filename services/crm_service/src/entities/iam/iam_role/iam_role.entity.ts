@@ -9,12 +9,12 @@ export type IamRoleAttributes = {
   persona: string
   allowedScopes?: string
   allowedUserTypes?: string
-  isPrivileged?: string
-  requiresMfa?: string
+  isPrivileged?: boolean
+  requiresMfa?: boolean
   maxGrantDays?: number | null
-  isSystem?: string
+  isSystem?: boolean
   sortOrder?: number
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -35,12 +35,12 @@ export class IamRoleEntity
   declare persona: string
   declare allowedScopes: string
   declare allowedUserTypes: string
-  declare isPrivileged: string
-  declare requiresMfa: string
+  declare isPrivileged: boolean
+  declare requiresMfa: boolean
   declare maxGrantDays: number | null
-  declare isSystem: string
+  declare isSystem: boolean
   declare sortOrder: number
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -58,7 +58,7 @@ export function initIamRoleEntity(sequelize: Sequelize): typeof IamRoleEntity {
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('iam_role')"),
       },
       roleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'role_id',
         allowNull: true,
         primaryKey: true,
@@ -98,13 +98,13 @@ export function initIamRoleEntity(sequelize: Sequelize): typeof IamRoleEntity {
         defaultValue: "{staff}",
       },
       isPrivileged: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_privileged',
         allowNull: false,
         defaultValue: false,
       },
       requiresMfa: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'requires_mfa',
         allowNull: false,
         defaultValue: false,
@@ -115,7 +115,7 @@ export function initIamRoleEntity(sequelize: Sequelize): typeof IamRoleEntity {
         allowNull: true,
       },
       isSystem: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_system',
         allowNull: false,
         defaultValue: true,
@@ -127,7 +127,7 @@ export function initIamRoleEntity(sequelize: Sequelize): typeof IamRoleEntity {
         defaultValue: 0,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

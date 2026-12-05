@@ -7,10 +7,10 @@ export type CommercePriceBookAttributes = {
   name: string
   currencyCode: string
   legalEntityId?: string | null
-  isDefault?: string
-  validFrom?: string
+  isDefault?: boolean
+  validFrom?: Date
   validTo?: Date | null
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -29,10 +29,10 @@ export class CommercePriceBookEntity
   declare name: string
   declare currencyCode: string
   declare legalEntityId: string | null
-  declare isDefault: string
-  declare validFrom: string
+  declare isDefault: boolean
+  declare validFrom: Date
   declare validTo: Date | null
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -50,7 +50,7 @@ export function initCommercePriceBookEntity(sequelize: Sequelize): typeof Commer
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('commerce_price_book')"),
       },
       priceBookId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'price_book_id',
         allowNull: true,
         primaryKey: true,
@@ -73,19 +73,19 @@ export function initCommercePriceBookEntity(sequelize: Sequelize): typeof Commer
         references: { model: 'platform_currency', key: 'currency_code' },
       },
       legalEntityId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'legal_entity_id',
         allowNull: true,
         references: { model: 'org_legal_entity', key: 'legal_entity_id' },
       },
       isDefault: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_default',
         allowNull: false,
         defaultValue: false,
       },
       validFrom: {
-        type: DataTypes.TEXT,
+        type: DataTypes.DATEONLY,
         field: 'valid_from',
         allowNull: false,
         defaultValue: Sequelize.literal("current_date"),
@@ -96,7 +96,7 @@ export function initCommercePriceBookEntity(sequelize: Sequelize): typeof Commer
         allowNull: true,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

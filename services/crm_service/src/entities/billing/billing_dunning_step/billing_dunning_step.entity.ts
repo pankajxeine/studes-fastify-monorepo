@@ -38,14 +38,14 @@ export function initBillingDunningStepEntity(sequelize: Sequelize): typeof Billi
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('billing_dunning_step')"),
       },
       dunningStepId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'dunning_step_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       dunningPolicyId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'dunning_policy_id',
         allowNull: false,
         references: { model: 'billing_dunning_policy', key: 'dunning_policy_id' },

@@ -453,6 +453,87 @@ The selected convention must be reflected consistently in:
 - dynamic CRUD authorization
 - UI action visibility
 
+## Catalog module navigation schema
+
+`catalog_module` now stores the UI navigation contract in namespaced
+`navigation_*` columns. The prefix avoids a collision with the existing
+business `catalog_module.name` field, while the API can map the columns to the
+client's camelCase navigation object.
+
+| Database column | UI field | Example |
+| --- | --- | --- |
+| `navigation_name` | `name` | `modules` |
+| `navigation_path` | `path` | `/metadata/modules` |
+| `navigation_page_type` | `pageType` | `modules` |
+| `navigation_label` | `label` | `Modules` |
+| `navigation_localization_key` | `localizationKey` | `modules` |
+| `navigation_icon` | `icon` | `oxf1f4` |
+| `navigation_section` | `section` | `Administration` |
+| `navigation_enabled` | `enabled` | `true` |
+| `navigation_requires_auth` | `requiresAuth` | `true` |
+| `navigation_show_in_sidebar` | `showInSidebar` | `true` |
+| `navigation_show_in_rail` | `showInRail` | `true` |
+| `navigation_show_in_bottom_bar` | `showInBottomBar` | `false` |
+| `navigation_sort_order` | `sortOrder` | `10` |
+
+The schema also enforces:
+
+- navigation names and paths are unique within an application;
+- paths begin with `/`, do not begin with `//`, and contain no whitespace;
+- page types are limited to the supported UI renderers;
+- navigation sort order is non-negative;
+- module activation and `navigation_enabled` are both required for bootstrap output.
+
+Example database values:
+
+```sql
+UPDATE catalog_module m
+SET navigation_name = 'modules',
+    navigation_path = '/metadata/modules',
+    navigation_page_type = 'modules',
+    navigation_label = 'Modules',
+    navigation_localization_key = 'modules',
+    navigation_icon = 'oxf1f4',
+    navigation_section = 'Administration',
+    navigation_enabled = true,
+    navigation_requires_auth = true,
+    navigation_show_in_sidebar = true,
+    navigation_show_in_rail = true,
+    navigation_show_in_bottom_bar = false,
+    navigation_sort_order = 10
+WHERE m.module_code = 'settings'
+  AND EXISTS (
+      SELECT 1
+      FROM catalog_application a
+      WHERE a.application_id = m.application_id
+        AND a.application_code = 'campus'
+  );
+```
+
+Example API mapping:
+
+```ts
+{
+  name: row.navigation_name,
+  path: row.navigation_path,
+  pageType: row.navigation_page_type,
+  label: row.navigation_label ?? row.name,
+  localizationKey: row.navigation_localization_key,
+  icon: row.navigation_icon,
+  section: row.navigation_section,
+  enabled: row.navigation_enabled && row.is_active,
+  requiresAuth: row.navigation_requires_auth,
+  showInSidebar: row.navigation_show_in_sidebar,
+  showInRail: row.navigation_show_in_rail,
+  showInBottomBar: row.navigation_show_in_bottom_bar,
+  sortOrder: row.navigation_sort_order,
+}
+```
+
+For a production control-plane module, use the same columns on a dedicated
+control-plane catalog application rather than reusing a product module such as
+`campus.settings`. The SQL above is only a concrete example of the mapping.
+
 ## Safety rules
 
 1. Never accept the physical schema, table or column identifiers directly from the request.

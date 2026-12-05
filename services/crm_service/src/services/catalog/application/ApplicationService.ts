@@ -5,8 +5,8 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { ApplicationController } from './ApplicationController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel } from '../../../core/helper/db_utils'
-import {toApiAttributes } from '../../../core/helper/api_helper';
+import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
 
@@ -14,31 +14,8 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
-export function getIncludes(
-  model: any,
-  schema: string,
-  references: Array<{
-    association: string
-    attributes?: string[]
-  }>
-) {
-  return references.map(ref => {
-    const association = model.associations?.[ref.association]
-    if (!association) {
-      throw new Error(`Association "${ref.association}" not found`)
-    }
-
-    return {
-      association: association.as,
-      model: association.target.schema(schema),
-      as: association.as,
-      attributes: ref.attributes,
-    }
-  })
-}
-
 export class ApplicationService implements ApplicationController {
-      public async listApplication(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<ApplicationResponse[]>>> {
+  public async listApplication(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<ApplicationResponse[]>>> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -49,7 +26,7 @@ export class ApplicationService implements ApplicationController {
       const model = models.catalog_application.schema(schema!);
       const include = getIncludes(model, schema!, [
         {
-          association: "platformIndustry",
+          association: "industry",
           attributes: [
             "record_code",
             "industry_code"
@@ -84,7 +61,7 @@ export class ApplicationService implements ApplicationController {
     }
   }
 
-      public async createApplication(app: FastifyInstance, input: ApplicationRequest, request?: FastifyRequest): Promise<ApplicationResponse> {
+  public async createApplication(app: FastifyInstance, input: ApplicationRequest, request?: FastifyRequest): Promise<ApplicationResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -101,7 +78,7 @@ export class ApplicationService implements ApplicationController {
     }
   }
 
-      public async getApplicationById(app: FastifyInstance, request?: FastifyRequest): Promise<ApplicationResponse> {
+  public async getApplicationById(app: FastifyInstance, request?: FastifyRequest): Promise<ApplicationResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -112,12 +89,50 @@ export class ApplicationService implements ApplicationController {
       const model = models.catalog_application.schema(schema!);
       const include = getIncludes(model, schema!, [
         {
-          association: "platformIndustry",
+          association: "industry",
           attributes: [
             "record_code",
-            "industry_code"
+            "industry_code",
+            "name"
           ],
-        }
+        },
+        {
+          association: "catalogModuleCategory",
+          attributes: [
+            'record_code',
+            'category_id',
+            'parent_category_id',
+            'category_code',
+            'name',
+            'description',
+            'is_active',
+          ],
+        },
+        {
+          association: "catalogModule",
+          attributes: [
+            'record_code',
+            'module_id',
+            'module_code',
+            'name',
+            'description',
+            'category_id',
+            'is_active',
+            'is_core',
+            'sort_order'
+          ],
+        },
+        // {
+        //   association: "catalogTenantRoleTemplate",
+        //   attributes: [
+        //     'record_code',
+        //     'tenant_role_template_id',
+        //     'role_code',
+        //     'name',
+        //     'description',
+        //     'is_twnant_admin',
+        //   ],
+        // }
       ]);
       const { application_id } = (request?.params ?? {}) as { application_id?: string | number }
       if (application_id === undefined || application_id === '') throw httpError(400, 'application_id is required')
@@ -132,7 +147,7 @@ export class ApplicationService implements ApplicationController {
     }
   }
 
-      public async updateApplication(app: FastifyInstance, input: ApplicationUpdateRequest, request?: FastifyRequest): Promise<ApplicationResponse> {
+  public async updateApplication(app: FastifyInstance, input: ApplicationUpdateRequest, request?: FastifyRequest): Promise<ApplicationResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -155,7 +170,7 @@ export class ApplicationService implements ApplicationController {
     }
   }
 
-      public async deleteApplication(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
+  public async deleteApplication(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;

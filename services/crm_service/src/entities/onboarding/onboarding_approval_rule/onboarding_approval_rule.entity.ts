@@ -7,7 +7,7 @@ export type OnboardingApprovalRuleAttributes = {
   approverRoleCode: string
   appliesIf: string
   threshold?: number | null
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
 }
@@ -24,7 +24,7 @@ export class OnboardingApprovalRuleEntity
   declare approverRoleCode: string
   declare appliesIf: string
   declare threshold: number | null
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
 }
@@ -40,7 +40,7 @@ export function initOnboardingApprovalRuleEntity(sequelize: Sequelize): typeof O
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('onboarding_approval_rule')"),
       },
       approvalRuleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'approval_rule_id',
         allowNull: true,
         primaryKey: true,
@@ -69,7 +69,7 @@ export function initOnboardingApprovalRuleEntity(sequelize: Sequelize): typeof O
         allowNull: true,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

@@ -46,14 +46,14 @@ export function initProvisioningProvisioningStepEntity(sequelize: Sequelize): ty
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\r\n        'provisioning_provisioning_step'\r\n    )"),
       },
       provisioningStepId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'provisioning_step_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       jobId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'job_id',
         allowNull: false,
         references: { model: 'provisioning_provisioning_job', key: 'job_id' },

@@ -15,9 +15,9 @@ export type TenancyTenantAttributes = {
   defaultCurrencyCode: string
   owningBranchId?: string | null
   salesAgentId?: string | null
-  isSandbox?: string
+  isSandbox?: boolean
   parentTenantId?: string | null
-  legalHold?: string
+  legalHold?: boolean
   suspendedReason?: string | null
   activatedAt?: Date | null
   cancelledAt?: Date | null
@@ -48,9 +48,9 @@ export class TenancyTenantEntity
   declare defaultCurrencyCode: string
   declare owningBranchId: string | null
   declare salesAgentId: string | null
-  declare isSandbox: string
+  declare isSandbox: boolean
   declare parentTenantId: string | null
-  declare legalHold: string
+  declare legalHold: boolean
   declare suspendedReason: string | null
   declare activatedAt: Date | null
   declare cancelledAt: Date | null
@@ -72,7 +72,7 @@ export function initTenancyTenantEntity(sequelize: Sequelize): typeof TenancyTen
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('tenancy_tenant')"),
       },
       tenantId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_id',
         allowNull: true,
         primaryKey: true,
@@ -84,7 +84,7 @@ export function initTenancyTenantEntity(sequelize: Sequelize): typeof TenancyTen
         allowNull: false,
       },
       customerAccountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'customer_account_id',
         allowNull: false,
         references: { model: 'crm_account', key: 'account_id' },
@@ -136,31 +136,31 @@ export function initTenancyTenantEntity(sequelize: Sequelize): typeof TenancyTen
         references: { model: 'platform_currency', key: 'currency_code' },
       },
       owningBranchId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'owning_branch_id',
         allowNull: true,
         references: { model: 'org_branch', key: 'branch_id' },
       },
       salesAgentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'sales_agent_id',
         allowNull: true,
         references: { model: 'partner_sales_agent', key: 'sales_agent_id' },
       },
       isSandbox: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_sandbox',
         allowNull: false,
         defaultValue: false,
       },
       parentTenantId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'parent_tenant_id',
         allowNull: true,
         references: { model: 'tenancy_tenant', key: 'tenant_id' },
       },
       legalHold: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'legal_hold',
         allowNull: false,
         defaultValue: false,

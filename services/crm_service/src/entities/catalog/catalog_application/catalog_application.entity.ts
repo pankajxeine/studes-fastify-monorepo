@@ -8,11 +8,11 @@ export type CatalogApplicationAttributes = {
   description?: string | null
   industryCode: string
   baseDomain: string
-  supportsCustomDomain?: string
+  supportsCustomDomain?: boolean
   tenancyModel?: string
   snapshotTtlSec?: number
   graceDaysDefault?: number
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -32,11 +32,11 @@ export class CatalogApplicationEntity
   declare description: string | null
   declare industryCode: string
   declare baseDomain: string
-  declare supportsCustomDomain: string
+  declare supportsCustomDomain: boolean
   declare tenancyModel: string
   declare snapshotTtlSec: number
   declare graceDaysDefault: number
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -54,7 +54,7 @@ export function initCatalogApplicationEntity(sequelize: Sequelize): typeof Catal
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('catalog_application')"),
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: true,
         primaryKey: true,
@@ -87,7 +87,7 @@ export function initCatalogApplicationEntity(sequelize: Sequelize): typeof Catal
         allowNull: false,
       },
       supportsCustomDomain: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'supports_custom_domain',
         allowNull: false,
         defaultValue: true,
@@ -111,7 +111,7 @@ export function initCatalogApplicationEntity(sequelize: Sequelize): typeof Catal
         defaultValue: 7,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

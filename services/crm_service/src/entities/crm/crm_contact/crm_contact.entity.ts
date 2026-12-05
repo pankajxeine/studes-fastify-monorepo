@@ -9,10 +9,10 @@ export type CrmContactAttributes = {
   email: string
   phone?: string | null
   jobTitle?: string | null
-  isPrimary?: string
-  isBilling?: string
-  isTechnical?: string
-  marketingConsent?: string
+  isPrimary?: boolean
+  isBilling?: boolean
+  isTechnical?: boolean
+  marketingConsent?: boolean
   preferredLocale?: string
   createdAt?: Date
   createdBy?: string | null
@@ -35,10 +35,10 @@ export class CrmContactEntity
   declare email: string
   declare phone: string | null
   declare jobTitle: string | null
-  declare isPrimary: string
-  declare isBilling: string
-  declare isTechnical: string
-  declare marketingConsent: string
+  declare isPrimary: boolean
+  declare isBilling: boolean
+  declare isTechnical: boolean
+  declare marketingConsent: boolean
   declare preferredLocale: string
   declare createdAt: Date
   declare createdBy: string | null
@@ -58,14 +58,14 @@ export function initCrmContactEntity(sequelize: Sequelize): typeof CrmContactEnt
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('crm_contact')"),
       },
       contactId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'contact_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       accountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'account_id',
         allowNull: false,
         references: { model: 'crm_account', key: 'account_id' },
@@ -96,25 +96,25 @@ export function initCrmContactEntity(sequelize: Sequelize): typeof CrmContactEnt
         allowNull: true,
       },
       isPrimary: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_primary',
         allowNull: false,
         defaultValue: false,
       },
       isBilling: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_billing',
         allowNull: false,
         defaultValue: false,
       },
       isTechnical: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_technical',
         allowNull: false,
         defaultValue: false,
       },
       marketingConsent: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'marketing_consent',
         allowNull: false,
         defaultValue: false,

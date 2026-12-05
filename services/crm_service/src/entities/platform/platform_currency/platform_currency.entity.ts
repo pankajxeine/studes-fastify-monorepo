@@ -7,7 +7,7 @@ export type PlatformCurrencyAttributes = {
   name: string
   symbol?: string | null
   minorUnits?: number
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   updatedAt?: Date
 }
@@ -24,7 +24,7 @@ export class PlatformCurrencyEntity
   declare name: string
   declare symbol: string | null
   declare minorUnits: number
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare updatedAt: Date
 }
@@ -40,7 +40,7 @@ export function initPlatformCurrencyEntity(sequelize: Sequelize): typeof Platfor
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_currency')"),
       },
       currencyId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'currency_id',
         allowNull: true,
         primaryKey: true,
@@ -69,7 +69,7 @@ export function initPlatformCurrencyEntity(sequelize: Sequelize): typeof Platfor
         defaultValue: 2,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

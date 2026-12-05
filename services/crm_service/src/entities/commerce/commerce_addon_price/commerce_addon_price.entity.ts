@@ -7,7 +7,7 @@ export type CommerceAddonPriceAttributes = {
   priceBookId: string
   billingPeriod: string
   unitAmount: string
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
 }
@@ -24,7 +24,7 @@ export class CommerceAddonPriceEntity
   declare priceBookId: string
   declare billingPeriod: string
   declare unitAmount: string
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
 }
@@ -40,21 +40,21 @@ export function initCommerceAddonPriceEntity(sequelize: Sequelize): typeof Comme
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('commerce_addon_price')"),
       },
       addonPriceId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'addon_price_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       addonVersionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'addon_version_id',
         allowNull: false,
         references: { model: 'commerce_addon_version', key: 'addon_version_id' },
         onDelete: 'CASCADE',
       },
       priceBookId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'price_book_id',
         allowNull: false,
         references: { model: 'commerce_price_book', key: 'price_book_id' },
@@ -70,7 +70,7 @@ export function initCommerceAddonPriceEntity(sequelize: Sequelize): typeof Comme
         allowNull: false,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

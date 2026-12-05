@@ -66,7 +66,7 @@ export function initCrmAccountEntity(sequelize: Sequelize): typeof CrmAccountEnt
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('crm_account')"),
       },
       accountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'account_id',
         allowNull: true,
         primaryKey: true,
@@ -127,19 +127,19 @@ export function initCrmAccountEntity(sequelize: Sequelize): typeof CrmAccountEnt
         allowNull: true,
       },
       ownerUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'owner_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
       },
       branchId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'branch_id',
         allowNull: true,
         references: { model: 'org_branch', key: 'branch_id' },
       },
       territoryId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'territory_id',
         allowNull: true,
         references: { model: 'org_territory', key: 'territory_id' },
@@ -150,7 +150,7 @@ export function initCrmAccountEntity(sequelize: Sequelize): typeof CrmAccountEnt
         allowNull: true,
       },
       parentAccountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'parent_account_id',
         allowNull: true,
         references: { model: 'crm_account', key: 'account_id' },

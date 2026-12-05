@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { DunningPolicyController } from './DunningPolicyController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -13,7 +13,6 @@ import { toModelAttributes } from '../../../core/helper/api_helper';
 function httpError(statusCode: number, message: string): Error & { statusCode: number } {
   return Object.assign(new Error(message), { statusCode })
 }
-
 
 export class DunningPolicyService implements DunningPolicyController {
       public async listDunningPolicy(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<DunningPolicyResponse[]>>> {

@@ -7,7 +7,7 @@ export type PlatformTaxRateAttributes = {
   taxCode?: string
   name: string
   rate: string
-  validFrom: string
+  validFrom: Date
   validTo?: Date | null
   createdAt?: Date
   createdBy?: string | null
@@ -25,7 +25,7 @@ export class PlatformTaxRateEntity
   declare taxCode: string
   declare name: string
   declare rate: string
-  declare validFrom: string
+  declare validFrom: Date
   declare validTo: Date | null
   declare createdAt: Date
   declare createdBy: string | null
@@ -42,7 +42,7 @@ export function initPlatformTaxRateEntity(sequelize: Sequelize): typeof Platform
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_tax_rate')"),
       },
       taxRateId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tax_rate_id',
         allowNull: true,
         primaryKey: true,
@@ -71,7 +71,7 @@ export function initPlatformTaxRateEntity(sequelize: Sequelize): typeof Platform
         allowNull: false,
       },
       validFrom: {
-        type: DataTypes.TEXT,
+        type: DataTypes.DATEONLY,
         field: 'valid_from',
         allowNull: false,
       },

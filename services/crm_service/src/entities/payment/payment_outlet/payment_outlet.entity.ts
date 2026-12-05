@@ -7,7 +7,7 @@ export type PaymentOutletAttributes = {
   outletCode: string
   name: string
   timezone?: string
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   updatedAt?: Date
 }
@@ -24,7 +24,7 @@ export class PaymentOutletEntity
   declare outletCode: string
   declare name: string
   declare timezone: string
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare updatedAt: Date
 }
@@ -40,14 +40,14 @@ export function initPaymentOutletEntity(sequelize: Sequelize): typeof PaymentOut
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('payment_outlet')"),
       },
       outletId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'outlet_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       tenantApplicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_application_id',
         allowNull: false,
         references: { model: 'tenancy_tenant_application', key: 'tenant_application_id' },
@@ -69,7 +69,7 @@ export function initPaymentOutletEntity(sequelize: Sequelize): typeof PaymentOut
         defaultValue: "UTC",
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

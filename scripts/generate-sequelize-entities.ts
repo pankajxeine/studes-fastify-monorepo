@@ -200,6 +200,21 @@ function toLowerCamelCase(str: string): string {
   return pascal[0].toLowerCase() + pascal.slice(1)
 }
 
+/**
+ * Derive the semantic association name from the foreign-key column.
+ *
+ * A target-table name is not enough to name belongsTo associations because a
+ * table can reference the same target more than once. For example,
+ * catalog_module_dependency has both module_id and requires_module_id. The
+ * association names should therefore be `module` and `requiresModule`, not
+ * two variations of `catalogModule`.
+ */
+function toForeignKeyAssociationAlias(columnName: string): string {
+  const attributeName = toCamelCase(columnName)
+  const semanticName = attributeName.replace(/(?:Id|Code)$/, '')
+  return semanticName || attributeName
+}
+
 // Extract identifiers from PRIMARY KEY, UNIQUE, FOREIGN KEY clauses
 function extractIdentifiers(value: string): string[] {
   // Only read the key list inside parentheses; a quoted constraint name is not a key.
@@ -251,7 +266,12 @@ function parseColumn(definition: string): Column | null {
   const name = match[1] || match[2];
   const rest = match[3].trim();
 
-  const sqlType = rest.match(/^(?:[a-zA-Z_][\w$]*\.)?[a-zA-Z_][\w$]*(?:\s+[a-zA-Z_][\w$]*)?(?:\s*\([^)]*\))?/i)?.[0] ?? 'text';
+  // Capture only the PostgreSQL type expression. The previous expression
+  // accepted the next constraint token, so `boolean NOT NULL` became
+  // `boolean NOT` and was later emitted as a TypeScript string. Keep the
+  // supported multi-word PostgreSQL types explicit and stop before NOT NULL,
+  // DEFAULT, REFERENCES, CHECK, and the other column constraints.
+  const sqlType = rest.match(/^(?:(?:[a-zA-Z_][\w$]*\.)?(?:character\s+varying|double\s+precision|timestamp(?:\s+(?:with|without)\s+time\s+zone)?|time(?:\s+(?:with|without)\s+time\s+zone)?|[a-zA-Z_][\w$]*)(?:\s*\([^)]*\))?)/i)?.[0] ?? 'text';
 
   // Map PostgreSQL types → Sequelize DataTypes
   let dataType: string;
@@ -586,16 +606,24 @@ function renderIndex(tables: Table[]): string {
       const foreignKeyAttribute = toCamelCase(foreignKey.column)
       const targetKeyAttribute = toCamelCase(foreignKey.key)
       const targetAlias = toLowerCamelCase(targetName)
+      const foreignKeyAlias = toForeignKeyAssociationAlias(foreignKey.column)
+      const belongsToFallback = foreignKeyAlias === targetAlias
+        ? `${targetAlias}By${toPascalCase(foreignKey.column)}`
+        : targetAlias
       const belongsToAlias = allocateAlias(
         table,
-        targetAlias,
-        `${targetAlias}By${toPascalCase(foreignKey.column)}`
+        foreignKeyAlias,
+        belongsToFallback
       )
       const reverseBaseAlias = toLowerCamelCase(table.name)
       const hasManyFallback = `${reverseBaseAlias}By${toPascalCase(foreignKey.column)}`
       const hasManyAlias = target
         ? allocateAlias(target, reverseBaseAlias, hasManyFallback)
-        : allocateExternalAlias(targetName, reverseBaseAlias, hasManyFallback)
+        // The referenced table is outside this SQL module, so its attributes
+        // are not available for collision checks. Include the FK name to keep
+        // the generated alias deterministic and avoid collisions when the
+        // external model is later registered in allModels.
+        : allocateExternalAlias(targetName, hasManyFallback, `${hasManyFallback}2`)
       const options = [
         `foreignKey: '${foreignKeyAttribute}'`,
         `targetKey: '${targetKeyAttribute}'`,

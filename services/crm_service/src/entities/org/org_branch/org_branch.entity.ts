@@ -12,7 +12,7 @@ export type OrgBranchAttributes = {
   address?: unknown | null
   calendarId?: string | null
   managerUserId?: string | null
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -36,7 +36,7 @@ export class OrgBranchEntity
   declare address: unknown | null
   declare calendarId: string | null
   declare managerUserId: string | null
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -54,7 +54,7 @@ export function initOrgBranchEntity(sequelize: Sequelize): typeof OrgBranchEntit
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('org_branch')"),
       },
       branchId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'branch_id',
         allowNull: true,
         primaryKey: true,
@@ -71,13 +71,13 @@ export function initOrgBranchEntity(sequelize: Sequelize): typeof OrgBranchEntit
         allowNull: false,
       },
       legalEntityId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'legal_entity_id',
         allowNull: false,
         references: { model: 'org_legal_entity', key: 'legal_entity_id' },
       },
       territoryId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'territory_id',
         allowNull: true,
         references: { model: 'org_territory', key: 'territory_id' },
@@ -99,19 +99,19 @@ export function initOrgBranchEntity(sequelize: Sequelize): typeof OrgBranchEntit
         allowNull: true,
       },
       calendarId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'calendar_id',
         allowNull: true,
         references: { model: 'platform_calendar', key: 'calendar_id' },
       },
       managerUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'manager_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

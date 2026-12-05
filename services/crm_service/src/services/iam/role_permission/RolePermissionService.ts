@@ -5,8 +5,8 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { RolePermissionController } from './RolePermissionController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel } from '../../../core/helper/db_utils'
-import {toApiAttributes } from '../../../core/helper/api_helper';
+import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
 
@@ -14,31 +14,8 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
-export function getIncludes(
-  model: any,
-  schema: string,
-  references: Array<{
-    association: string
-    attributes?: string[]
-  }>
-) {
-  return references.map(ref => {
-    const association = model.associations?.[ref.association]
-    if (!association) {
-      throw new Error(`Association "${ref.association}" not found`)
-    }
-
-    return {
-      association: association.as,
-      model: association.target.schema(schema),
-      as: association.as,
-      attributes: ref.attributes,
-    }
-  })
-}
-
 export class RolePermissionService implements RolePermissionController {
-      public async listRolePermission(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<RolePermissionResponse[]>>> {
+  public async listRolePermission(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<RolePermissionResponse[]>>> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -49,14 +26,14 @@ export class RolePermissionService implements RolePermissionController {
       const model = models.iam_role_permission.schema(schema!);
       const include = getIncludes(model, schema!, [
         {
-          association: "iamRole",
+          association: "role",
           attributes: [
             "record_code",
             "role_code"
           ],
         },
         {
-          association: "iamPermission",
+          association: "permission",
           attributes: [
             "record_code",
             "permission_code"
@@ -91,7 +68,7 @@ export class RolePermissionService implements RolePermissionController {
     }
   }
 
-      public async createRolePermission(app: FastifyInstance, input: RolePermissionRequest, request?: FastifyRequest): Promise<RolePermissionResponse> {
+  public async createRolePermission(app: FastifyInstance, input: RolePermissionRequest, request?: FastifyRequest): Promise<RolePermissionResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -108,7 +85,7 @@ export class RolePermissionService implements RolePermissionController {
     }
   }
 
-      public async getRolePermissionById(app: FastifyInstance, request?: FastifyRequest): Promise<RolePermissionResponse> {
+  public async getRolePermissionById(app: FastifyInstance, request?: FastifyRequest): Promise<RolePermissionResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -119,14 +96,14 @@ export class RolePermissionService implements RolePermissionController {
       const model = models.iam_role_permission.schema(schema!);
       const include = getIncludes(model, schema!, [
         {
-          association: "iamRole",
+          association: "role",
           attributes: [
             "record_code",
             "role_code"
           ],
         },
         {
-          association: "iamPermission",
+          association: "permission",
           attributes: [
             "record_code",
             "permission_code"
@@ -146,7 +123,7 @@ export class RolePermissionService implements RolePermissionController {
     }
   }
 
-      public async updateRolePermission(app: FastifyInstance, input: RolePermissionUpdateRequest, request?: FastifyRequest): Promise<RolePermissionResponse> {
+  public async updateRolePermission(app: FastifyInstance, input: RolePermissionUpdateRequest, request?: FastifyRequest): Promise<RolePermissionResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -169,7 +146,7 @@ export class RolePermissionService implements RolePermissionController {
     }
   }
 
-      public async deleteRolePermission(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
+  public async deleteRolePermission(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;

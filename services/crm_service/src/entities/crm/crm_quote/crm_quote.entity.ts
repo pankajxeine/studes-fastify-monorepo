@@ -8,7 +8,7 @@ export type CrmQuoteAttributes = {
   accountId: string
   priceBookId: string
   status?: string
-  validUntil: string
+  validUntil: Date
   subtotal?: string
   discountTotal?: string
   total?: string
@@ -39,7 +39,7 @@ export class CrmQuoteEntity
   declare accountId: string
   declare priceBookId: string
   declare status: string
-  declare validUntil: string
+  declare validUntil: Date
   declare subtotal: string
   declare discountTotal: string
   declare total: string
@@ -68,7 +68,7 @@ export function initCrmQuoteEntity(sequelize: Sequelize): typeof CrmQuoteEntity 
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('crm_quote')"),
       },
       quoteId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'quote_id',
         allowNull: true,
         primaryKey: true,
@@ -81,19 +81,19 @@ export function initCrmQuoteEntity(sequelize: Sequelize): typeof CrmQuoteEntity 
         defaultValue: Sequelize.literal("'Q-' || lpad(\r\n        nextval('crm_quote_number_seq')::text,\r\n        7,\r\n        '0'\r\n    )"),
       },
       opportunityId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'opportunity_id',
         allowNull: false,
         references: { model: 'crm_opportunity', key: 'opportunity_id' },
       },
       accountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'account_id',
         allowNull: false,
         references: { model: 'crm_account', key: 'account_id' },
       },
       priceBookId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'price_book_id',
         allowNull: false,
         references: { model: 'commerce_price_book', key: 'price_book_id' },
@@ -105,7 +105,7 @@ export function initCrmQuoteEntity(sequelize: Sequelize): typeof CrmQuoteEntity 
         defaultValue: "draft",
       },
       validUntil: {
-        type: DataTypes.TEXT,
+        type: DataTypes.DATEONLY,
         field: 'valid_until',
         allowNull: false,
       },
@@ -134,7 +134,7 @@ export function initCrmQuoteEntity(sequelize: Sequelize): typeof CrmQuoteEntity 
         defaultValue: 0,
       },
       couponId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'coupon_id',
         allowNull: true,
         references: { model: 'commerce_coupon', key: 'coupon_id' },
@@ -145,7 +145,7 @@ export function initCrmQuoteEntity(sequelize: Sequelize): typeof CrmQuoteEntity 
         allowNull: true,
       },
       approvedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'approved_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -166,7 +166,7 @@ export function initCrmQuoteEntity(sequelize: Sequelize): typeof CrmQuoteEntity 
         allowNull: true,
       },
       acceptedByContactId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'accepted_by_contact_id',
         allowNull: true,
         references: { model: 'crm_contact', key: 'contact_id' },

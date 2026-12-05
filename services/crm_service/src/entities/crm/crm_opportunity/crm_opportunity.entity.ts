@@ -66,7 +66,7 @@ export function initCrmOpportunityEntity(sequelize: Sequelize): typeof CrmOpport
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('crm_opportunity')"),
       },
       opportunityId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'opportunity_id',
         allowNull: true,
         primaryKey: true,
@@ -79,13 +79,13 @@ export function initCrmOpportunityEntity(sequelize: Sequelize): typeof CrmOpport
         defaultValue: Sequelize.literal("'OPP-' || lpad(\r\n        nextval('crm_opportunity_number_seq')::text,\r\n        7,\r\n        '0'\r\n    )"),
       },
       accountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'account_id',
         allowNull: false,
         references: { model: 'crm_account', key: 'account_id' },
       },
       leadId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'lead_id',
         allowNull: true,
         references: { model: 'crm_lead', key: 'lead_id' },
@@ -96,7 +96,7 @@ export function initCrmOpportunityEntity(sequelize: Sequelize): typeof CrmOpport
         allowNull: false,
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: false,
         references: { model: 'catalog_application', key: 'application_id' },
@@ -136,7 +136,7 @@ export function initCrmOpportunityEntity(sequelize: Sequelize): typeof CrmOpport
         allowNull: true,
       },
       ownerUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'owner_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -147,7 +147,7 @@ export function initCrmOpportunityEntity(sequelize: Sequelize): typeof CrmOpport
         allowNull: true,
       },
       branchId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'branch_id',
         allowNull: true,
         references: { model: 'org_branch', key: 'branch_id' },

@@ -6,8 +6,8 @@ export type PlatformIndustryAttributes = {
   industryCode: string
   name: string
   parentIndustryCode?: string | null
-  requiresKyc?: string
-  isActive?: string
+  requiresKyc?: boolean
+  isActive?: boolean
   sortOrder?: number
   createdAt?: Date
   updatedAt?: Date
@@ -24,8 +24,8 @@ export class PlatformIndustryEntity
   declare industryCode: string
   declare name: string
   declare parentIndustryCode: string | null
-  declare requiresKyc: string
-  declare isActive: string
+  declare requiresKyc: boolean
+  declare isActive: boolean
   declare sortOrder: number
   declare createdAt: Date
   declare updatedAt: Date
@@ -42,7 +42,7 @@ export function initPlatformIndustryEntity(sequelize: Sequelize): typeof Platfor
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_industry')"),
       },
       industryId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'industry_id',
         allowNull: true,
         primaryKey: true,
@@ -66,13 +66,13 @@ export function initPlatformIndustryEntity(sequelize: Sequelize): typeof Platfor
         references: { model: 'platform_industry', key: 'industry_code' },
       },
       requiresKyc: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'requires_kyc',
         allowNull: false,
         defaultValue: false,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

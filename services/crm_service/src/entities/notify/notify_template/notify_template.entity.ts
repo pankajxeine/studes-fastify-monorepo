@@ -9,8 +9,8 @@ export type NotifyTemplateAttributes = {
   channel: string
   description?: string | null
   variablesSchema?: unknown
-  isSystem?: string
-  isActive?: string
+  isSystem?: boolean
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -31,8 +31,8 @@ export class NotifyTemplateEntity
   declare channel: string
   declare description: string | null
   declare variablesSchema: unknown
-  declare isSystem: string
-  declare isActive: string
+  declare isSystem: boolean
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -50,7 +50,7 @@ export function initNotifyTemplateEntity(sequelize: Sequelize): typeof NotifyTem
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('notify_template')"),
       },
       templateId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'template_id',
         allowNull: true,
         primaryKey: true,
@@ -62,7 +62,7 @@ export function initNotifyTemplateEntity(sequelize: Sequelize): typeof NotifyTem
         allowNull: false,
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: true,
         references: { model: 'catalog_application', key: 'application_id' },
@@ -89,13 +89,13 @@ export function initNotifyTemplateEntity(sequelize: Sequelize): typeof NotifyTem
         defaultValue: "{\"required\": []}",
       },
       isSystem: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_system',
         allowNull: false,
         defaultValue: true,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

@@ -4,7 +4,7 @@ export type PlatformHolidayAttributes = {
   recordCode?: string
   holidayId: string | null
   calendarId: string
-  holidayDate: string
+  holidayDate: Date
   name: string
 }
 
@@ -17,7 +17,7 @@ export class PlatformHolidayEntity
   declare recordCode: string
   declare holidayId: string | null
   declare calendarId: string
-  declare holidayDate: string
+  declare holidayDate: Date
   declare name: string
 }
 
@@ -32,21 +32,21 @@ export function initPlatformHolidayEntity(sequelize: Sequelize): typeof Platform
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_holiday')"),
       },
       holidayId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'holiday_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       calendarId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'calendar_id',
         allowNull: false,
         references: { model: 'platform_calendar', key: 'calendar_id' },
         onDelete: 'CASCADE',
       },
       holidayDate: {
-        type: DataTypes.TEXT,
+        type: DataTypes.DATEONLY,
         field: 'holiday_date',
         allowNull: false,
       },

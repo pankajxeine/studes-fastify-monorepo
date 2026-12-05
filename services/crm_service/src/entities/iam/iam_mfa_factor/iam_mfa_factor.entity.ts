@@ -8,7 +8,7 @@ export type IamMfaFactorAttributes = {
   label?: string | null
   secretRef: string
   webauthnCredentialId?: Buffer | null
-  isPrimary?: string
+  isPrimary?: boolean
   verifiedAt?: Date | null
   lastUsedAt?: Date | null
   revokedAt?: Date | null
@@ -29,7 +29,7 @@ export class IamMfaFactorEntity
   declare label: string | null
   declare secretRef: string
   declare webauthnCredentialId: Buffer | null
-  declare isPrimary: string
+  declare isPrimary: boolean
   declare verifiedAt: Date | null
   declare lastUsedAt: Date | null
   declare revokedAt: Date | null
@@ -48,14 +48,14 @@ export function initIamMfaFactorEntity(sequelize: Sequelize): typeof IamMfaFacto
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('iam_mfa_factor')"),
       },
       mfaFactorId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'mfa_factor_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       appUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'app_user_id',
         allowNull: false,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -82,7 +82,7 @@ export function initIamMfaFactorEntity(sequelize: Sequelize): typeof IamMfaFacto
         allowNull: true,
       },
       isPrimary: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_primary',
         allowNull: false,
         defaultValue: false,

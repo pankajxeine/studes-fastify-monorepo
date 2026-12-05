@@ -41,20 +41,20 @@ export function initMeteringUsageEventEntity(sequelize: Sequelize): typeof Meter
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('metering_usage_event')"),
       },
       usageEventId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'usage_event_id',
         allowNull: false,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       tenantApplicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_application_id',
         allowNull: false,
         references: { model: 'tenancy_tenant_application', key: 'tenant_application_id' },
       },
       meterId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'meter_id',
         allowNull: false,
         references: { model: 'metering_meter', key: 'meter_id' },

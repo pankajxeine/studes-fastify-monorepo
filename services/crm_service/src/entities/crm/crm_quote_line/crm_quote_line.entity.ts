@@ -44,14 +44,14 @@ export function initCrmQuoteLineEntity(sequelize: Sequelize): typeof CrmQuoteLin
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('crm_quote_line')"),
       },
       quoteLineId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'quote_line_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       quoteId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'quote_id',
         allowNull: false,
         references: { model: 'crm_quote', key: 'quote_id' },
@@ -63,13 +63,13 @@ export function initCrmQuoteLineEntity(sequelize: Sequelize): typeof CrmQuoteLin
         allowNull: false,
       },
       planPriceId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'plan_price_id',
         allowNull: true,
         references: { model: 'commerce_plan_price', key: 'plan_price_id' },
       },
       addonPriceId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'addon_price_id',
         allowNull: true,
         references: { model: 'commerce_addon_price', key: 'addon_price_id' },

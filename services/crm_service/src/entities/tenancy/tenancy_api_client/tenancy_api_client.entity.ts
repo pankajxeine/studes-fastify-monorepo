@@ -50,7 +50,7 @@ export function initTenancyApiClientEntity(sequelize: Sequelize): typeof Tenancy
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('tenancy_api_client')"),
       },
       apiClientId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'api_client_id',
         allowNull: true,
         primaryKey: true,
@@ -62,13 +62,13 @@ export function initTenancyApiClientEntity(sequelize: Sequelize): typeof Tenancy
         allowNull: false,
       },
       tenantApplicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_application_id',
         allowNull: true,
         references: { model: 'tenancy_tenant_application', key: 'tenant_application_id' },
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: true,
         references: { model: 'catalog_application', key: 'application_id' },

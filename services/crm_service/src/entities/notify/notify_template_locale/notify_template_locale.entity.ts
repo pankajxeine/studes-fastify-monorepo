@@ -36,14 +36,14 @@ export function initNotifyTemplateLocaleEntity(sequelize: Sequelize): typeof Not
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('notify_template_locale')"),
       },
       templateLocaleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'template_locale_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       templateVersionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'template_version_id',
         allowNull: false,
         references: { model: 'notify_template_version', key: 'template_version_id' },

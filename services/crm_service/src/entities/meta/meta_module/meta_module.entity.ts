@@ -10,7 +10,7 @@ export type MetaModuleAttributes = {
   schemaName: string
   tableName: string
   currentVersion?: number
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   updatedAt?: Date
 }
@@ -30,7 +30,7 @@ export class MetaModuleEntity
   declare schemaName: string
   declare tableName: string
   declare currentVersion: number
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare updatedAt: Date
 }
@@ -39,7 +39,7 @@ export function initMetaModuleEntity(sequelize: Sequelize): typeof MetaModuleEnt
   MetaModuleEntity.init(
     {
       moduleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'module_id',
         allowNull: true,
         primaryKey: true,
@@ -88,7 +88,7 @@ export function initMetaModuleEntity(sequelize: Sequelize): typeof MetaModuleEnt
         defaultValue: 0,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

@@ -8,7 +8,7 @@ export type CatalogTenantRoleTemplateAttributes = {
   name: string
   description?: string | null
   permissionCodes?: string
-  isTenantAdmin?: string
+  isTenantAdmin?: boolean
   sortOrder?: number
   createdAt?: Date
   updatedAt?: Date
@@ -27,7 +27,7 @@ export class CatalogTenantRoleTemplateEntity
   declare name: string
   declare description: string | null
   declare permissionCodes: string
-  declare isTenantAdmin: string
+  declare isTenantAdmin: boolean
   declare sortOrder: number
   declare createdAt: Date
   declare updatedAt: Date
@@ -44,14 +44,14 @@ export function initCatalogTenantRoleTemplateEntity(sequelize: Sequelize): typeo
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\r\n        'catalog_tenant_role_template'\r\n    )"),
       },
       tenantRoleTemplateId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_role_template_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: false,
         references: { model: 'catalog_application', key: 'application_id' },
@@ -79,7 +79,7 @@ export function initCatalogTenantRoleTemplateEntity(sequelize: Sequelize): typeo
         defaultValue: "{}",
       },
       isTenantAdmin: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_tenant_admin',
         allowNull: false,
         defaultValue: false,

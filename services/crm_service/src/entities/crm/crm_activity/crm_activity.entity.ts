@@ -50,7 +50,7 @@ export function initCrmActivityEntity(sequelize: Sequelize): typeof CrmActivityE
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('crm_activity')"),
       },
       activityId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'activity_id',
         allowNull: true,
         primaryKey: true,
@@ -77,12 +77,12 @@ export function initCrmActivityEntity(sequelize: Sequelize): typeof CrmActivityE
         allowNull: false,
       },
       relatedId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'related_id',
         allowNull: false,
       },
       ownerUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'owner_user_id',
         allowNull: false,
         references: { model: 'iam_app_user', key: 'app_user_id' },

@@ -7,7 +7,7 @@ export type CrmCampaignAttributes = {
   name: string
   channel: string
   applicationId?: string | null
-  startDate: string
+  startDate: Date
   endDate?: Date | null
   budgetAmount?: string | null
   currencyCode?: string | null
@@ -30,7 +30,7 @@ export class CrmCampaignEntity
   declare name: string
   declare channel: string
   declare applicationId: string | null
-  declare startDate: string
+  declare startDate: Date
   declare endDate: Date | null
   declare budgetAmount: string | null
   declare currencyCode: string | null
@@ -52,7 +52,7 @@ export function initCrmCampaignEntity(sequelize: Sequelize): typeof CrmCampaignE
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('crm_campaign')"),
       },
       campaignId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'campaign_id',
         allowNull: true,
         primaryKey: true,
@@ -74,13 +74,13 @@ export function initCrmCampaignEntity(sequelize: Sequelize): typeof CrmCampaignE
         allowNull: false,
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: true,
         references: { model: 'catalog_application', key: 'application_id' },
       },
       startDate: {
-        type: DataTypes.TEXT,
+        type: DataTypes.DATEONLY,
         field: 'start_date',
         allowNull: false,
       },
@@ -101,7 +101,7 @@ export function initCrmCampaignEntity(sequelize: Sequelize): typeof CrmCampaignE
         references: { model: 'platform_currency', key: 'currency_code' },
       },
       ownerUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'owner_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

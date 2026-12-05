@@ -7,7 +7,7 @@ export type IamLoginAttemptAttributes = {
   usernameEntered: string
   authMethod?: string
   attemptedAt?: Date
-  isSuccess: string
+  isSuccess: boolean
   failureReason?: string | null
   ipAddress?: string | null
   geoCountry?: string | null
@@ -27,7 +27,7 @@ export class IamLoginAttemptEntity
   declare usernameEntered: string
   declare authMethod: string
   declare attemptedAt: Date
-  declare isSuccess: string
+  declare isSuccess: boolean
   declare failureReason: string | null
   declare ipAddress: string | null
   declare geoCountry: string | null
@@ -46,14 +46,14 @@ export function initIamLoginAttemptEntity(sequelize: Sequelize): typeof IamLogin
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('iam_login_attempt')"),
       },
       loginAttemptId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'login_attempt_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       appUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'app_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -76,7 +76,7 @@ export function initIamLoginAttemptEntity(sequelize: Sequelize): typeof IamLogin
         defaultValue: DataTypes.NOW,
       },
       isSuccess: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_success',
         allowNull: false,
       },

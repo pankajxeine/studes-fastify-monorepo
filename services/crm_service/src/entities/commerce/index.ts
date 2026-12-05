@@ -85,7 +85,7 @@ export function associateGeneratedModels(models: GeneratedModels, allModels: obj
   {
     const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['catalog_feature']
     if (target) {
-      models.commerce_plan_item.belongsTo(target, { as: 'moduleCatalogFeature', foreignKey: 'moduleId', targetKey: 'moduleId' })
+      models.commerce_plan_item.belongsTo(target, { as: 'catalogFeature', foreignKey: 'moduleId', targetKey: 'moduleId' })
       target.hasMany(models.commerce_plan_item, { as: 'commercePlanItemByModuleId', foreignKey: 'moduleId', sourceKey: 'moduleId' })
     }
   }
@@ -114,7 +114,7 @@ export function associateGeneratedModels(models: GeneratedModels, allModels: obj
   {
     const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['catalog_feature']
     if (target) {
-      models.commerce_addon_item.belongsTo(target, { as: 'moduleCatalogFeature', foreignKey: 'moduleId', targetKey: 'moduleId' })
+      models.commerce_addon_item.belongsTo(target, { as: 'catalogFeature', foreignKey: 'moduleId', targetKey: 'moduleId' })
       target.hasMany(models.commerce_addon_item, { as: 'commerceAddonItemByModuleId', foreignKey: 'moduleId', sourceKey: 'moduleId' })
     }
   }

@@ -5,7 +5,7 @@ export type PaymentReconciliationBatchAttributes = {
   reconciliationBatchId: string | null
   gateway: string
   settlementRef: string
-  settlementDate: string
+  settlementDate: Date
   currencyCode: string
   grossAmount: string
   feeAmount?: string
@@ -26,7 +26,7 @@ export class PaymentReconciliationBatchEntity
   declare reconciliationBatchId: string | null
   declare gateway: string
   declare settlementRef: string
-  declare settlementDate: string
+  declare settlementDate: Date
   declare currencyCode: string
   declare grossAmount: string
   declare feeAmount: string
@@ -48,7 +48,7 @@ export function initPaymentReconciliationBatchEntity(sequelize: Sequelize): type
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\r\n        'payment_reconciliation_batch'\r\n    )"),
       },
       reconciliationBatchId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'reconciliation_batch_id',
         allowNull: true,
         primaryKey: true,
@@ -65,7 +65,7 @@ export function initPaymentReconciliationBatchEntity(sequelize: Sequelize): type
         allowNull: false,
       },
       settlementDate: {
-        type: DataTypes.TEXT,
+        type: DataTypes.DATEONLY,
         field: 'settlement_date',
         allowNull: false,
       },
@@ -98,7 +98,7 @@ export function initPaymentReconciliationBatchEntity(sequelize: Sequelize): type
         defaultValue: "open",
       },
       closedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'closed_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

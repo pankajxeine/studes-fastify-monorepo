@@ -13,13 +13,4 @@ export type ModuleResponse =
   is_active: boolean
   created_at: string
   updated_at: string
-  meta_module_version?: Array<{
-    moduleVersionId: string
-    moduleId: string
-    versionNo: number
-    schemaJson: Record<string, unknown>
-    publicationStatus: string
-    publishedAt?: string | null
-    createdAt?: string
-  }>
 }

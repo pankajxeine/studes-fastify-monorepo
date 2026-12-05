@@ -5,7 +5,7 @@ export type BillingDunningPolicyAttributes = {
   dunningPolicyId: string | null
   policyCode: string
   name: string
-  isDefault?: string
+  isDefault?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -22,7 +22,7 @@ export class BillingDunningPolicyEntity
   declare dunningPolicyId: string | null
   declare policyCode: string
   declare name: string
-  declare isDefault: string
+  declare isDefault: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -40,7 +40,7 @@ export function initBillingDunningPolicyEntity(sequelize: Sequelize): typeof Bil
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('billing_dunning_policy')"),
       },
       dunningPolicyId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'dunning_policy_id',
         allowNull: true,
         primaryKey: true,
@@ -57,7 +57,7 @@ export function initBillingDunningPolicyEntity(sequelize: Sequelize): typeof Bil
         allowNull: false,
       },
       isDefault: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_default',
         allowNull: false,
         defaultValue: false,

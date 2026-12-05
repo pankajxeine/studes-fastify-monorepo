@@ -10,7 +10,7 @@ export type OrgLegalEntityAttributes = {
   functionalCurrencyCode: string
   registeredAddress: unknown
   invoicePrefix: string
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -32,7 +32,7 @@ export class OrgLegalEntityEntity
   declare functionalCurrencyCode: string
   declare registeredAddress: unknown
   declare invoicePrefix: string
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -50,7 +50,7 @@ export function initOrgLegalEntityEntity(sequelize: Sequelize): typeof OrgLegalE
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('org_legal_entity')"),
       },
       legalEntityId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'legal_entity_id',
         allowNull: true,
         primaryKey: true,
@@ -94,7 +94,7 @@ export function initOrgLegalEntityEntity(sequelize: Sequelize): typeof OrgLegalE
         allowNull: false,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

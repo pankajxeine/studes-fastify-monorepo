@@ -9,7 +9,7 @@ export type EntitlementEntitlementSnapshotAttributes = {
   reason: string
   validUntil: Date
   payload: unknown
-  payloadHash: string
+  payloadHash: Buffer
   computedAt?: Date
 }
 
@@ -27,7 +27,7 @@ export class EntitlementEntitlementSnapshotEntity
   declare reason: string
   declare validUntil: Date
   declare payload: unknown
-  declare payloadHash: string
+  declare payloadHash: Buffer
   declare computedAt: Date
 }
 
@@ -42,14 +42,14 @@ export function initEntitlementEntitlementSnapshotEntity(sequelize: Sequelize): 
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\r\n        'entitlement_entitlement_snapshot'\r\n    )"),
       },
       entitlementSnapshotId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'entitlement_snapshot_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       tenantApplicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_application_id',
         allowNull: false,
         unique: true,
@@ -82,7 +82,7 @@ export function initEntitlementEntitlementSnapshotEntity(sequelize: Sequelize): 
         allowNull: false,
       },
       payloadHash: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BLOB,
         field: 'payload_hash',
         allowNull: false,
       },

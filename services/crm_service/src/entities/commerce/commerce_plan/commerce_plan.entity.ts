@@ -8,8 +8,8 @@ export type CommercePlanAttributes = {
   name: string
   description?: string | null
   tier: number
-  isPublic?: string
-  isActive?: string
+  isPublic?: boolean
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -29,8 +29,8 @@ export class CommercePlanEntity
   declare name: string
   declare description: string | null
   declare tier: number
-  declare isPublic: string
-  declare isActive: string
+  declare isPublic: boolean
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -48,14 +48,14 @@ export function initCommercePlanEntity(sequelize: Sequelize): typeof CommercePla
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('commerce_plan')"),
       },
       planId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'plan_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: false,
         references: { model: 'catalog_application', key: 'application_id' },
@@ -81,13 +81,13 @@ export function initCommercePlanEntity(sequelize: Sequelize): typeof CommercePla
         allowNull: false,
       },
       isPublic: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_public',
         allowNull: false,
         defaultValue: true,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

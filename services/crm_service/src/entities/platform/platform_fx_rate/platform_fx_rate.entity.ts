@@ -5,7 +5,7 @@ export type PlatformFxRateAttributes = {
   fxRateId: string | null
   baseCurrencyCode: string
   quoteCurrencyCode: string
-  rateDate: string
+  rateDate: Date
   rate: number
   source?: string
   createdAt?: Date
@@ -21,7 +21,7 @@ export class PlatformFxRateEntity
   declare fxRateId: string | null
   declare baseCurrencyCode: string
   declare quoteCurrencyCode: string
-  declare rateDate: string
+  declare rateDate: Date
   declare rate: number
   declare source: string
   declare createdAt: Date
@@ -38,7 +38,7 @@ export function initPlatformFxRateEntity(sequelize: Sequelize): typeof PlatformF
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_fx_rate')"),
       },
       fxRateId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'fx_rate_id',
         allowNull: true,
         primaryKey: true,
@@ -57,7 +57,7 @@ export function initPlatformFxRateEntity(sequelize: Sequelize): typeof PlatformF
         references: { model: 'platform_currency', key: 'currency_code' },
       },
       rateDate: {
-        type: DataTypes.TEXT,
+        type: DataTypes.DATEONLY,
         field: 'rate_date',
         allowNull: false,
       },

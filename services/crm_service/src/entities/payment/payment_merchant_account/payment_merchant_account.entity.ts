@@ -52,14 +52,14 @@ export function initPaymentMerchantAccountEntity(sequelize: Sequelize): typeof P
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('payment_merchant_account')"),
       },
       merchantAccountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'merchant_account_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       tenantApplicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_application_id',
         allowNull: false,
         references: { model: 'tenancy_tenant_application', key: 'tenant_application_id' },

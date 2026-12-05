@@ -8,7 +8,7 @@ export type NotifyChannelProviderAttributes = {
   config?: unknown
   secretRef?: string | null
   priority?: number
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   updatedAt?: Date
 }
@@ -26,7 +26,7 @@ export class NotifyChannelProviderEntity
   declare config: unknown
   declare secretRef: string | null
   declare priority: number
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare updatedAt: Date
 }
@@ -42,7 +42,7 @@ export function initNotifyChannelProviderEntity(sequelize: Sequelize): typeof No
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('notify_channel_provider')"),
       },
       channelProviderId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'channel_provider_id',
         allowNull: true,
         primaryKey: true,
@@ -77,7 +77,7 @@ export function initNotifyChannelProviderEntity(sequelize: Sequelize): typeof No
         defaultValue: 1,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

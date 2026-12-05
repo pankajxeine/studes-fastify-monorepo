@@ -60,14 +60,14 @@ export function initIamUserSessionEntity(sequelize: Sequelize): typeof IamUserSe
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('iam_user_session')"),
       },
       userSessionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'user_session_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       appUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'app_user_id',
         allowNull: false,
         references: { model: 'iam_app_user', key: 'app_user_id' },

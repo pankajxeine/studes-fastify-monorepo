@@ -6,7 +6,7 @@ export type PlatformLookupTypeAttributes = {
   lookupTypeCode: string
   name: string
   description?: string | null
-  isSystem?: string
+  isSystem?: boolean
   createdAt?: Date
   updatedAt?: Date
 }
@@ -22,7 +22,7 @@ export class PlatformLookupTypeEntity
   declare lookupTypeCode: string
   declare name: string
   declare description: string | null
-  declare isSystem: string
+  declare isSystem: boolean
   declare createdAt: Date
   declare updatedAt: Date
 }
@@ -38,7 +38,7 @@ export function initPlatformLookupTypeEntity(sequelize: Sequelize): typeof Platf
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_lookup_type')"),
       },
       lookupTypeId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'lookup_type_id',
         allowNull: true,
         primaryKey: true,
@@ -61,7 +61,7 @@ export function initPlatformLookupTypeEntity(sequelize: Sequelize): typeof Platf
         allowNull: true,
       },
       isSystem: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_system',
         allowNull: false,
         defaultValue: true,

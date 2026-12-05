@@ -7,7 +7,7 @@ export type PaymentGatewayWebhookAttributes = {
   eventId: string
   eventType: string
   payload: unknown
-  signatureValid: string
+  signatureValid: boolean
   receivedAt?: Date
   processedAt?: Date | null
   error?: string | null
@@ -25,7 +25,7 @@ export class PaymentGatewayWebhookEntity
   declare eventId: string
   declare eventType: string
   declare payload: unknown
-  declare signatureValid: string
+  declare signatureValid: boolean
   declare receivedAt: Date
   declare processedAt: Date | null
   declare error: string | null
@@ -42,7 +42,7 @@ export function initPaymentGatewayWebhookEntity(sequelize: Sequelize): typeof Pa
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('payment_gateway_webhook')"),
       },
       gatewayWebhookId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'gateway_webhook_id',
         allowNull: true,
         primaryKey: true,
@@ -69,7 +69,7 @@ export function initPaymentGatewayWebhookEntity(sequelize: Sequelize): typeof Pa
         allowNull: false,
       },
       signatureValid: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'signature_valid',
         allowNull: false,
       },

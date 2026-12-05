@@ -40,14 +40,14 @@ export function initAuditDataAccessLogEntity(sequelize: Sequelize): typeof Audit
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('audit_data_access_log')"),
       },
       dataAccessLogId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'data_access_log_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       appUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'app_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

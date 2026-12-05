@@ -20,7 +20,7 @@ export type SubscriptionSubscriptionAttributes = {
   cancelAt?: Date | null
   cancelledAt?: Date | null
   cancelReason?: string | null
-  autoRenew?: string
+  autoRenew?: boolean
   contractRef?: string | null
   salesAgentId?: string | null
   createdAt?: Date
@@ -54,7 +54,7 @@ export class SubscriptionSubscriptionEntity
   declare cancelAt: Date | null
   declare cancelledAt: Date | null
   declare cancelReason: string | null
-  declare autoRenew: string
+  declare autoRenew: boolean
   declare contractRef: string | null
   declare salesAgentId: string | null
   declare createdAt: Date
@@ -74,7 +74,7 @@ export function initSubscriptionSubscriptionEntity(sequelize: Sequelize): typeof
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('subscription_subscription')"),
       },
       subscriptionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'subscription_id',
         allowNull: true,
         primaryKey: true,
@@ -87,30 +87,30 @@ export function initSubscriptionSubscriptionEntity(sequelize: Sequelize): typeof
         defaultValue: Sequelize.literal("'SUB-' || lpad(\r\n        nextval(\r\n            'subscription_subscription_number_seq'\r\n        )::text,\r\n        7,\r\n        '0'\r\n    )"),
       },
       tenantApplicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_application_id',
         allowNull: false,
         references: { model: 'tenancy_tenant_application', key: 'tenant_application_id' },
       },
       billingAccountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'billing_account_id',
         allowNull: false,
       },
       planVersionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'plan_version_id',
         allowNull: false,
         references: { model: 'commerce_plan_version', key: 'plan_version_id' },
       },
       planPriceId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'plan_price_id',
         allowNull: false,
         references: { model: 'commerce_plan_price', key: 'plan_price_id' },
       },
       quoteId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'quote_id',
         allowNull: true,
         references: { model: 'crm_quote', key: 'quote_id' },
@@ -174,7 +174,7 @@ export function initSubscriptionSubscriptionEntity(sequelize: Sequelize): typeof
         allowNull: true,
       },
       autoRenew: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'auto_renew',
         allowNull: false,
         defaultValue: true,
@@ -185,7 +185,7 @@ export function initSubscriptionSubscriptionEntity(sequelize: Sequelize): typeof
         allowNull: true,
       },
       salesAgentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'sales_agent_id',
         allowNull: true,
         references: { model: 'partner_sales_agent', key: 'sales_agent_id' },

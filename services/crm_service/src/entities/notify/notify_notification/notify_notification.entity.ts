@@ -58,14 +58,14 @@ export function initNotifyNotificationEntity(sequelize: Sequelize): typeof Notif
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('notify_notification')"),
       },
       notificationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'notification_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       templateVersionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'template_version_id',
         allowNull: false,
         references: { model: 'notify_template_version', key: 'template_version_id' },
@@ -86,7 +86,7 @@ export function initNotifyNotificationEntity(sequelize: Sequelize): typeof Notif
         allowNull: false,
       },
       tenantId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_id',
         allowNull: true,
         references: { model: 'tenancy_tenant', key: 'tenant_id' },

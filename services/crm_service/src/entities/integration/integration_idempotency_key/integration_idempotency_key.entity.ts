@@ -5,7 +5,7 @@ export type IntegrationIdempotencyKeyAttributes = {
   idempotencyKeyId: string | null
   scope: string
   key: string
-  requestHash: string
+  requestHash: Buffer
   responseCode?: number | null
   responseBody?: unknown | null
   createdAt?: Date
@@ -22,7 +22,7 @@ export class IntegrationIdempotencyKeyEntity
   declare idempotencyKeyId: string | null
   declare scope: string
   declare key: string
-  declare requestHash: string
+  declare requestHash: Buffer
   declare responseCode: number | null
   declare responseBody: unknown | null
   declare createdAt: Date
@@ -40,7 +40,7 @@ export function initIntegrationIdempotencyKeyEntity(sequelize: Sequelize): typeo
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('integration_idempotency_key')"),
       },
       idempotencyKeyId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'idempotency_key_id',
         allowNull: true,
         primaryKey: true,
@@ -57,7 +57,7 @@ export function initIntegrationIdempotencyKeyEntity(sequelize: Sequelize): typeo
         allowNull: false,
       },
       requestHash: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BLOB,
         field: 'request_hash',
         allowNull: false,
       },

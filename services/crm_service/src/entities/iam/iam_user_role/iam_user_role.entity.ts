@@ -60,14 +60,14 @@ export function initIamUserRoleEntity(sequelize: Sequelize): typeof IamUserRoleE
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('iam_user_role')"),
       },
       userRoleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'user_role_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       appUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'app_user_id',
         allowNull: false,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -113,7 +113,7 @@ export function initIamUserRoleEntity(sequelize: Sequelize): typeof IamUserRoleE
         allowNull: true,
       },
       grantedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'granted_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -130,7 +130,7 @@ export function initIamUserRoleEntity(sequelize: Sequelize): typeof IamUserRoleE
         allowNull: true,
       },
       revokedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'revoked_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

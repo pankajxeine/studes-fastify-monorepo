@@ -34,14 +34,14 @@ export function initSupportSlaTargetEntity(sequelize: Sequelize): typeof Support
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('support_sla_target')"),
       },
       slaTargetId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'sla_target_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       slaPolicyId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'sla_policy_id',
         allowNull: false,
         references: { model: 'support_sla_policy', key: 'sla_policy_id' },

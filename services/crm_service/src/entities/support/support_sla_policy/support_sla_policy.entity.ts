@@ -6,7 +6,7 @@ export type SupportSlaPolicyAttributes = {
   policyCode: string
   name: string
   calendarId: string
-  isDefault?: string
+  isDefault?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -24,7 +24,7 @@ export class SupportSlaPolicyEntity
   declare policyCode: string
   declare name: string
   declare calendarId: string
-  declare isDefault: string
+  declare isDefault: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -42,7 +42,7 @@ export function initSupportSlaPolicyEntity(sequelize: Sequelize): typeof Support
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('support_sla_policy')"),
       },
       slaPolicyId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'sla_policy_id',
         allowNull: true,
         primaryKey: true,
@@ -59,13 +59,13 @@ export function initSupportSlaPolicyEntity(sequelize: Sequelize): typeof Support
         allowNull: false,
       },
       calendarId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'calendar_id',
         allowNull: false,
         references: { model: 'platform_calendar', key: 'calendar_id' },
       },
       isDefault: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_default',
         allowNull: false,
         defaultValue: false,

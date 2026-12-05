@@ -112,7 +112,6 @@ components:
         - module_name
         - schema_name
         - table_name
-        - schema_json
       additionalProperties: false
       properties:
         module_code:
@@ -138,43 +137,13 @@ components:
         table_name:
           type: string
           maxLength: 100
+        current_version:
+          type: integer
+          format: int32
+          default: 0
         is_active:
           type: boolean
           default: true
-        schema_json:
-          type: object
-          required:
-            - entity
-            - table
-            - primaryKey
-            - fields
-          properties:
-            entity:
-              type: string
-              minLength: 1
-            title:
-              type: string
-            table:
-              type: string
-              minLength: 1
-            primaryKey:
-              type: string
-              minLength: 1
-            api:
-              type: object
-              additionalProperties: true
-            fields:
-              type: array
-              items:
-                type: object
-                required:
-                  - name
-                properties:
-                  name:
-                    type: string
-                    pattern: '^[A-Za-z][A-Za-z0-9_]*$'
-                additionalProperties: true
-          additionalProperties: true
 
     ModuleUpdateRequest:
       type: object
@@ -277,36 +246,4 @@ components:
           type: string
           format: date-time
           readOnly: true
-        meta_module_version:
-          type: array
-          items:
-            type: object
-            required:
-              - moduleVersionId
-              - moduleId
-              - versionNo
-              - schemaJson
-              - publicationStatus
-            properties:
-              moduleVersionId:
-                type: string
-                format: uuid
-              moduleId:
-                type: string
-                format: uuid
-              versionNo:
-                type: integer
-              schemaJson:
-                type: object
-                additionalProperties: true
-              publicationStatus:
-                type: string
-                enum: [draft, published, archived]
-              publishedAt:
-                type: string
-                format: date-time
-                nullable: true
-              createdAt:
-                type: string
-                format: date-time
   

@@ -48,14 +48,14 @@ export function initCommissionCommissionRuleEntity(sequelize: Sequelize): typeof
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('commission_commission_rule')"),
       },
       commissionRuleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'commission_rule_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       commissionPlanId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'commission_plan_id',
         allowNull: false,
         references: { model: 'commission_commission_plan', key: 'commission_plan_id' },
@@ -68,13 +68,13 @@ export function initCommissionCommissionRuleEntity(sequelize: Sequelize): typeof
         defaultValue: 0,
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: true,
         references: { model: 'catalog_application', key: 'application_id' },
       },
       planId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'plan_id',
         allowNull: true,
         references: { model: 'commerce_plan', key: 'plan_id' },

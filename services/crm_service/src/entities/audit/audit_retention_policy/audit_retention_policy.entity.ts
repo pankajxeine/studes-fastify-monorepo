@@ -40,7 +40,7 @@ export function initAuditRetentionPolicyEntity(sequelize: Sequelize): typeof Aud
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('audit_retention_policy')"),
       },
       retentionPolicyId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'retention_policy_id',
         allowNull: true,
         primaryKey: true,

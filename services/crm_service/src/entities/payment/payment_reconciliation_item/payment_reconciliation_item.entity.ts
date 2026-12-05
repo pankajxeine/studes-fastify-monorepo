@@ -40,14 +40,14 @@ export function initPaymentReconciliationItemEntity(sequelize: Sequelize): typeo
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('payment_reconciliation_item')"),
       },
       reconciliationItemId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'reconciliation_item_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       reconciliationBatchId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'reconciliation_batch_id',
         allowNull: false,
         references: { model: 'payment_reconciliation_batch', key: 'reconciliation_batch_id' },
@@ -59,7 +59,7 @@ export function initPaymentReconciliationItemEntity(sequelize: Sequelize): typeo
         allowNull: false,
       },
       paymentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'payment_id',
         allowNull: true,
         references: { model: 'payment_payment', key: 'payment_id' },

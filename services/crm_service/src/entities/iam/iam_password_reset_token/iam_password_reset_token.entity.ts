@@ -44,14 +44,14 @@ export function initIamPasswordResetTokenEntity(sequelize: Sequelize): typeof Ia
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('iam_password_reset_token')"),
       },
       passwordResetTokenId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'password_reset_token_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       appUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'app_user_id',
         allowNull: false,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -80,7 +80,7 @@ export function initIamPasswordResetTokenEntity(sequelize: Sequelize): typeof Ia
         allowNull: true,
       },
       issuedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'issued_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

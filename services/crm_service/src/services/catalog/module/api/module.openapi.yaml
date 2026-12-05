@@ -1,6 +1,12 @@
 openapi: 3.0.0
 x-sql-table: catalog_module
 x-sql-references:
+  - column: "category_id"
+    table: "catalog_module_category"
+    key: "category_id"
+  - column: "application_id"
+    table: "catalog_module_category"
+    key: "application_id"
   - column: "application_id"
     table: "catalog_application"
     key: "application_id"
@@ -123,6 +129,17 @@ components:
           x-reference:
             table: "catalog_application"
             column: "application_id"
+        category_id:
+          type: string
+          format: uuid
+          nullable: true
+          x-reference:
+            table: "catalog_module_category"
+            column: "category_id"
+        metadata_module_id:
+          type: string
+          format: uuid
+          nullable: true
         module_code:
           type: string
         name:
@@ -130,10 +147,6 @@ components:
         description:
           type: string
           nullable: true
-        category:
-          type: string
-          nullable: true
-          maxLength: 30
         is_core:
           type: boolean
           default: false
@@ -149,10 +162,11 @@ components:
       type: object
       required:
         - application_id
+        - category_id
+        - metadata_module_id
         - module_code
         - name
         - description
-        - category
         - is_core
         - is_active
         - sort_order
@@ -164,6 +178,17 @@ components:
           x-reference:
             table: "catalog_application"
             column: "application_id"
+        category_id:
+          type: string
+          format: uuid
+          nullable: true
+          x-reference:
+            table: "catalog_module_category"
+            column: "category_id"
+        metadata_module_id:
+          type: string
+          format: uuid
+          nullable: true
         module_code:
           type: string
         name:
@@ -171,10 +196,6 @@ components:
         description:
           type: string
           nullable: true
-        category:
-          type: string
-          nullable: true
-          maxLength: 30
         is_core:
           type: boolean
           default: false
@@ -214,6 +235,17 @@ components:
           x-reference:
             table: "catalog_application"
             column: "application_id"
+        category_id:
+          type: string
+          format: uuid
+          nullable: true
+          x-reference:
+            table: "catalog_module_category"
+            column: "category_id"
+        metadata_module_id:
+          type: string
+          format: uuid
+          nullable: true
         module_code:
           type: string
         name:
@@ -221,10 +253,6 @@ components:
         description:
           type: string
           nullable: true
-        category:
-          type: string
-          nullable: true
-          maxLength: 30
         is_core:
           type: boolean
           default: false

@@ -66,7 +66,7 @@ export function initPaymentPaymentEntity(sequelize: Sequelize): typeof PaymentPa
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('payment_payment')"),
       },
       paymentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'payment_id',
         allowNull: true,
         primaryKey: true,
@@ -79,13 +79,13 @@ export function initPaymentPaymentEntity(sequelize: Sequelize): typeof PaymentPa
         defaultValue: Sequelize.literal("'PAY-' || lpad(\r\n        nextval('payment_payment_number_seq')::text,\r\n        8,\r\n        '0'\r\n    )"),
       },
       billingAccountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'billing_account_id',
         allowNull: false,
         references: { model: 'billing_billing_account', key: 'billing_account_id' },
       },
       paymentMethodId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'payment_method_id',
         allowNull: true,
         references: { model: 'payment_payment_method', key: 'payment_method_id' },

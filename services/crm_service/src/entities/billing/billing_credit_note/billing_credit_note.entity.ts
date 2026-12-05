@@ -46,7 +46,7 @@ export function initBillingCreditNoteEntity(sequelize: Sequelize): typeof Billin
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('billing_credit_note')"),
       },
       creditNoteId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'credit_note_id',
         allowNull: true,
         primaryKey: true,
@@ -58,7 +58,7 @@ export function initBillingCreditNoteEntity(sequelize: Sequelize): typeof Billin
         allowNull: true,
       },
       invoiceId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'invoice_id',
         allowNull: false,
         references: { model: 'billing_invoice', key: 'invoice_id' },
@@ -91,13 +91,13 @@ export function initBillingCreditNoteEntity(sequelize: Sequelize): typeof Billin
         defaultValue: DataTypes.NOW,
       },
       issuedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'issued_by_user_id',
         allowNull: false,
         references: { model: 'iam_app_user', key: 'app_user_id' },
       },
       approvedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'approved_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

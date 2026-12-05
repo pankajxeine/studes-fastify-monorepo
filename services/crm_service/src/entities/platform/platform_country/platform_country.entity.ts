@@ -8,7 +8,7 @@ export type PlatformCountryAttributes = {
   name: string
   phonePrefix?: string | null
   defaultCurrencyCode?: string | null
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   updatedAt?: Date
 }
@@ -26,7 +26,7 @@ export class PlatformCountryEntity
   declare name: string
   declare phonePrefix: string | null
   declare defaultCurrencyCode: string | null
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare updatedAt: Date
 }
@@ -42,7 +42,7 @@ export function initPlatformCountryEntity(sequelize: Sequelize): typeof Platform
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_country')"),
       },
       countryId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'country_id',
         allowNull: true,
         primaryKey: true,
@@ -76,7 +76,7 @@ export function initPlatformCountryEntity(sequelize: Sequelize): typeof Platform
         references: { model: 'platform_currency', key: 'currency_code' },
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

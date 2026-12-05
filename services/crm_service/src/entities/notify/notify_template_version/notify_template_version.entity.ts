@@ -42,14 +42,14 @@ export function initNotifyTemplateVersionEntity(sequelize: Sequelize): typeof No
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('notify_template_version')"),
       },
       templateVersionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'template_version_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       templateId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'template_id',
         allowNull: false,
         references: { model: 'notify_template', key: 'template_id' },
@@ -72,7 +72,7 @@ export function initNotifyTemplateVersionEntity(sequelize: Sequelize): typeof No
         allowNull: true,
       },
       publishedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'published_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

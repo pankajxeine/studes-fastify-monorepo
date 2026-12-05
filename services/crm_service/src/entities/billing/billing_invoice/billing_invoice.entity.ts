@@ -86,7 +86,7 @@ export function initBillingInvoiceEntity(sequelize: Sequelize): typeof BillingIn
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('billing_invoice')"),
       },
       invoiceId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'invoice_id',
         allowNull: true,
         primaryKey: true,
@@ -98,19 +98,19 @@ export function initBillingInvoiceEntity(sequelize: Sequelize): typeof BillingIn
         allowNull: true,
       },
       billingAccountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'billing_account_id',
         allowNull: false,
         references: { model: 'billing_billing_account', key: 'billing_account_id' },
       },
       legalEntityId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'legal_entity_id',
         allowNull: false,
         references: { model: 'org_legal_entity', key: 'legal_entity_id' },
       },
       subscriptionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'subscription_id',
         allowNull: true,
         references: { model: 'subscription_subscription', key: 'subscription_id' },

@@ -5,8 +5,8 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { BillingAccountController } from './BillingAccountController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel } from '../../../core/helper/db_utils'
-import { toApiAttributes } from '../../../core/helper/api_helper';
+import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
 
@@ -14,31 +14,8 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
-export function getIncludes(
-  model: any,
-  schema: string,
-  references: Array<{
-    association: string
-    attributes?: string[]
-  }>
-) {
-  return references.map(ref => {
-    const association = model.associations?.[ref.association]
-    if (!association) {
-      throw new Error(`Association "${ref.association}" not found`)
-    }
-
-    return {
-      association: association.as,
-      model: association.target.schema(schema),
-      as: association.as,
-      attributes: ref.attributes,
-    }
-  })
-}
-
 export class BillingAccountService implements BillingAccountController {
-  public async listBillingAccount(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<BillingAccountResponse[]>>> {
+      public async listBillingAccount(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<BillingAccountResponse[]>>> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -119,7 +96,7 @@ export class BillingAccountService implements BillingAccountController {
     }
   }
 
-  public async createBillingAccount(app: FastifyInstance, input: BillingAccountRequest, request?: FastifyRequest): Promise<BillingAccountResponse> {
+      public async createBillingAccount(app: FastifyInstance, input: BillingAccountRequest, request?: FastifyRequest): Promise<BillingAccountResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -136,7 +113,7 @@ export class BillingAccountService implements BillingAccountController {
     }
   }
 
-  public async getBillingAccountById(app: FastifyInstance, request?: FastifyRequest): Promise<BillingAccountResponse> {
+      public async getBillingAccountById(app: FastifyInstance, request?: FastifyRequest): Promise<BillingAccountResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -202,7 +179,7 @@ export class BillingAccountService implements BillingAccountController {
     }
   }
 
-  public async updateBillingAccount(app: FastifyInstance, input: BillingAccountUpdateRequest, request?: FastifyRequest): Promise<BillingAccountResponse> {
+      public async updateBillingAccount(app: FastifyInstance, input: BillingAccountUpdateRequest, request?: FastifyRequest): Promise<BillingAccountResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -225,7 +202,7 @@ export class BillingAccountService implements BillingAccountController {
     }
   }
 
-  public async deleteBillingAccount(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
+      public async deleteBillingAccount(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;

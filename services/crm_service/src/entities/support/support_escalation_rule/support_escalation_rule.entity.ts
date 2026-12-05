@@ -10,7 +10,7 @@ export type SupportEscalationRuleAttributes = {
   action: string
   targetUserId?: string | null
   targetQueueId?: string | null
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
 }
@@ -30,7 +30,7 @@ export class SupportEscalationRuleEntity
   declare action: string
   declare targetUserId: string | null
   declare targetQueueId: string | null
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
 }
@@ -46,14 +46,14 @@ export function initSupportEscalationRuleEntity(sequelize: Sequelize): typeof Su
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('support_escalation_rule')"),
       },
       escalationRuleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'escalation_rule_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       queueId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'queue_id',
         allowNull: true,
         references: { model: 'support_queue', key: 'queue_id' },
@@ -80,19 +80,19 @@ export function initSupportEscalationRuleEntity(sequelize: Sequelize): typeof Su
         allowNull: false,
       },
       targetUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'target_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
       },
       targetQueueId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'target_queue_id',
         allowNull: true,
         references: { model: 'support_queue', key: 'queue_id' },
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

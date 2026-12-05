@@ -52,14 +52,14 @@ export function initIamApiTokenEntity(sequelize: Sequelize): typeof IamApiTokenE
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('iam_api_token')"),
       },
       apiTokenId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'api_token_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       appUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'app_user_id',
         allowNull: false,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -111,7 +111,7 @@ export function initIamApiTokenEntity(sequelize: Sequelize): typeof IamApiTokenE
         allowNull: true,
       },
       revokedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'revoked_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

@@ -50,14 +50,14 @@ export function initPaymentRefundEntity(sequelize: Sequelize): typeof PaymentRef
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('payment_refund')"),
       },
       refundId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'refund_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       paymentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'payment_id',
         allowNull: false,
         references: { model: 'payment_payment', key: 'payment_id' },
@@ -79,13 +79,13 @@ export function initPaymentRefundEntity(sequelize: Sequelize): typeof PaymentRef
         defaultValue: "requested",
       },
       requestedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'requested_by_user_id',
         allowNull: false,
         references: { model: 'iam_app_user', key: 'app_user_id' },
       },
       approvedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'approved_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

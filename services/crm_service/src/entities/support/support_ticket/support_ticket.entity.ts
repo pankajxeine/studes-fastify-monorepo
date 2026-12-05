@@ -24,8 +24,8 @@ export type SupportTicketAttributes = {
   resolvedAt?: Date | null
   closedAt?: Date | null
   slaPausedAt?: Date | null
-  firstResponseBreached?: string
-  resolutionBreached?: string
+  firstResponseBreached?: boolean
+  resolutionBreached?: boolean
   reopenedCount?: number
   parentTicketId?: string | null
   externalRef?: string | null
@@ -64,8 +64,8 @@ export class SupportTicketEntity
   declare resolvedAt: Date | null
   declare closedAt: Date | null
   declare slaPausedAt: Date | null
-  declare firstResponseBreached: string
-  declare resolutionBreached: string
+  declare firstResponseBreached: boolean
+  declare resolutionBreached: boolean
   declare reopenedCount: number
   declare parentTicketId: string | null
   declare externalRef: string | null
@@ -86,7 +86,7 @@ export function initSupportTicketEntity(sequelize: Sequelize): typeof SupportTic
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('support_ticket')"),
       },
       ticketId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'ticket_id',
         allowNull: true,
         primaryKey: true,
@@ -99,37 +99,37 @@ export function initSupportTicketEntity(sequelize: Sequelize): typeof SupportTic
         defaultValue: Sequelize.literal("'TCK-' || lpad(\r\n        nextval('support_ticket_number_seq')::text,\r\n        8,\r\n        '0'\r\n    )"),
       },
       tenantId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_id',
         allowNull: true,
         references: { model: 'tenancy_tenant', key: 'tenant_id' },
       },
       accountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'account_id',
         allowNull: false,
         references: { model: 'crm_account', key: 'account_id' },
       },
       contactId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'contact_id',
         allowNull: true,
         references: { model: 'crm_contact', key: 'contact_id' },
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: true,
         references: { model: 'catalog_application', key: 'application_id' },
       },
       moduleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'module_id',
         allowNull: true,
         references: { model: 'catalog_module', key: 'module_id' },
       },
       queueId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'queue_id',
         allowNull: false,
         references: { model: 'support_queue', key: 'queue_id' },
@@ -167,13 +167,13 @@ export function initSupportTicketEntity(sequelize: Sequelize): typeof SupportTic
         defaultValue: "new",
       },
       assigneeUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'assignee_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
       },
       slaPolicyId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'sla_policy_id',
         allowNull: false,
         references: { model: 'support_sla_policy', key: 'sla_policy_id' },
@@ -209,13 +209,13 @@ export function initSupportTicketEntity(sequelize: Sequelize): typeof SupportTic
         allowNull: true,
       },
       firstResponseBreached: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'first_response_breached',
         allowNull: false,
         defaultValue: false,
       },
       resolutionBreached: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'resolution_breached',
         allowNull: false,
         defaultValue: false,
@@ -227,7 +227,7 @@ export function initSupportTicketEntity(sequelize: Sequelize): typeof SupportTic
         defaultValue: 0,
       },
       parentTicketId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'parent_ticket_id',
         allowNull: true,
         references: { model: 'support_ticket', key: 'ticket_id' },

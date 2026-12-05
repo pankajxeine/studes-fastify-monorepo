@@ -9,7 +9,7 @@ export type PlatformLookupValueAttributes = {
   description?: string | null
   metadata?: unknown | null
   sortOrder?: number
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   updatedAt?: Date
 }
@@ -28,7 +28,7 @@ export class PlatformLookupValueEntity
   declare description: string | null
   declare metadata: unknown | null
   declare sortOrder: number
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare updatedAt: Date
 }
@@ -44,7 +44,7 @@ export function initPlatformLookupValueEntity(sequelize: Sequelize): typeof Plat
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_lookup_value')"),
       },
       lookupValueId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'lookup_value_id',
         allowNull: true,
         primaryKey: true,
@@ -84,7 +84,7 @@ export function initPlatformLookupValueEntity(sequelize: Sequelize): typeof Plat
         defaultValue: 0,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

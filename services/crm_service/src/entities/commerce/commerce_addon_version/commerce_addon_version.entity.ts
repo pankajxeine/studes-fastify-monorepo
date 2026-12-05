@@ -44,14 +44,14 @@ export function initCommerceAddonVersionEntity(sequelize: Sequelize): typeof Com
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('commerce_addon_version')"),
       },
       addonVersionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'addon_version_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       addonId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'addon_id',
         allowNull: false,
         references: { model: 'commerce_addon', key: 'addon_id' },

@@ -34,7 +34,7 @@ export function initAuditSensitiveColumnEntity(sequelize: Sequelize): typeof Aud
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('audit_sensitive_column')"),
       },
       sensitiveColumnId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'sensitive_column_id',
         allowNull: true,
         primaryKey: true,

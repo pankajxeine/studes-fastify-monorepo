@@ -19,8 +19,8 @@ export function createGeneratedModels(sequelize: Sequelize): GeneratedModels {
 }
 
 export function associateGeneratedModels(models: GeneratedModels, allModels: object = models): void {
-  models.meta_module_version.belongsTo(models.meta_module, { as: 'metaModule', foreignKey: 'moduleId', targetKey: 'moduleId', onDelete: 'RESTRICT' })
+  models.meta_module_version.belongsTo(models.meta_module, { as: 'module', foreignKey: 'moduleId', targetKey: 'moduleId', onDelete: 'RESTRICT' })
   models.meta_module.hasMany(models.meta_module_version, { as: 'metaModuleVersion', foreignKey: 'moduleId', sourceKey: 'moduleId', onDelete: 'RESTRICT' })
-  models.meta_lov.belongsTo(models.meta_lov, { as: 'metaLov', foreignKey: 'parentId', targetKey: 'lovId', onDelete: 'RESTRICT' })
-  models.meta_lov.hasMany(models.meta_lov, { as: 'metaLovByParentId', foreignKey: 'parentId', sourceKey: 'lovId', onDelete: 'RESTRICT' })
+  models.meta_lov.belongsTo(models.meta_lov, { as: 'parent', foreignKey: 'parentId', targetKey: 'lovId', onDelete: 'RESTRICT' })
+  models.meta_lov.hasMany(models.meta_lov, { as: 'metaLov', foreignKey: 'parentId', sourceKey: 'lovId', onDelete: 'RESTRICT' })
 }

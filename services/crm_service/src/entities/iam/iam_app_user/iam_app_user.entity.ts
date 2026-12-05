@@ -20,8 +20,8 @@ export type IamAppUserAttributes = {
   failedLoginCount?: number
   lockedUntil?: Date | null
   passwordChangedAt?: Date | null
-  mustChangePassword?: string
-  isMfaEnabled?: string
+  mustChangePassword?: boolean
+  isMfaEnabled?: boolean
   locale?: string
   timezone?: string
   invitedAt?: Date | null
@@ -59,8 +59,8 @@ export class IamAppUserEntity
   declare failedLoginCount: number
   declare lockedUntil: Date | null
   declare passwordChangedAt: Date | null
-  declare mustChangePassword: string
-  declare isMfaEnabled: string
+  declare mustChangePassword: boolean
+  declare isMfaEnabled: boolean
   declare locale: string
   declare timezone: string
   declare invitedAt: Date | null
@@ -84,7 +84,7 @@ export function initIamAppUserEntity(sequelize: Sequelize): typeof IamAppUserEnt
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('iam_app_user')"),
       },
       appUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'app_user_id',
         allowNull: true,
         primaryKey: true,
@@ -154,7 +154,7 @@ export function initIamAppUserEntity(sequelize: Sequelize): typeof IamAppUserEnt
         allowNull: true,
       },
       managerUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'manager_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -181,13 +181,13 @@ export function initIamAppUserEntity(sequelize: Sequelize): typeof IamAppUserEnt
         allowNull: true,
       },
       mustChangePassword: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'must_change_password',
         allowNull: false,
         defaultValue: false,
       },
       isMfaEnabled: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_mfa_enabled',
         allowNull: false,
         defaultValue: false,

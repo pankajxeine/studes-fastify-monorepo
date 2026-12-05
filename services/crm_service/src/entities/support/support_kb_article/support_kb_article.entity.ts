@@ -52,7 +52,7 @@ export function initSupportKbArticleEntity(sequelize: Sequelize): typeof Support
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('support_kb_article')"),
       },
       kbArticleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'kb_article_id',
         allowNull: true,
         primaryKey: true,
@@ -64,13 +64,13 @@ export function initSupportKbArticleEntity(sequelize: Sequelize): typeof Support
         allowNull: false,
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: true,
         references: { model: 'catalog_application', key: 'application_id' },
       },
       moduleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'module_id',
         allowNull: true,
         references: { model: 'catalog_module', key: 'module_id' },
@@ -110,7 +110,7 @@ export function initSupportKbArticleEntity(sequelize: Sequelize): typeof Support
         defaultValue: 1,
       },
       authorUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'author_user_id',
         allowNull: false,
         references: { model: 'iam_app_user', key: 'app_user_id' },

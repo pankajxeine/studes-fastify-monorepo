@@ -40,7 +40,7 @@ export function initIamAccessReviewEntity(sequelize: Sequelize): typeof IamAcces
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('iam_access_review')"),
       },
       accessReviewId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'access_review_id',
         allowNull: true,
         primaryKey: true,

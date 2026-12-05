@@ -9,10 +9,10 @@ export type IamPermissionAttributes = {
   action: string
   name: string
   description?: string | null
-  isSensitive?: string
-  requiresMfa?: string
+  isSensitive?: boolean
+  requiresMfa?: boolean
   sortOrder?: number
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -33,10 +33,10 @@ export class IamPermissionEntity
   declare action: string
   declare name: string
   declare description: string | null
-  declare isSensitive: string
-  declare requiresMfa: string
+  declare isSensitive: boolean
+  declare requiresMfa: boolean
   declare sortOrder: number
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -54,7 +54,7 @@ export function initIamPermissionEntity(sequelize: Sequelize): typeof IamPermiss
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('iam_permission')"),
       },
       permissionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'permission_id',
         allowNull: true,
         primaryKey: true,
@@ -92,13 +92,13 @@ export function initIamPermissionEntity(sequelize: Sequelize): typeof IamPermiss
         allowNull: true,
       },
       isSensitive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_sensitive',
         allowNull: false,
         defaultValue: false,
       },
       requiresMfa: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'requires_mfa',
         allowNull: false,
         defaultValue: false,
@@ -110,7 +110,7 @@ export function initIamPermissionEntity(sequelize: Sequelize): typeof IamPermiss
         defaultValue: 0,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

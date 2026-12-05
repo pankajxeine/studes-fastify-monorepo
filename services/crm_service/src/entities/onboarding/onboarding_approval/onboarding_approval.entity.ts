@@ -40,14 +40,14 @@ export function initOnboardingApprovalEntity(sequelize: Sequelize): typeof Onboa
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('onboarding_approval')"),
       },
       approvalId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'approval_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       requestId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'request_id',
         allowNull: false,
         references: { model: 'onboarding_onboarding_request', key: 'request_id' },
@@ -72,7 +72,7 @@ export function initOnboardingApprovalEntity(sequelize: Sequelize): typeof Onboa
         defaultValue: "pending",
       },
       decidedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'decided_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

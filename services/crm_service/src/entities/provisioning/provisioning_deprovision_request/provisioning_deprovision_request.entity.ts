@@ -5,7 +5,7 @@ export type ProvisioningDeprovisionRequestAttributes = {
   deprovisionRequestId: string | null
   tenantId: string
   reason: string
-  exportRequested?: string
+  exportRequested?: boolean
   exportRef?: string | null
   retentionUntil?: Date | null
   status?: string
@@ -27,7 +27,7 @@ export class ProvisioningDeprovisionRequestEntity
   declare deprovisionRequestId: string | null
   declare tenantId: string
   declare reason: string
-  declare exportRequested: string
+  declare exportRequested: boolean
   declare exportRef: string | null
   declare retentionUntil: Date | null
   declare status: string
@@ -50,14 +50,14 @@ export function initProvisioningDeprovisionRequestEntity(sequelize: Sequelize): 
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\r\n        'provisioning_deprovision_request'\r\n    )"),
       },
       deprovisionRequestId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'deprovision_request_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       tenantId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_id',
         allowNull: false,
         references: { model: 'tenancy_tenant', key: 'tenant_id' },
@@ -68,7 +68,7 @@ export function initProvisioningDeprovisionRequestEntity(sequelize: Sequelize): 
         allowNull: false,
       },
       exportRequested: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'export_requested',
         allowNull: false,
         defaultValue: true,
@@ -90,13 +90,13 @@ export function initProvisioningDeprovisionRequestEntity(sequelize: Sequelize): 
         defaultValue: "requested",
       },
       requestedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'requested_by_user_id',
         allowNull: false,
         references: { model: 'iam_app_user', key: 'app_user_id' },
       },
       approvedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'approved_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

@@ -5,7 +5,7 @@ export type PlatformFeatureFlagAttributes = {
   featureFlagId: string | null
   flagKey: string
   description: string
-  isEnabled?: string
+  isEnabled?: boolean
   rolloutPercent?: number
   rules?: unknown | null
   createdAt?: Date
@@ -23,7 +23,7 @@ export class PlatformFeatureFlagEntity
   declare featureFlagId: string | null
   declare flagKey: string
   declare description: string
-  declare isEnabled: string
+  declare isEnabled: boolean
   declare rolloutPercent: number
   declare rules: unknown | null
   declare createdAt: Date
@@ -42,7 +42,7 @@ export function initPlatformFeatureFlagEntity(sequelize: Sequelize): typeof Plat
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_feature_flag')"),
       },
       featureFlagId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'feature_flag_id',
         allowNull: true,
         primaryKey: true,
@@ -60,7 +60,7 @@ export function initPlatformFeatureFlagEntity(sequelize: Sequelize): typeof Plat
         allowNull: false,
       },
       isEnabled: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_enabled',
         allowNull: false,
         defaultValue: false,

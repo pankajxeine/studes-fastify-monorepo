@@ -117,9 +117,9 @@ export class ModuleService implements ModuleController {
           association: "metaModuleVersion",
           where: {
             publication_status:
-              'draft',
+              'published',
           },
-          attributes: ['moduleVersionId', 'versionNo', 'moduleId', 'publicationStatus', 'publishedAt', 'updatedAt']
+          attributes: ['moduleVersionId', 'versionNo', 'moduleId', 'publicationStatus', 'publishedAt', 'updatedAt', 'schemaJson']
         },]);
       const { module_id } = (request?.params ?? {}) as { module_id?: string | number }
       if (module_id === undefined || module_id === '') throw httpError(400, 'module_id is required')

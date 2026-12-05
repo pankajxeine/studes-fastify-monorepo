@@ -34,14 +34,14 @@ export function initSupportCsatResponseEntity(sequelize: Sequelize): typeof Supp
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('support_csat_response')"),
       },
       csatResponseId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'csat_response_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       ticketId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'ticket_id',
         allowNull: false,
         unique: true,

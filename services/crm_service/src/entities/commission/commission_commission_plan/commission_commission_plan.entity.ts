@@ -7,9 +7,9 @@ export type CommissionCommissionPlanAttributes = {
   name: string
   currencyCode: string
   clawbackDays?: number
-  validFrom: string
+  validFrom: Date
   validTo?: Date | null
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -28,9 +28,9 @@ export class CommissionCommissionPlanEntity
   declare name: string
   declare currencyCode: string
   declare clawbackDays: number
-  declare validFrom: string
+  declare validFrom: Date
   declare validTo: Date | null
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -48,7 +48,7 @@ export function initCommissionCommissionPlanEntity(sequelize: Sequelize): typeof
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('commission_commission_plan')"),
       },
       commissionPlanId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'commission_plan_id',
         allowNull: true,
         primaryKey: true,
@@ -77,7 +77,7 @@ export function initCommissionCommissionPlanEntity(sequelize: Sequelize): typeof
         defaultValue: 90,
       },
       validFrom: {
-        type: DataTypes.TEXT,
+        type: DataTypes.DATEONLY,
         field: 'valid_from',
         allowNull: false,
       },
@@ -87,7 +87,7 @@ export function initCommissionCommissionPlanEntity(sequelize: Sequelize): typeof
         allowNull: true,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

@@ -34,7 +34,7 @@ export function initSysStateTransitionEntity(sequelize: Sequelize): typeof SysSt
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('sys_state_transition')"),
       },
       stateTransitionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'state_transition_id',
         allowNull: true,
         primaryKey: true,

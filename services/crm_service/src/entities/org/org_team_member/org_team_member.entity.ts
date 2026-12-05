@@ -6,7 +6,7 @@ export type OrgTeamMemberAttributes = {
   teamId: string
   appUserId: string
   memberRole?: string
-  validFrom?: string
+  validFrom?: Date
   validTo?: Date | null
   createdAt?: Date
   createdBy?: string | null
@@ -23,7 +23,7 @@ export class OrgTeamMemberEntity
   declare teamId: string
   declare appUserId: string
   declare memberRole: string
-  declare validFrom: string
+  declare validFrom: Date
   declare validTo: Date | null
   declare createdAt: Date
   declare createdBy: string | null
@@ -40,21 +40,21 @@ export function initOrgTeamMemberEntity(sequelize: Sequelize): typeof OrgTeamMem
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('org_team_member')"),
       },
       teamMemberId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'team_member_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       teamId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'team_id',
         allowNull: false,
         references: { model: 'org_team', key: 'team_id' },
         onDelete: 'CASCADE',
       },
       appUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'app_user_id',
         allowNull: false,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -66,7 +66,7 @@ export function initOrgTeamMemberEntity(sequelize: Sequelize): typeof OrgTeamMem
         defaultValue: "member",
       },
       validFrom: {
-        type: DataTypes.TEXT,
+        type: DataTypes.DATEONLY,
         field: 'valid_from',
         allowNull: false,
         defaultValue: Sequelize.literal("current_date"),

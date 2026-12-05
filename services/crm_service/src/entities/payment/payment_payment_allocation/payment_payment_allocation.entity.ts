@@ -38,20 +38,20 @@ export function initPaymentPaymentAllocationEntity(sequelize: Sequelize): typeof
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('payment_payment_allocation')"),
       },
       paymentAllocationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'payment_allocation_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       paymentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'payment_id',
         allowNull: false,
         references: { model: 'payment_payment', key: 'payment_id' },
       },
       invoiceId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'invoice_id',
         allowNull: false,
         references: { model: 'billing_invoice', key: 'invoice_id' },
@@ -62,7 +62,7 @@ export function initPaymentPaymentAllocationEntity(sequelize: Sequelize): typeof
         allowNull: false,
       },
       reversalOfId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'reversal_of_id',
         allowNull: true,
         references: { model: 'payment_payment_allocation', key: 'payment_allocation_id' },

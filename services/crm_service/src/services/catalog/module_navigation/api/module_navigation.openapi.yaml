@@ -1,0 +1,351 @@
+openapi: 3.0.0
+x-sql-table: catalog_module_navigation
+x-sql-references:
+  - column: "module_id"
+    table: "catalog_module"
+    key: "module_id"
+  - column: "application_id"
+    table: "catalog_module"
+    key: "application_id"
+  - column: "parent_navigation_id"
+    table: "catalog_module_navigation"
+    key: "navigation_id"
+  - column: "module_id"
+    table: "catalog_module_navigation"
+    key: "module_id"
+info:
+  title: ModuleNavigationResponse API
+  version: 1.0.0
+paths:
+  /module_navigation:
+    get:
+      operationId: listModuleNavigation
+      summary: Get all module_navigation
+      responses:
+        '200':
+          description: List of module_navigation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModuleNavigationResponse'
+    post:
+      operationId: createModuleNavigation
+      summary: Create a new module_navigation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleNavigationRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleNavigationResponse'
+        '400':
+          description: Invalid request
+        '409':
+          description: Unique constraint conflict
+
+  /module_navigation/{navigation_id}:
+    get:
+      operationId: getModuleNavigationById
+      summary: Get module_navigation by navigation_id
+      parameters:
+        - in: path
+          name: navigation_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: module_navigation object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleNavigationResponse'
+        '404':
+          description: module_navigation not found
+    put:
+      operationId: updateModuleNavigation
+      summary: Update module_navigation by navigation_id
+      parameters:
+        - in: path
+          name: navigation_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleNavigationUpdateRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleNavigationResponse'
+        '400':
+          description: Invalid request
+        '404':
+          description: module_navigation not found
+        '409':
+          description: Unique constraint conflict
+    delete:
+      operationId: deleteModuleNavigation
+      summary: Delete module_navigation by navigation_id
+      parameters:
+        - in: path
+          name: navigation_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          description: module_navigation not found
+components:
+  schemas:
+
+    ModuleNavigationRequest:
+      type: object
+      required:
+        - application_id
+        - module_id
+        - navigation_code
+        - name
+        - label
+      additionalProperties: false
+      properties:
+        application_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "application_id"
+        module_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_module_navigation"
+            column: "module_id"
+        navigation_code:
+          type: string
+        name:
+          type: string
+        label:
+          type: string
+        localization_key:
+          type: string
+          nullable: true
+        path:
+          type: string
+          nullable: true
+        page_type:
+          type: string
+          maxLength: 30
+          default: "dynamic"
+        icon:
+          type: string
+          nullable: true
+          maxLength: 100
+        section_code:
+          type: string
+          nullable: true
+        parent_navigation_id:
+          type: string
+          format: uuid
+          nullable: true
+          x-reference:
+            table: "catalog_module_navigation"
+            column: "navigation_id"
+        sort_order:
+          type: integer
+          format: int32
+          default: 0
+        is_enabled:
+          type: boolean
+          default: true
+        requires_auth:
+          type: boolean
+          default: true
+
+    ModuleNavigationUpdateRequest:
+      type: object
+      required:
+        - application_id
+        - module_id
+        - navigation_code
+        - name
+        - label
+        - localization_key
+        - path
+        - page_type
+        - icon
+        - section_code
+        - parent_navigation_id
+        - sort_order
+        - is_enabled
+        - requires_auth
+      additionalProperties: false
+      properties:
+        application_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "application_id"
+        module_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_module_navigation"
+            column: "module_id"
+        navigation_code:
+          type: string
+        name:
+          type: string
+        label:
+          type: string
+        localization_key:
+          type: string
+          nullable: true
+        path:
+          type: string
+          nullable: true
+        page_type:
+          type: string
+          maxLength: 30
+          default: "dynamic"
+        icon:
+          type: string
+          nullable: true
+          maxLength: 100
+        section_code:
+          type: string
+          nullable: true
+        parent_navigation_id:
+          type: string
+          format: uuid
+          nullable: true
+          x-reference:
+            table: "catalog_module_navigation"
+            column: "navigation_id"
+        sort_order:
+          type: integer
+          format: int32
+          default: 0
+        is_enabled:
+          type: boolean
+          default: true
+        requires_auth:
+          type: boolean
+          default: true
+
+    ModuleNavigationResponse:
+      type: object
+      required:
+        - record_code
+        - navigation_id
+        - application_id
+        - module_id
+        - navigation_code
+        - name
+        - label
+        - page_type
+        - sort_order
+        - is_enabled
+        - requires_auth
+        - created_at
+        - updated_at
+      additionalProperties: false
+      properties:
+        record_code:
+          type: string
+          readOnly: true
+        navigation_id:
+          type: string
+          format: uuid
+          readOnly: true
+        application_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "application_id"
+        module_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_module_navigation"
+            column: "module_id"
+        navigation_code:
+          type: string
+        name:
+          type: string
+        label:
+          type: string
+        localization_key:
+          type: string
+          nullable: true
+        path:
+          type: string
+          nullable: true
+        page_type:
+          type: string
+          maxLength: 30
+          default: "dynamic"
+        icon:
+          type: string
+          nullable: true
+          maxLength: 100
+        section_code:
+          type: string
+          nullable: true
+        parent_navigation_id:
+          type: string
+          format: uuid
+          nullable: true
+          x-reference:
+            table: "catalog_module_navigation"
+            column: "navigation_id"
+        sort_order:
+          type: integer
+          format: int32
+          default: 0
+        is_enabled:
+          type: boolean
+          default: true
+        requires_auth:
+          type: boolean
+          default: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_by:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+  

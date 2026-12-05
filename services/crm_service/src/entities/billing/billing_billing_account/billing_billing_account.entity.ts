@@ -8,12 +8,12 @@ export type BillingBillingAccountAttributes = {
   currencyCode: string
   taxJurisdictionCode?: string | null
   taxId?: string | null
-  isTaxExempt?: string
+  isTaxExempt?: boolean
   billToContactId?: string | null
   invoiceEmail?: string | null
   billingAddress?: unknown | null
   paymentTermsDays?: number
-  autoCollect?: string
+  autoCollect?: boolean
   dunningPolicyId?: string | null
   status?: string
   createdAt?: Date
@@ -35,12 +35,12 @@ export class BillingBillingAccountEntity
   declare currencyCode: string
   declare taxJurisdictionCode: string | null
   declare taxId: string | null
-  declare isTaxExempt: string
+  declare isTaxExempt: boolean
   declare billToContactId: string | null
   declare invoiceEmail: string | null
   declare billingAddress: unknown | null
   declare paymentTermsDays: number
-  declare autoCollect: string
+  declare autoCollect: boolean
   declare dunningPolicyId: string | null
   declare status: string
   declare createdAt: Date
@@ -60,20 +60,20 @@ export function initBillingBillingAccountEntity(sequelize: Sequelize): typeof Bi
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('billing_billing_account')"),
       },
       billingAccountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'billing_account_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       accountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'account_id',
         allowNull: false,
         references: { model: 'crm_account', key: 'account_id' },
       },
       legalEntityId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'legal_entity_id',
         allowNull: false,
         references: { model: 'org_legal_entity', key: 'legal_entity_id' },
@@ -96,13 +96,13 @@ export function initBillingBillingAccountEntity(sequelize: Sequelize): typeof Bi
         allowNull: true,
       },
       isTaxExempt: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_tax_exempt',
         allowNull: false,
         defaultValue: false,
       },
       billToContactId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'bill_to_contact_id',
         allowNull: true,
         references: { model: 'crm_contact', key: 'contact_id' },
@@ -124,13 +124,13 @@ export function initBillingBillingAccountEntity(sequelize: Sequelize): typeof Bi
         defaultValue: 15,
       },
       autoCollect: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'auto_collect',
         allowNull: false,
         defaultValue: true,
       },
       dunningPolicyId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'dunning_policy_id',
         allowNull: true,
         references: { model: 'billing_dunning_policy', key: 'dunning_policy_id' },

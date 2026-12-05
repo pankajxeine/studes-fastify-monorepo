@@ -14,8 +14,11 @@ import InvoiceRoutes from './billing/invoice.router'
 import NumberSeriesRoutes from './billing/number_series.router'
 import ApplicationRoutes from './catalog/application.router'
 import FeatureRoutes from './catalog/feature.router'
+import ModuleCategoryRoutes from './catalog/module_category.router'
 import ModuleDependencyRoutes from './catalog/module_dependency.router'
+import ModuleNavigationRoutes from './catalog/module_navigation.router'
 import CatalogModuleRoutes from './catalog/module.router'
+import NavigationSurfaceRoutes from './catalog/navigation_surface.router'
 import TenantRoleTemplateRoutes from './catalog/tenant_role_template.router'
 import AddonItemRoutes from './commerce/addon_item.router'
 import AddonPriceRoutes from './commerce/addon_price.router'
@@ -74,7 +77,6 @@ import WebhookSubscriptionRoutes from './integration/webhook_subscription.router
 import LovRoutes from './meta/lov.router'
 import ModuleVersionRoutes from './meta/module_version.router'
 import MetaModuleRoutes from './meta/module.router'
-import MetadataRoutes from './metadata/metadata.router'
 import MeterRoutes from './metering/meter.router'
 import QuotaAlertRoutes from './metering/quota_alert.router'
 import UsageCounterRoutes from './metering/usage_counter.router'
@@ -171,8 +173,11 @@ export default async function registerRoutes(app: FastifyInstance) {
   await app.register(NumberSeriesRoutes)
   await app.register(ApplicationRoutes)
   await app.register(FeatureRoutes)
+  await app.register(ModuleCategoryRoutes)
   await app.register(ModuleDependencyRoutes)
+  await app.register(ModuleNavigationRoutes)
   await app.register(CatalogModuleRoutes)
+  await app.register(NavigationSurfaceRoutes)
   await app.register(TenantRoleTemplateRoutes)
   await app.register(AddonItemRoutes)
   await app.register(AddonPriceRoutes)
@@ -231,7 +236,6 @@ export default async function registerRoutes(app: FastifyInstance) {
   await app.register(LovRoutes)
   await app.register(ModuleVersionRoutes)
   await app.register(MetaModuleRoutes)
-  await app.register(MetadataRoutes)
   await app.register(MeterRoutes)
   await app.register(QuotaAlertRoutes)
   await app.register(UsageCounterRoutes)

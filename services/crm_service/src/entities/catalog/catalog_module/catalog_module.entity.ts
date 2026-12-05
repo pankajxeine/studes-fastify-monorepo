@@ -4,12 +4,13 @@ export type CatalogModuleAttributes = {
   recordCode?: string
   moduleId: string | null
   applicationId: string
+  categoryId?: string | null
+  metadataModuleId?: string | null
   moduleCode: string
   name: string
   description?: string | null
-  category?: string | null
-  isCore?: string
-  isActive?: string
+  isCore?: boolean
+  isActive?: boolean
   sortOrder?: number
   createdAt?: Date
   createdBy?: string | null
@@ -17,7 +18,7 @@ export type CatalogModuleAttributes = {
   updatedBy?: string | null
 }
 
-export type CatalogModuleCreationAttributes = Optional<CatalogModuleAttributes, "recordCode" | "description" | "category" | "isCore" | "isActive" | "sortOrder" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy">
+export type CatalogModuleCreationAttributes = Optional<CatalogModuleAttributes, "recordCode" | "categoryId" | "metadataModuleId" | "description" | "isCore" | "isActive" | "sortOrder" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy">
 
 export class CatalogModuleEntity
   extends Model<CatalogModuleAttributes, CatalogModuleCreationAttributes>
@@ -26,12 +27,13 @@ export class CatalogModuleEntity
   declare recordCode: string
   declare moduleId: string | null
   declare applicationId: string
+  declare categoryId: string | null
+  declare metadataModuleId: string | null
   declare moduleCode: string
   declare name: string
   declare description: string | null
-  declare category: string | null
-  declare isCore: string
-  declare isActive: string
+  declare isCore: boolean
+  declare isActive: boolean
   declare sortOrder: number
   declare createdAt: Date
   declare createdBy: string | null
@@ -50,17 +52,28 @@ export function initCatalogModuleEntity(sequelize: Sequelize): typeof CatalogMod
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('catalog_module')"),
       },
       moduleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'module_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: false,
         references: { model: 'catalog_application', key: 'application_id' },
+      },
+      categoryId: {
+        type: DataTypes.UUID,
+        field: 'category_id',
+        allowNull: true,
+        references: { model: 'catalog_module_category', key: 'category_id' },
+      },
+      metadataModuleId: {
+        type: DataTypes.UUID,
+        field: 'metadata_module_id',
+        allowNull: true,
       },
       moduleCode: {
         type: DataTypes.TEXT,
@@ -77,19 +90,14 @@ export function initCatalogModuleEntity(sequelize: Sequelize): typeof CatalogMod
         field: 'description',
         allowNull: true,
       },
-      category: {
-        type: DataTypes.STRING(30),
-        field: 'category',
-        allowNull: true,
-      },
       isCore: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_core',
         allowNull: false,
         defaultValue: false,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,
@@ -130,7 +138,8 @@ export function initCatalogModuleEntity(sequelize: Sequelize): typeof CatalogMod
       underscored: true,
       freezeTableName: true,
       indexes: [
-      { unique: true, fields: ['application_id', 'module_code'] }
+      { unique: true, fields: ['application_id', 'module_code'] },
+      { unique: true, fields: ['module_id', 'application_id'] }
       ]
     }
   )

@@ -48,7 +48,7 @@ export function associateGeneratedModels(models: GeneratedModels, allModels: obj
   {
     const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['platform_country']
     if (target) {
-      models.tenancy_tenant.belongsTo(target, { as: 'dataResidencyPlatformCountry', foreignKey: 'dataResidency', targetKey: 'countryCode' })
+      models.tenancy_tenant.belongsTo(target, { as: 'platformCountry', foreignKey: 'dataResidency', targetKey: 'countryCode' })
       target.hasMany(models.tenancy_tenant, { as: 'tenancyTenantByDataResidency', foreignKey: 'dataResidency', sourceKey: 'countryCode' })
     }
   }
@@ -107,7 +107,7 @@ export function associateGeneratedModels(models: GeneratedModels, allModels: obj
   {
     const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['platform_config_definition']
     if (target) {
-      models.tenancy_tenant_config.belongsTo(target, { as: 'configKeyPlatformConfigDefinition', foreignKey: 'configKey', targetKey: 'configKey' })
+      models.tenancy_tenant_config.belongsTo(target, { as: 'platformConfigDefinition', foreignKey: 'configKey', targetKey: 'configKey' })
       target.hasMany(models.tenancy_tenant_config, { as: 'tenancyTenantConfigByConfigKey', foreignKey: 'configKey', sourceKey: 'configKey' })
     }
   }

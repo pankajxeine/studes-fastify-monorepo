@@ -40,20 +40,20 @@ export function initTenancyLifecycleEventEntity(sequelize: Sequelize): typeof Te
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('tenancy_lifecycle_event')"),
       },
       lifecycleEventId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'lifecycle_event_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       tenantId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_id',
         allowNull: false,
         references: { model: 'tenancy_tenant', key: 'tenant_id' },
       },
       tenantApplicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_application_id',
         allowNull: true,
         references: { model: 'tenancy_tenant_application', key: 'tenant_application_id' },

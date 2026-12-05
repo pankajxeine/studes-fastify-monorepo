@@ -52,20 +52,20 @@ export function initOnboardingKycDocumentEntity(sequelize: Sequelize): typeof On
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('onboarding_kyc_document')"),
       },
       kycDocumentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'kyc_document_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       accountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'account_id',
         allowNull: false,
         references: { model: 'crm_account', key: 'account_id' },
       },
       requestId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'request_id',
         allowNull: true,
         references: { model: 'onboarding_onboarding_request', key: 'request_id' },
@@ -87,7 +87,7 @@ export function initOnboardingKycDocumentEntity(sequelize: Sequelize): typeof On
         defaultValue: "pending",
       },
       verifiedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'verified_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

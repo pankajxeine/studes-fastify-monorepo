@@ -40,14 +40,14 @@ export function initNotifyDeliveryAttemptEntity(sequelize: Sequelize): typeof No
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('notify_delivery_attempt')"),
       },
       deliveryAttemptId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'delivery_attempt_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       notificationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'notification_id',
         allowNull: false,
         references: { model: 'notify_notification', key: 'notification_id' },

@@ -84,7 +84,7 @@ export function associateGeneratedModels(models: GeneratedModels, allModels: obj
   {
     const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['platform_country']
     if (target) {
-      models.onboarding_onboarding_request.belongsTo(target, { as: 'dataResidencyPlatformCountry', foreignKey: 'dataResidency', targetKey: 'countryCode' })
+      models.onboarding_onboarding_request.belongsTo(target, { as: 'platformCountry', foreignKey: 'dataResidency', targetKey: 'countryCode' })
       target.hasMany(models.onboarding_onboarding_request, { as: 'onboardingOnboardingRequestByDataResidency', foreignKey: 'dataResidency', sourceKey: 'countryCode' })
     }
   }

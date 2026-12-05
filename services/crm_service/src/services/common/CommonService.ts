@@ -5,7 +5,6 @@ import type { CommonController } from './CommonController'
 
 
 
-
 export class CommonService implements CommonController {
       public async onboardCrmOrganization(app: FastifyInstance, input: {
   name: string

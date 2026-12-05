@@ -9,7 +9,7 @@ export type IntegrationWebhookSubscriptionAttributes = {
   url: string
   eventTypes: string
   secretRef: string
-  isActive?: string
+  isActive?: boolean
   consecutiveFailures?: number
   disabledAt?: Date | null
   createdAt?: Date
@@ -32,7 +32,7 @@ export class IntegrationWebhookSubscriptionEntity
   declare url: string
   declare eventTypes: string
   declare secretRef: string
-  declare isActive: string
+  declare isActive: boolean
   declare consecutiveFailures: number
   declare disabledAt: Date | null
   declare createdAt: Date
@@ -52,7 +52,7 @@ export function initIntegrationWebhookSubscriptionEntity(sequelize: Sequelize): 
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\r\n        'integration_webhook_subscription'\r\n    )"),
       },
       webhookSubscriptionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'webhook_subscription_id',
         allowNull: true,
         primaryKey: true,
@@ -69,7 +69,7 @@ export function initIntegrationWebhookSubscriptionEntity(sequelize: Sequelize): 
         allowNull: true,
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: true,
         references: { model: 'catalog_application', key: 'application_id' },
@@ -90,7 +90,7 @@ export function initIntegrationWebhookSubscriptionEntity(sequelize: Sequelize): 
         allowNull: false,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

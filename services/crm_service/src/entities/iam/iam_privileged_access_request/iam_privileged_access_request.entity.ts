@@ -50,14 +50,14 @@ export function initIamPrivilegedAccessRequestEntity(sequelize: Sequelize): type
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\r\n        'iam_privileged_access_request'\r\n    )"),
       },
       requestId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'request_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       appUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'app_user_id',
         allowNull: false,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -102,7 +102,7 @@ export function initIamPrivilegedAccessRequestEntity(sequelize: Sequelize): type
         defaultValue: "pending",
       },
       decidedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'decided_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

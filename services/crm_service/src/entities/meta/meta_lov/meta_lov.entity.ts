@@ -8,7 +8,7 @@ export type MetaLovAttributes = {
   parentId?: string | null
   sortOrder?: number
   attributes?: unknown
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   updatedAt?: Date
 }
@@ -26,7 +26,7 @@ export class MetaLovEntity
   declare parentId: string | null
   declare sortOrder: number
   declare attributes: unknown
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare updatedAt: Date
 }
@@ -35,7 +35,7 @@ export function initMetaLovEntity(sequelize: Sequelize): typeof MetaLovEntity {
   MetaLovEntity.init(
     {
       lovId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'lov_id',
         allowNull: true,
         primaryKey: true,
@@ -76,7 +76,7 @@ export function initMetaLovEntity(sequelize: Sequelize): typeof MetaLovEntity {
         defaultValue: "{}",
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

@@ -50,7 +50,7 @@ export function associateGeneratedModels(models: GeneratedModels, allModels: obj
   {
     const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['catalog_feature']
     if (target) {
-      models.entitlement_entitlement_override.belongsTo(target, { as: 'moduleCatalogFeature', foreignKey: 'moduleId', targetKey: 'moduleId' })
+      models.entitlement_entitlement_override.belongsTo(target, { as: 'catalogFeature', foreignKey: 'moduleId', targetKey: 'moduleId' })
       target.hasMany(models.entitlement_entitlement_override, { as: 'entitlementEntitlementOverrideByModuleId', foreignKey: 'moduleId', sourceKey: 'moduleId' })
     }
   }

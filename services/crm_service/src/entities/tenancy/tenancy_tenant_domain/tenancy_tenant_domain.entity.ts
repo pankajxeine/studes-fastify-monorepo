@@ -7,7 +7,7 @@ export type TenancyTenantDomainAttributes = {
   hostname: string
   applicationType?: string
   kind?: string
-  isPrimary?: string
+  isPrimary?: boolean
   verificationToken?: string | null
   verifiedAt?: Date | null
   tlsStatus?: string
@@ -20,7 +20,7 @@ export type TenancyTenantDomainAttributes = {
   faviconUrl?: string | null
   images?: unknown
   config?: unknown
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -39,7 +39,7 @@ export class TenancyTenantDomainEntity
   declare hostname: string
   declare applicationType: string
   declare kind: string
-  declare isPrimary: string
+  declare isPrimary: boolean
   declare verificationToken: string | null
   declare verifiedAt: Date | null
   declare tlsStatus: string
@@ -52,7 +52,7 @@ export class TenancyTenantDomainEntity
   declare faviconUrl: string | null
   declare images: unknown
   declare config: unknown
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -70,14 +70,14 @@ export function initTenancyTenantDomainEntity(sequelize: Sequelize): typeof Tena
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('tenancy_tenant_domain')"),
       },
       tenantDomainId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_domain_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       tenantApplicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_application_id',
         allowNull: false,
         references: { model: 'tenancy_tenant_application', key: 'tenant_application_id' },
@@ -101,7 +101,7 @@ export function initTenancyTenantDomainEntity(sequelize: Sequelize): typeof Tena
         defaultValue: "subdomain",
       },
       isPrimary: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_primary',
         allowNull: false,
         defaultValue: false,
@@ -170,7 +170,7 @@ export function initTenancyTenantDomainEntity(sequelize: Sequelize): typeof Tena
         defaultValue: "{}",
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

@@ -56,14 +56,14 @@ export function initCommercePlanVersionEntity(sequelize: Sequelize): typeof Comm
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('commerce_plan_version')"),
       },
       planVersionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'plan_version_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       planId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'plan_id',
         allowNull: false,
         references: { model: 'commerce_plan', key: 'plan_id' },
@@ -112,7 +112,7 @@ export function initCommercePlanVersionEntity(sequelize: Sequelize): typeof Comm
         allowNull: true,
       },
       publishedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'published_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

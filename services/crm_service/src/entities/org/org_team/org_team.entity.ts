@@ -8,7 +8,7 @@ export type OrgTeamAttributes = {
   function: string
   branchId?: string | null
   leadUserId?: string | null
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -28,7 +28,7 @@ export class OrgTeamEntity
   declare function: string
   declare branchId: string | null
   declare leadUserId: string | null
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -46,7 +46,7 @@ export function initOrgTeamEntity(sequelize: Sequelize): typeof OrgTeamEntity {
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('org_team')"),
       },
       teamId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'team_id',
         allowNull: true,
         primaryKey: true,
@@ -68,19 +68,19 @@ export function initOrgTeamEntity(sequelize: Sequelize): typeof OrgTeamEntity {
         allowNull: false,
       },
       branchId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'branch_id',
         allowNull: true,
         references: { model: 'org_branch', key: 'branch_id' },
       },
       leadUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'lead_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

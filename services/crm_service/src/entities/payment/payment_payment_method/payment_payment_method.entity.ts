@@ -13,7 +13,7 @@ export type PaymentPaymentMethodAttributes = {
   expMonth?: number | null
   expYear?: number | null
   fingerprint?: string | null
-  isDefault?: string
+  isDefault?: boolean
   status?: string
   createdAt?: Date
   createdBy?: string | null
@@ -39,7 +39,7 @@ export class PaymentPaymentMethodEntity
   declare expMonth: number | null
   declare expYear: number | null
   declare fingerprint: string | null
-  declare isDefault: string
+  declare isDefault: boolean
   declare status: string
   declare createdAt: Date
   declare createdBy: string | null
@@ -58,14 +58,14 @@ export function initPaymentPaymentMethodEntity(sequelize: Sequelize): typeof Pay
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('payment_payment_method')"),
       },
       paymentMethodId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'payment_method_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       billingAccountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'billing_account_id',
         allowNull: false,
         references: { model: 'billing_billing_account', key: 'billing_account_id' },
@@ -116,7 +116,7 @@ export function initPaymentPaymentMethodEntity(sequelize: Sequelize): typeof Pay
         allowNull: true,
       },
       isDefault: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_default',
         allowNull: false,
         defaultValue: false,

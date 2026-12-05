@@ -8,10 +8,10 @@ export type PlatformConfigDefinitionAttributes = {
   valueType: string
   jsonSchema?: unknown | null
   defaultValue?: unknown | null
-  isTenantOverridable?: string
-  isSecret?: string
+  isTenantOverridable?: boolean
+  isSecret?: boolean
   description: string
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -31,10 +31,10 @@ export class PlatformConfigDefinitionEntity
   declare valueType: string
   declare jsonSchema: unknown | null
   declare defaultValue: unknown | null
-  declare isTenantOverridable: string
-  declare isSecret: string
+  declare isTenantOverridable: boolean
+  declare isSecret: boolean
   declare description: string
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -52,7 +52,7 @@ export function initPlatformConfigDefinitionEntity(sequelize: Sequelize): typeof
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_config_definition')"),
       },
       configDefinitionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'config_definition_id',
         allowNull: true,
         primaryKey: true,
@@ -85,13 +85,13 @@ export function initPlatformConfigDefinitionEntity(sequelize: Sequelize): typeof
         allowNull: true,
       },
       isTenantOverridable: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_tenant_overridable',
         allowNull: false,
         defaultValue: true,
       },
       isSecret: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_secret',
         allowNull: false,
         defaultValue: false,
@@ -102,7 +102,7 @@ export function initPlatformConfigDefinitionEntity(sequelize: Sequelize): typeof
         allowNull: false,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

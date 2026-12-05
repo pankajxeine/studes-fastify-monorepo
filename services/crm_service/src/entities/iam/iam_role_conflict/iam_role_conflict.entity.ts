@@ -38,7 +38,7 @@ export function initIamRoleConflictEntity(sequelize: Sequelize): typeof IamRoleC
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('iam_role_conflict')"),
       },
       roleConflictId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'role_conflict_id',
         allowNull: true,
         primaryKey: true,

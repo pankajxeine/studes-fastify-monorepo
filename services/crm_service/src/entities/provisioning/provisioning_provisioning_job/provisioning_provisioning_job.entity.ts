@@ -60,14 +60,14 @@ export function initProvisioningProvisioningJobEntity(sequelize: Sequelize): typ
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\r\n        'provisioning_provisioning_job'\r\n    )"),
       },
       jobId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'job_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       tenantApplicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_application_id',
         allowNull: false,
         references: { model: 'tenancy_tenant_application', key: 'tenant_application_id' },
@@ -143,7 +143,7 @@ export function initProvisioningProvisioningJobEntity(sequelize: Sequelize): typ
         allowNull: true,
       },
       requestedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'requested_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

@@ -70,7 +70,7 @@ export function initCrmLeadEntity(sequelize: Sequelize): typeof CrmLeadEntity {
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('crm_lead')"),
       },
       leadId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'lead_id',
         allowNull: true,
         primaryKey: true,
@@ -88,7 +88,7 @@ export function initCrmLeadEntity(sequelize: Sequelize): typeof CrmLeadEntity {
         allowNull: false,
       },
       campaignId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'campaign_id',
         allowNull: true,
         references: { model: 'crm_campaign', key: 'campaign_id' },
@@ -126,7 +126,7 @@ export function initCrmLeadEntity(sequelize: Sequelize): typeof CrmLeadEntity {
         references: { model: 'platform_industry', key: 'industry_code' },
       },
       interestedApplicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'interested_application_id',
         allowNull: true,
         references: { model: 'catalog_application', key: 'application_id' },
@@ -144,7 +144,7 @@ export function initCrmLeadEntity(sequelize: Sequelize): typeof CrmLeadEntity {
         defaultValue: 0,
       },
       ownerUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'owner_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -155,13 +155,13 @@ export function initCrmLeadEntity(sequelize: Sequelize): typeof CrmLeadEntity {
         allowNull: true,
       },
       branchId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'branch_id',
         allowNull: true,
         references: { model: 'org_branch', key: 'branch_id' },
       },
       convertedAccountId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'converted_account_id',
         allowNull: true,
         references: { model: 'crm_account', key: 'account_id' },

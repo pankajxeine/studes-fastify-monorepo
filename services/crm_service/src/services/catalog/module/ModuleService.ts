@@ -5,8 +5,8 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { ModuleController } from './ModuleController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel } from '../../../core/helper/db_utils'
-import {toApiAttributes } from '../../../core/helper/api_helper';
+import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
 
@@ -14,31 +14,8 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode })
 }
 
-export function getIncludes(
-  model: any,
-  schema: string,
-  references: Array<{
-    association: string
-    attributes?: string[]
-  }>
-) {
-  return references.map(ref => {
-    const association = model.associations?.[ref.association]
-    if (!association) {
-      throw new Error(`Association "${ref.association}" not found`)
-    }
-
-    return {
-      association: association.as,
-      model: association.target.schema(schema),
-      as: association.as,
-      attributes: ref.attributes,
-    }
-  })
-}
-
 export class ModuleService implements ModuleController {
-      public async listModule(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<ModuleResponse[]>>> {
+  public async listModule(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<ModuleResponse[]>>> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -49,10 +26,19 @@ export class ModuleService implements ModuleController {
       const model = models.catalog_module.schema(schema!);
       const include = getIncludes(model, schema!, [
         {
-          association: "catalogApplication",
+          association: "application",
           attributes: [
             "record_code",
-            "application_id"
+            "application_id",
+            "name"
+          ],
+        },
+        {
+          association: "category",
+          attributes: [
+            "record_code",
+            "category_id",
+            "name"
           ],
         }
       ]);
@@ -84,7 +70,7 @@ export class ModuleService implements ModuleController {
     }
   }
 
-      public async createModule(app: FastifyInstance, input: ModuleRequest, request?: FastifyRequest): Promise<ModuleResponse> {
+  public async createModule(app: FastifyInstance, input: ModuleRequest, request?: FastifyRequest): Promise<ModuleResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -101,7 +87,7 @@ export class ModuleService implements ModuleController {
     }
   }
 
-      public async getModuleById(app: FastifyInstance, request?: FastifyRequest): Promise<ModuleResponse> {
+  public async getModuleById(app: FastifyInstance, request?: FastifyRequest): Promise<ModuleResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -112,10 +98,20 @@ export class ModuleService implements ModuleController {
       const model = models.catalog_module.schema(schema!);
       const include = getIncludes(model, schema!, [
         {
-          association: "catalogApplication",
+          association: "application",
           attributes: [
             "record_code",
-            "application_id"
+            "application_id",
+            "name",
+
+          ],
+        },
+        {
+          association: "category",
+          attributes: [
+            "record_code",
+            "category_id",
+            "name",
           ],
         }
       ]);
@@ -132,7 +128,7 @@ export class ModuleService implements ModuleController {
     }
   }
 
-      public async updateModule(app: FastifyInstance, input: ModuleUpdateRequest, request?: FastifyRequest): Promise<ModuleResponse> {
+  public async updateModule(app: FastifyInstance, input: ModuleUpdateRequest, request?: FastifyRequest): Promise<ModuleResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -155,7 +151,7 @@ export class ModuleService implements ModuleController {
     }
   }
 
-      public async deleteModule(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
+  public async deleteModule(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;

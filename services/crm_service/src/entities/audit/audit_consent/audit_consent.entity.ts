@@ -6,7 +6,7 @@ export type AuditConsentAttributes = {
   subjectType: string
   subjectId: string
   purpose: string
-  granted: string
+  granted: boolean
   source: string
   policyVersion: string
   evidenceRef?: string | null
@@ -25,7 +25,7 @@ export class AuditConsentEntity
   declare subjectType: string
   declare subjectId: string
   declare purpose: string
-  declare granted: string
+  declare granted: boolean
   declare source: string
   declare policyVersion: string
   declare evidenceRef: string | null
@@ -44,7 +44,7 @@ export function initAuditConsentEntity(sequelize: Sequelize): typeof AuditConsen
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('audit_consent')"),
       },
       consentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'consent_id',
         allowNull: true,
         primaryKey: true,
@@ -56,7 +56,7 @@ export function initAuditConsentEntity(sequelize: Sequelize): typeof AuditConsen
         allowNull: false,
       },
       subjectId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'subject_id',
         allowNull: false,
       },
@@ -66,7 +66,7 @@ export function initAuditConsentEntity(sequelize: Sequelize): typeof AuditConsen
         allowNull: false,
       },
       granted: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'granted',
         allowNull: false,
       },

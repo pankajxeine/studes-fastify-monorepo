@@ -10,7 +10,7 @@ export type CommercePlanPriceAttributes = {
   unitAmount: string
   tiers?: unknown | null
   setupFee?: string
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
 }
@@ -30,7 +30,7 @@ export class CommercePlanPriceEntity
   declare unitAmount: string
   declare tiers: unknown | null
   declare setupFee: string
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
 }
@@ -46,21 +46,21 @@ export function initCommercePlanPriceEntity(sequelize: Sequelize): typeof Commer
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('commerce_plan_price')"),
       },
       planPriceId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'plan_price_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       planVersionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'plan_version_id',
         allowNull: false,
         references: { model: 'commerce_plan_version', key: 'plan_version_id' },
         onDelete: 'CASCADE',
       },
       priceBookId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'price_book_id',
         allowNull: false,
         references: { model: 'commerce_price_book', key: 'price_book_id' },
@@ -92,7 +92,7 @@ export function initCommercePlanPriceEntity(sequelize: Sequelize): typeof Commer
         defaultValue: 0,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

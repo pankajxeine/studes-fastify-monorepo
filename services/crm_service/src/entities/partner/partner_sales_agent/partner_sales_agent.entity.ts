@@ -72,7 +72,7 @@ export function initPartnerSalesAgentEntity(sequelize: Sequelize): typeof Partne
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('partner_sales_agent')"),
       },
       salesAgentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'sales_agent_id',
         allowNull: true,
         primaryKey: true,
@@ -89,7 +89,7 @@ export function initPartnerSalesAgentEntity(sequelize: Sequelize): typeof Partne
         allowNull: false,
       },
       appUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'app_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
@@ -121,19 +121,19 @@ export function initPartnerSalesAgentEntity(sequelize: Sequelize): typeof Partne
         references: { model: 'platform_country', key: 'country_code' },
       },
       territoryId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'territory_id',
         allowNull: true,
         references: { model: 'org_territory', key: 'territory_id' },
       },
       branchId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'branch_id',
         allowNull: true,
         references: { model: 'org_branch', key: 'branch_id' },
       },
       parentAgentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'parent_agent_id',
         allowNull: true,
         references: { model: 'partner_sales_agent', key: 'sales_agent_id' },

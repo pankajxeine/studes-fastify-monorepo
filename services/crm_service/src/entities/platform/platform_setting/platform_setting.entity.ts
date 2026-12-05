@@ -6,7 +6,7 @@ export type PlatformSettingAttributes = {
   settingKey: string
   value: unknown
   description?: string | null
-  isSensitive?: string
+  isSensitive?: boolean
   createdAt?: Date
   updatedAt?: Date
   updatedBy?: string | null
@@ -23,7 +23,7 @@ export class PlatformSettingEntity
   declare settingKey: string
   declare value: unknown
   declare description: string | null
-  declare isSensitive: string
+  declare isSensitive: boolean
   declare createdAt: Date
   declare updatedAt: Date
   declare updatedBy: string | null
@@ -40,7 +40,7 @@ export function initPlatformSettingEntity(sequelize: Sequelize): typeof Platform
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_setting')"),
       },
       settingId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'setting_id',
         allowNull: true,
         primaryKey: true,
@@ -63,7 +63,7 @@ export function initPlatformSettingEntity(sequelize: Sequelize): typeof Platform
         allowNull: true,
       },
       isSensitive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_sensitive',
         allowNull: false,
         defaultValue: false,

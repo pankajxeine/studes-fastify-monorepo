@@ -32,14 +32,14 @@ export function initMeteringUsageDedupEntity(sequelize: Sequelize): typeof Meter
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('metering_usage_dedup')"),
       },
       usageDedupId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'usage_dedup_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       tenantApplicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_application_id',
         allowNull: false,
       },

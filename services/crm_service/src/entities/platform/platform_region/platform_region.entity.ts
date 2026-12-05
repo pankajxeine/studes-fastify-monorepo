@@ -8,7 +8,7 @@ export type PlatformRegionAttributes = {
   cloudProvider: string
   cloudRegion: string
   allowedResidency: string
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   updatedAt?: Date
 }
@@ -26,7 +26,7 @@ export class PlatformRegionEntity
   declare cloudProvider: string
   declare cloudRegion: string
   declare allowedResidency: string
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare updatedAt: Date
 }
@@ -42,7 +42,7 @@ export function initPlatformRegionEntity(sequelize: Sequelize): typeof PlatformR
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_region')"),
       },
       regionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'region_id',
         allowNull: true,
         primaryKey: true,
@@ -75,7 +75,7 @@ export function initPlatformRegionEntity(sequelize: Sequelize): typeof PlatformR
         allowNull: false,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

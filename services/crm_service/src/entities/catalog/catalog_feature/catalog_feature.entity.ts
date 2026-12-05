@@ -12,8 +12,8 @@ export type CatalogFeatureAttributes = {
   defaultValue?: unknown | null
   resetPeriod?: string
   enforcement?: string
-  overageAllowed?: string
-  isActive?: string
+  overageAllowed?: boolean
+  isActive?: boolean
   sortOrder?: number
   createdAt?: Date
   createdBy?: string | null
@@ -38,8 +38,8 @@ export class CatalogFeatureEntity
   declare defaultValue: unknown | null
   declare resetPeriod: string
   declare enforcement: string
-  declare overageAllowed: string
-  declare isActive: string
+  declare overageAllowed: boolean
+  declare isActive: boolean
   declare sortOrder: number
   declare createdAt: Date
   declare createdBy: string | null
@@ -55,20 +55,21 @@ export function initCatalogFeatureEntity(sequelize: Sequelize): typeof CatalogFe
         field: 'record_code',
         allowNull: false,
         unique: true,
-        defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('catalog_feature')"),
+        defaultValue: Sequelize.literal("core.fn_next_record_code_for_table('catalog_feature')"),
       },
       featureId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'feature_id',
         allowNull: true,
         primaryKey: true,
-        defaultValue: Sequelize.literal("gen_random_uuid ()"),
+        defaultValue: Sequelize.literal("gen_random_uuid()"),
       },
       moduleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'module_id',
         allowNull: false,
         references: { model: 'catalog_module', key: 'module_id' },
+        onDelete: 'RESTRICT',
       },
       featureCode: {
         type: DataTypes.TEXT,
@@ -113,13 +114,13 @@ export function initCatalogFeatureEntity(sequelize: Sequelize): typeof CatalogFe
         defaultValue: "hard",
       },
       overageAllowed: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'overage_allowed',
         allowNull: false,
         defaultValue: false,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

@@ -6,7 +6,7 @@ export type PlatformCalendarAttributes = {
   calendarCode: string
   name: string
   timezone: string
-  is_24x7?: string
+  is_24x7?: boolean
   businessHours?: unknown | null
   createdAt?: Date
   updatedAt?: Date
@@ -23,7 +23,7 @@ export class PlatformCalendarEntity
   declare calendarCode: string
   declare name: string
   declare timezone: string
-  declare is_24x7: string
+  declare is_24x7: boolean
   declare businessHours: unknown | null
   declare createdAt: Date
   declare updatedAt: Date
@@ -40,7 +40,7 @@ export function initPlatformCalendarEntity(sequelize: Sequelize): typeof Platfor
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_calendar')"),
       },
       calendarId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'calendar_id',
         allowNull: true,
         primaryKey: true,
@@ -62,7 +62,7 @@ export function initPlatformCalendarEntity(sequelize: Sequelize): typeof Platfor
         allowNull: false,
       },
       is_24x7: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_24x7',
         allowNull: false,
         defaultValue: false,

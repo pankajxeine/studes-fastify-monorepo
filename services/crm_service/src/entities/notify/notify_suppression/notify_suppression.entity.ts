@@ -34,7 +34,7 @@ export function initNotifySuppressionEntity(sequelize: Sequelize): typeof Notify
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('notify_suppression')"),
       },
       suppressionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'suppression_id',
         allowNull: true,
         primaryKey: true,

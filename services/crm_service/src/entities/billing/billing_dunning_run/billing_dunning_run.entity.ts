@@ -36,14 +36,14 @@ export function initBillingDunningRunEntity(sequelize: Sequelize): typeof Billin
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('billing_dunning_run')"),
       },
       dunningRunId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'dunning_run_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       invoiceId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'invoice_id',
         allowNull: false,
         references: { model: 'billing_invoice', key: 'invoice_id' },

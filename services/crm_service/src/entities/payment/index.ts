@@ -69,7 +69,7 @@ export function associateGeneratedModels(models: GeneratedModels, allModels: obj
   }
   models.payment_pos_terminal.belongsTo(models.payment_outlet, { as: 'tenantApplication', foreignKey: 'tenantApplicationId', targetKey: 'tenantApplicationId' })
   models.payment_outlet.hasMany(models.payment_pos_terminal, { as: 'paymentPosTerminal', foreignKey: 'tenantApplicationId', sourceKey: 'tenantApplicationId' })
-  models.payment_pos_terminal.belongsTo(models.payment_merchant_account, { as: 'tenantApplicationPaymentMerchantAccount', foreignKey: 'tenantApplicationId', targetKey: 'tenantApplicationId' })
+  models.payment_pos_terminal.belongsTo(models.payment_merchant_account, { as: 'paymentMerchantAccount', foreignKey: 'tenantApplicationId', targetKey: 'tenantApplicationId' })
   models.payment_merchant_account.hasMany(models.payment_pos_terminal, { as: 'paymentPosTerminal', foreignKey: 'tenantApplicationId', sourceKey: 'tenantApplicationId' })
   models.payment_acceptance_configuration.belongsTo(models.payment_acceptance_mode, { as: 'mode', foreignKey: 'modeCode', targetKey: 'modeCode' })
   models.payment_acceptance_mode.hasMany(models.payment_acceptance_configuration, { as: 'paymentAcceptanceConfiguration', foreignKey: 'modeCode', sourceKey: 'modeCode' })
@@ -82,9 +82,9 @@ export function associateGeneratedModels(models: GeneratedModels, allModels: obj
   }
   models.payment_acceptance_configuration.belongsTo(models.payment_outlet, { as: 'tenantApplication', foreignKey: 'tenantApplicationId', targetKey: 'tenantApplicationId' })
   models.payment_outlet.hasMany(models.payment_acceptance_configuration, { as: 'paymentAcceptanceConfiguration', foreignKey: 'tenantApplicationId', sourceKey: 'tenantApplicationId' })
-  models.payment_acceptance_configuration.belongsTo(models.payment_merchant_account, { as: 'tenantApplicationPaymentMerchantAccount', foreignKey: 'tenantApplicationId', targetKey: 'tenantApplicationId' })
+  models.payment_acceptance_configuration.belongsTo(models.payment_merchant_account, { as: 'paymentMerchantAccount', foreignKey: 'tenantApplicationId', targetKey: 'tenantApplicationId' })
   models.payment_merchant_account.hasMany(models.payment_acceptance_configuration, { as: 'paymentAcceptanceConfiguration', foreignKey: 'tenantApplicationId', sourceKey: 'tenantApplicationId' })
-  models.payment_acceptance_configuration.belongsTo(models.payment_pos_terminal, { as: 'tenantApplicationPaymentPosTerminal', foreignKey: 'tenantApplicationId', targetKey: 'tenantApplicationId' })
+  models.payment_acceptance_configuration.belongsTo(models.payment_pos_terminal, { as: 'paymentPosTerminal', foreignKey: 'tenantApplicationId', targetKey: 'tenantApplicationId' })
   models.payment_pos_terminal.hasMany(models.payment_acceptance_configuration, { as: 'paymentAcceptanceConfiguration', foreignKey: 'tenantApplicationId', sourceKey: 'tenantApplicationId' })
   {
     const target = (allModels as Record<string, ModelStatic<Model> | undefined>)['billing_billing_account']

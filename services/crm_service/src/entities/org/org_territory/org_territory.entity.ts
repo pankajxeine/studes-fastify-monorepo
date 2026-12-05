@@ -7,7 +7,7 @@ export type OrgTerritoryAttributes = {
   name: string
   parentTerritoryId?: string | null
   countryCodes?: string | null
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -26,7 +26,7 @@ export class OrgTerritoryEntity
   declare name: string
   declare parentTerritoryId: string | null
   declare countryCodes: string | null
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -44,7 +44,7 @@ export function initOrgTerritoryEntity(sequelize: Sequelize): typeof OrgTerritor
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('org_territory')"),
       },
       territoryId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'territory_id',
         allowNull: true,
         primaryKey: true,
@@ -61,7 +61,7 @@ export function initOrgTerritoryEntity(sequelize: Sequelize): typeof OrgTerritor
         allowNull: false,
       },
       parentTerritoryId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'parent_territory_id',
         allowNull: true,
         references: { model: 'org_territory', key: 'territory_id' },
@@ -72,7 +72,7 @@ export function initOrgTerritoryEntity(sequelize: Sequelize): typeof OrgTerritor
         allowNull: true,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

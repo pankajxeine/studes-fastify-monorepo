@@ -20,7 +20,7 @@ export type AuditEventAttributes = {
   newValues?: unknown | null
   reason?: string | null
   prevHash?: Buffer | null
-  rowHash: string
+  rowHash: Buffer
 }
 
 export type AuditEventCreationAttributes = Optional<AuditEventAttributes, "recordCode" | "eventSeq" | "actorId" | "actorIp" | "requestId" | "impersonatingTenantId" | "tenantId" | "entityId" | "changedColumns" | "oldValues" | "newValues" | "reason" | "prevHash">
@@ -48,7 +48,7 @@ export class AuditEventEntity
   declare newValues: unknown | null
   declare reason: string | null
   declare prevHash: Buffer | null
-  declare rowHash: string
+  declare rowHash: Buffer
 }
 
 export function initAuditEventEntity(sequelize: Sequelize): typeof AuditEventEntity {
@@ -61,7 +61,7 @@ export function initAuditEventEntity(sequelize: Sequelize): typeof AuditEventEnt
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('audit_event')"),
       },
       eventId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'event_id',
         allowNull: false,
         primaryKey: true,
@@ -156,7 +156,7 @@ export function initAuditEventEntity(sequelize: Sequelize): typeof AuditEventEnt
         allowNull: true,
       },
       rowHash: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BLOB,
         field: 'row_hash',
         allowNull: false,
       }

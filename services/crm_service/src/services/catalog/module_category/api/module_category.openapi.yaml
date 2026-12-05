@@ -1,0 +1,273 @@
+openapi: 3.0.0
+x-sql-table: catalog_module_category
+x-sql-references:
+  - column: "parent_category_id"
+    table: "catalog_module_category"
+    key: "category_id"
+  - column: "application_id"
+    table: "catalog_module_category"
+    key: "application_id"
+  - column: "application_id"
+    table: "catalog_application"
+    key: "application_id"
+info:
+  title: ModuleCategoryResponse API
+  version: 1.0.0
+paths:
+  /module_category:
+    get:
+      operationId: listModuleCategory
+      summary: Get all module_category
+      responses:
+        '200':
+          description: List of module_category
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModuleCategoryResponse'
+    post:
+      operationId: createModuleCategory
+      summary: Create a new module_category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleCategoryRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleCategoryResponse'
+        '400':
+          description: Invalid request
+        '409':
+          description: Unique constraint conflict
+
+  /module_category/{category_id}:
+    get:
+      operationId: getModuleCategoryById
+      summary: Get module_category by category_id
+      parameters:
+        - in: path
+          name: category_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: module_category object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleCategoryResponse'
+        '404':
+          description: module_category not found
+    put:
+      operationId: updateModuleCategory
+      summary: Update module_category by category_id
+      parameters:
+        - in: path
+          name: category_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleCategoryUpdateRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleCategoryResponse'
+        '400':
+          description: Invalid request
+        '404':
+          description: module_category not found
+        '409':
+          description: Unique constraint conflict
+    delete:
+      operationId: deleteModuleCategory
+      summary: Delete module_category by category_id
+      parameters:
+        - in: path
+          name: category_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          description: module_category not found
+components:
+  schemas:
+
+    ModuleCategoryRequest:
+      type: object
+      required:
+        - application_id
+        - category_code
+        - name
+      additionalProperties: false
+      properties:
+        application_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
+        category_code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        icon:
+          type: string
+          nullable: true
+          maxLength: 100
+        parent_category_id:
+          type: string
+          format: uuid
+          nullable: true
+          x-reference:
+            table: "catalog_module_category"
+            column: "category_id"
+        sort_order:
+          type: integer
+          format: int32
+          default: 0
+        is_active:
+          type: boolean
+          default: true
+
+    ModuleCategoryUpdateRequest:
+      type: object
+      required:
+        - application_id
+        - category_code
+        - name
+        - description
+        - icon
+        - parent_category_id
+        - sort_order
+        - is_active
+      additionalProperties: false
+      properties:
+        application_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
+        category_code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        icon:
+          type: string
+          nullable: true
+          maxLength: 100
+        parent_category_id:
+          type: string
+          format: uuid
+          nullable: true
+          x-reference:
+            table: "catalog_module_category"
+            column: "category_id"
+        sort_order:
+          type: integer
+          format: int32
+          default: 0
+        is_active:
+          type: boolean
+          default: true
+
+    ModuleCategoryResponse:
+      type: object
+      required:
+        - record_code
+        - category_id
+        - application_id
+        - category_code
+        - name
+        - sort_order
+        - is_active
+        - created_at
+        - updated_at
+      additionalProperties: false
+      properties:
+        record_code:
+          type: string
+          readOnly: true
+        category_id:
+          type: string
+          format: uuid
+          readOnly: true
+        application_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_application"
+            column: "application_id"
+        category_code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        icon:
+          type: string
+          nullable: true
+          maxLength: 100
+        parent_category_id:
+          type: string
+          format: uuid
+          nullable: true
+          x-reference:
+            table: "catalog_module_category"
+            column: "category_id"
+        sort_order:
+          type: integer
+          format: int32
+          default: 0
+        is_active:
+          type: boolean
+          default: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_by:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+  

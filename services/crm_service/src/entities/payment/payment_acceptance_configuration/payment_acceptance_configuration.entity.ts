@@ -16,7 +16,7 @@ export type PaymentAcceptanceConfigurationAttributes = {
   minimumAmount?: number
   maximumAmount?: number | null
   captureMode?: string
-  isEnabled?: string
+  isEnabled?: boolean
   validFrom?: Date
   validTo?: Date | null
   createdAt?: Date
@@ -44,7 +44,7 @@ export class PaymentAcceptanceConfigurationEntity
   declare minimumAmount: number
   declare maximumAmount: number | null
   declare captureMode: string
-  declare isEnabled: string
+  declare isEnabled: boolean
   declare validFrom: Date
   declare validTo: Date | null
   declare createdAt: Date
@@ -62,20 +62,20 @@ export function initPaymentAcceptanceConfigurationEntity(sequelize: Sequelize): 
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\r\n        'payment_acceptance_configuration'\r\n    )"),
       },
       acceptanceConfigurationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'acceptance_configuration_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       tenantApplicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tenant_application_id',
         allowNull: false,
         references: { model: 'payment_pos_terminal', key: 'tenant_application_id' },
       },
       outletId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'outlet_id',
         allowNull: false,
       },
@@ -139,7 +139,7 @@ export function initPaymentAcceptanceConfigurationEntity(sequelize: Sequelize): 
         defaultValue: "automatic",
       },
       isEnabled: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_enabled',
         allowNull: false,
         defaultValue: false,

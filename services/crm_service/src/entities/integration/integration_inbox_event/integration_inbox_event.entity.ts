@@ -36,7 +36,7 @@ export function initIntegrationInboxEventEntity(sequelize: Sequelize): typeof In
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('integration_inbox_event')"),
       },
       inboxEventId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'inbox_event_id',
         allowNull: true,
         primaryKey: true,

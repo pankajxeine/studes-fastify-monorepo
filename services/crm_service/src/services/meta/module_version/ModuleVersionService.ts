@@ -27,7 +27,7 @@ export class ModuleVersionService implements ModuleVersionController {
       const model = models.meta_module_version.schema(schema!);
       const include = getIncludes(model, schema!, [
         {
-          association: "metaModule",
+          association: "module",
         }
       ]);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
@@ -90,7 +90,7 @@ export class ModuleVersionService implements ModuleVersionController {
       const model = models.meta_module_version.schema(schema!);
       const include = getIncludes(model, schema!, [
         {
-          association: "metaModule",
+          association: "module",
         }
       ]);
       const { module_version_id } = (request?.params ?? {}) as { module_version_id?: string | number }

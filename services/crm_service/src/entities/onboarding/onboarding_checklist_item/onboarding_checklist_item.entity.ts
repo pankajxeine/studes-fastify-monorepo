@@ -6,7 +6,7 @@ export type OnboardingChecklistItemAttributes = {
   requestId: string
   itemCode: string
   title: string
-  isMandatory?: string
+  isMandatory?: boolean
   status?: string
   completedByUserId?: string | null
   completedAt?: Date | null
@@ -24,7 +24,7 @@ export class OnboardingChecklistItemEntity
   declare requestId: string
   declare itemCode: string
   declare title: string
-  declare isMandatory: string
+  declare isMandatory: boolean
   declare status: string
   declare completedByUserId: string | null
   declare completedAt: Date | null
@@ -42,14 +42,14 @@ export function initOnboardingChecklistItemEntity(sequelize: Sequelize): typeof 
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('onboarding_checklist_item')"),
       },
       checklistItemId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'checklist_item_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       requestId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'request_id',
         allowNull: false,
         references: { model: 'onboarding_onboarding_request', key: 'request_id' },
@@ -66,7 +66,7 @@ export function initOnboardingChecklistItemEntity(sequelize: Sequelize): typeof 
         allowNull: false,
       },
       isMandatory: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_mandatory',
         allowNull: false,
         defaultValue: true,
@@ -78,7 +78,7 @@ export function initOnboardingChecklistItemEntity(sequelize: Sequelize): typeof 
         defaultValue: "pending",
       },
       completedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'completed_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

@@ -36,7 +36,7 @@ export function initProvisioningJobStepTemplateEntity(sequelize: Sequelize): typ
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\r\n        'provisioning_job_step_template'\r\n    )"),
       },
       jobStepTemplateId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'job_step_template_id',
         allowNull: true,
         primaryKey: true,

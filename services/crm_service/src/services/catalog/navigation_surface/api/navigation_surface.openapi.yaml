@@ -1,0 +1,213 @@
+openapi: 3.0.0
+x-sql-table: catalog_navigation_surface
+x-sql-references:
+  - column: "navigation_id"
+    table: "catalog_module_navigation"
+    key: "navigation_id"
+info:
+  title: NavigationSurfaceResponse API
+  version: 1.0.0
+paths:
+  /navigation_surface:
+    get:
+      operationId: listNavigationSurface
+      summary: Get all navigation_surface
+      responses:
+        '200':
+          description: List of navigation_surface
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NavigationSurfaceResponse'
+    post:
+      operationId: createNavigationSurface
+      summary: Create a new navigation_surface
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavigationSurfaceRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationSurfaceResponse'
+        '400':
+          description: Invalid request
+        '409':
+          description: Unique constraint conflict
+
+  /navigation_surface/{navigation_surface_id}:
+    get:
+      operationId: getNavigationSurfaceById
+      summary: Get navigation_surface by navigation_surface_id
+      parameters:
+        - in: path
+          name: navigation_surface_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: navigation_surface object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationSurfaceResponse'
+        '404':
+          description: navigation_surface not found
+    put:
+      operationId: updateNavigationSurface
+      summary: Update navigation_surface by navigation_surface_id
+      parameters:
+        - in: path
+          name: navigation_surface_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavigationSurfaceUpdateRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavigationSurfaceResponse'
+        '400':
+          description: Invalid request
+        '404':
+          description: navigation_surface not found
+        '409':
+          description: Unique constraint conflict
+    delete:
+      operationId: deleteNavigationSurface
+      summary: Delete navigation_surface by navigation_surface_id
+      parameters:
+        - in: path
+          name: navigation_surface_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          description: navigation_surface not found
+components:
+  schemas:
+
+    NavigationSurfaceRequest:
+      type: object
+      required:
+        - navigation_id
+        - surface_code
+      additionalProperties: false
+      properties:
+        navigation_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_module_navigation"
+            column: "navigation_id"
+        surface_code:
+          type: string
+        sort_order:
+          type: integer
+          format: int32
+          default: 0
+        is_visible:
+          type: boolean
+          default: true
+
+    NavigationSurfaceUpdateRequest:
+      type: object
+      required:
+        - navigation_id
+        - surface_code
+        - sort_order
+        - is_visible
+      additionalProperties: false
+      properties:
+        navigation_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_module_navigation"
+            column: "navigation_id"
+        surface_code:
+          type: string
+        sort_order:
+          type: integer
+          format: int32
+          default: 0
+        is_visible:
+          type: boolean
+          default: true
+
+    NavigationSurfaceResponse:
+      type: object
+      required:
+        - record_code
+        - navigation_surface_id
+        - navigation_id
+        - surface_code
+        - sort_order
+        - is_visible
+        - created_at
+        - updated_at
+      additionalProperties: false
+      properties:
+        record_code:
+          type: string
+          readOnly: true
+        navigation_surface_id:
+          type: string
+          format: uuid
+          readOnly: true
+        navigation_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_module_navigation"
+            column: "navigation_id"
+        surface_code:
+          type: string
+        sort_order:
+          type: integer
+          format: int32
+          default: 0
+        is_visible:
+          type: boolean
+          default: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_by:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+  

@@ -52,14 +52,14 @@ export function initSubscriptionSubscriptionChangeEntity(sequelize: Sequelize): 
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('subscription_subscription_change')"),
       },
       subscriptionChangeId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'subscription_change_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       subscriptionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'subscription_id',
         allowNull: false,
         references: { model: 'subscription_subscription', key: 'subscription_id' },
@@ -70,13 +70,13 @@ export function initSubscriptionSubscriptionChangeEntity(sequelize: Sequelize): 
         allowNull: false,
       },
       fromPlanVersionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'from_plan_version_id',
         allowNull: true,
         references: { model: 'commerce_plan_version', key: 'plan_version_id' },
       },
       toPlanVersionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'to_plan_version_id',
         allowNull: true,
         references: { model: 'commerce_plan_version', key: 'plan_version_id' },
@@ -118,7 +118,7 @@ export function initSubscriptionSubscriptionChangeEntity(sequelize: Sequelize): 
         allowNull: true,
       },
       requestedByUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'requested_by_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },

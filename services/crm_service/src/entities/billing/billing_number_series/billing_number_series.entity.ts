@@ -38,14 +38,14 @@ export function initBillingNumberSeriesEntity(sequelize: Sequelize): typeof Bill
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('billing_number_series')"),
       },
       numberSeriesId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'number_series_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       legalEntityId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'legal_entity_id',
         allowNull: false,
         references: { model: 'org_legal_entity', key: 'legal_entity_id' },

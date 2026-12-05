@@ -40,7 +40,7 @@ export function initPlatformTaxJurisdictionEntity(sequelize: Sequelize): typeof 
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('platform_tax_jurisdiction')"),
       },
       taxJurisdictionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'tax_jurisdiction_id',
         allowNull: true,
         primaryKey: true,

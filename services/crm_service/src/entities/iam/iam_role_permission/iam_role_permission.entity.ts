@@ -34,7 +34,7 @@ export function initIamRolePermissionEntity(sequelize: Sequelize): typeof IamRol
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('iam_role_permission')"),
       },
       rolePermissionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'role_permission_id',
         allowNull: true,
         primaryKey: true,

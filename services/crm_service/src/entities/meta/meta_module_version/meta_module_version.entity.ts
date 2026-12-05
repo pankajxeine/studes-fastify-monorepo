@@ -31,14 +31,14 @@ export function initMetaModuleVersionEntity(sequelize: Sequelize): typeof MetaMo
   MetaModuleVersionEntity.init(
     {
       moduleVersionId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'module_version_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       moduleId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'module_id',
         allowNull: false,
         references: { model: 'meta_module', key: 'module_id' },

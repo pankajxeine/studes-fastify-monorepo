@@ -7,7 +7,7 @@ export type MeteringMeterAttributes = {
   meterCode: string
   aggregation: string
   description?: string | null
-  isActive?: string
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -26,7 +26,7 @@ export class MeteringMeterEntity
   declare meterCode: string
   declare aggregation: string
   declare description: string | null
-  declare isActive: string
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -44,14 +44,14 @@ export function initMeteringMeterEntity(sequelize: Sequelize): typeof MeteringMe
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('metering_meter')"),
       },
       meterId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'meter_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       featureId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'feature_id',
         allowNull: false,
         references: { model: 'catalog_feature', key: 'feature_id' },
@@ -72,7 +72,7 @@ export function initMeteringMeterEntity(sequelize: Sequelize): typeof MeteringMe
         allowNull: true,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

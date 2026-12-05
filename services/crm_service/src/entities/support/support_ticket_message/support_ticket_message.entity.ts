@@ -8,7 +8,7 @@ export type SupportTicketMessageAttributes = {
   authorUserId?: string | null
   authorContactId?: string | null
   body: string
-  isInternal?: string
+  isInternal?: boolean
   channel?: string
   attachments?: unknown | null
   createdAt?: Date
@@ -27,7 +27,7 @@ export class SupportTicketMessageEntity
   declare authorUserId: string | null
   declare authorContactId: string | null
   declare body: string
-  declare isInternal: string
+  declare isInternal: boolean
   declare channel: string
   declare attachments: unknown | null
   declare createdAt: Date
@@ -44,14 +44,14 @@ export function initSupportTicketMessageEntity(sequelize: Sequelize): typeof Sup
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('support_ticket_message')"),
       },
       ticketMessageId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'ticket_message_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       ticketId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'ticket_id',
         allowNull: false,
         references: { model: 'support_ticket', key: 'ticket_id' },
@@ -63,13 +63,13 @@ export function initSupportTicketMessageEntity(sequelize: Sequelize): typeof Sup
         allowNull: false,
       },
       authorUserId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'author_user_id',
         allowNull: true,
         references: { model: 'iam_app_user', key: 'app_user_id' },
       },
       authorContactId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'author_contact_id',
         allowNull: true,
         references: { model: 'crm_contact', key: 'contact_id' },
@@ -80,7 +80,7 @@ export function initSupportTicketMessageEntity(sequelize: Sequelize): typeof Sup
         allowNull: false,
       },
       isInternal: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_internal',
         allowNull: false,
         defaultValue: false,

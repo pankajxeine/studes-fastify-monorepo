@@ -115,7 +115,7 @@ components:
         - module_id
         - feature_code
         - name
-        - kind
+        - config
       additionalProperties: false
       properties:
         module_id:
@@ -131,18 +131,9 @@ components:
         description:
           type: string
           nullable: true
-        kind:
+        config:
           type: string
-        unit:
-          type: string
-          nullable: true
-          maxLength: 20
-        default_value:
-          nullable: true
-        reset_period:
-          type: string
-          default: "never"
-        enforcement:
+        notify:
           type: string
           default: "hard"
         overage_allowed:
@@ -163,11 +154,8 @@ components:
         - feature_code
         - name
         - description
-        - kind
-        - unit
-        - default_value
-        - reset_period
-        - enforcement
+        - config
+        - notify
         - overage_allowed
         - is_active
         - sort_order
@@ -186,18 +174,9 @@ components:
         description:
           type: string
           nullable: true
-        kind:
+        config:
           type: string
-        unit:
-          type: string
-          nullable: true
-          maxLength: 20
-        default_value:
-          nullable: true
-        reset_period:
-          type: string
-          default: "never"
-        enforcement:
+        notify:
           type: string
           default: "hard"
         overage_allowed:
@@ -219,9 +198,8 @@ components:
         - module_id
         - feature_code
         - name
-        - kind
-        - reset_period
-        - enforcement
+        - config
+        - notify
         - overage_allowed
         - is_active
         - sort_order
@@ -249,18 +227,9 @@ components:
         description:
           type: string
           nullable: true
-        kind:
+        config:
           type: string
-        unit:
-          type: string
-          nullable: true
-          maxLength: 20
-        default_value:
-          nullable: true
-        reset_period:
-          type: string
-          default: "never"
-        enforcement:
+        notify:
           type: string
           default: "hard"
         overage_allowed:

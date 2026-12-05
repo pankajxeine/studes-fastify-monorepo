@@ -7,8 +7,8 @@ export type SupportQueueAttributes = {
   name: string
   teamId?: string | null
   applicationId?: string | null
-  isDefault?: string
-  isActive?: string
+  isDefault?: boolean
+  isActive?: boolean
   createdAt?: Date
   createdBy?: string | null
   updatedAt?: Date
@@ -27,8 +27,8 @@ export class SupportQueueEntity
   declare name: string
   declare teamId: string | null
   declare applicationId: string | null
-  declare isDefault: string
-  declare isActive: string
+  declare isDefault: boolean
+  declare isActive: boolean
   declare createdAt: Date
   declare createdBy: string | null
   declare updatedAt: Date
@@ -46,7 +46,7 @@ export function initSupportQueueEntity(sequelize: Sequelize): typeof SupportQueu
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('support_queue')"),
       },
       queueId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'queue_id',
         allowNull: true,
         primaryKey: true,
@@ -63,25 +63,25 @@ export function initSupportQueueEntity(sequelize: Sequelize): typeof SupportQueu
         allowNull: false,
       },
       teamId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'team_id',
         allowNull: true,
         references: { model: 'org_team', key: 'team_id' },
       },
       applicationId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'application_id',
         allowNull: true,
         references: { model: 'catalog_application', key: 'application_id' },
       },
       isDefault: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_default',
         allowNull: false,
         defaultValue: false,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

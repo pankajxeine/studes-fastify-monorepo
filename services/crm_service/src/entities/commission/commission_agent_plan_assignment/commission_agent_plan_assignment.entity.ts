@@ -5,7 +5,7 @@ export type CommissionAgentPlanAssignmentAttributes = {
   agentPlanAssignmentId: string | null
   salesAgentId: string
   commissionPlanId: string
-  validFrom: string
+  validFrom: Date
   validTo?: Date | null
   createdAt?: Date
   createdBy?: string | null
@@ -21,7 +21,7 @@ export class CommissionAgentPlanAssignmentEntity
   declare agentPlanAssignmentId: string | null
   declare salesAgentId: string
   declare commissionPlanId: string
-  declare validFrom: string
+  declare validFrom: Date
   declare validTo: Date | null
   declare createdAt: Date
   declare createdBy: string | null
@@ -38,26 +38,26 @@ export function initCommissionAgentPlanAssignmentEntity(sequelize: Sequelize): t
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\r\n        'commission_agent_plan_assignment'\r\n    )"),
       },
       agentPlanAssignmentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'agent_plan_assignment_id',
         allowNull: true,
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
       salesAgentId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'sales_agent_id',
         allowNull: false,
         references: { model: 'partner_sales_agent', key: 'sales_agent_id' },
       },
       commissionPlanId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'commission_plan_id',
         allowNull: false,
         references: { model: 'commission_commission_plan', key: 'commission_plan_id' },
       },
       validFrom: {
-        type: DataTypes.TEXT,
+        type: DataTypes.DATEONLY,
         field: 'valid_from',
         allowNull: false,
       },

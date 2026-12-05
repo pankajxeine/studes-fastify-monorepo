@@ -5,8 +5,8 @@ export type PaymentAcceptanceModeAttributes = {
   acceptanceModeId: string | null
   modeCode: string
   name: string
-  requiresGateway: string
-  isActive?: string
+  requiresGateway: boolean
+  isActive?: boolean
 }
 
 export type PaymentAcceptanceModeCreationAttributes = Optional<PaymentAcceptanceModeAttributes, "recordCode" | "isActive">
@@ -19,8 +19,8 @@ export class PaymentAcceptanceModeEntity
   declare acceptanceModeId: string | null
   declare modeCode: string
   declare name: string
-  declare requiresGateway: string
-  declare isActive: string
+  declare requiresGateway: boolean
+  declare isActive: boolean
 }
 
 export function initPaymentAcceptanceModeEntity(sequelize: Sequelize): typeof PaymentAcceptanceModeEntity {
@@ -34,7 +34,7 @@ export function initPaymentAcceptanceModeEntity(sequelize: Sequelize): typeof Pa
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('payment_acceptance_mode')"),
       },
       acceptanceModeId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'acceptance_mode_id',
         allowNull: true,
         primaryKey: true,
@@ -52,12 +52,12 @@ export function initPaymentAcceptanceModeEntity(sequelize: Sequelize): typeof Pa
         allowNull: false,
       },
       requiresGateway: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'requires_gateway',
         allowNull: false,
       },
       isActive: {
-        type: DataTypes.TEXT,
+        type: DataTypes.BOOLEAN,
         field: 'is_active',
         allowNull: false,
         defaultValue: true,

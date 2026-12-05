@@ -48,7 +48,7 @@ export function initIntegrationOutboxEventEntity(sequelize: Sequelize): typeof I
         defaultValue: Sequelize.literal("core.fn_next_record_code_for_table ('integration_outbox_event')"),
       },
       eventId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'event_id',
         allowNull: true,
         primaryKey: true,
@@ -60,7 +60,7 @@ export function initIntegrationOutboxEventEntity(sequelize: Sequelize): typeof I
         allowNull: false,
       },
       aggregateId: {
-        type: DataTypes.TEXT,
+        type: DataTypes.UUID,
         field: 'aggregate_id',
         allowNull: false,
       },
