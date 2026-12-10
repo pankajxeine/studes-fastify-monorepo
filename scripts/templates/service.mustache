@@ -8,7 +8,8 @@ import type { ListItem, PaginatedResponse } from '{{{sharedTypesImportPath}}}'
 {{/hasList}}
 
 {{#hasCrud}}
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
+import { getPaginationParams } from '../../../core/helper/db.util'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 {{/hasCrud}}
 
@@ -35,28 +36,27 @@ export class {{ServiceName}} implements {{ControllerName}} {
       verifyDbModel(models);
       const model = models.{{modelKey}}.schema(schema!);
 {{#isList}}
-{{#hasReferenceIncludes}}      const include = getIncludes(model, schema!, [
-{{#referenceIncludes}}        {
-          association: {{{associationJson}}},
-          attributes: [
-{{#attributes}}            {{{valueJson}}}{{#hasNext}},{{/hasNext}}
-{{/attributes}}          ],
-        }{{#hasNext}},{{/hasNext}}
-{{/referenceIncludes}}      ]);
-{{/hasReferenceIncludes}}
-      const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
-      const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
-        const parsed = Number(value)
-        return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
-      }
-      const page = parsePositiveInteger(query.page, 1)
-      const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
+      const query = (request?.query ?? {}) as Record<string, unknown>
+      const { page, limit, offset } = getPaginationParams(query)
+      const fieldSelection = getIncludesFromQuery(
+        model,
+        schema!,
+        query,
+        [
+{{#referenceIncludes}}          {
+            association: {{{associationJson}}},
+            attributes: [
+{{#attributes}}              {{{valueJson}}}{{#hasNext}},{{/hasNext}}
+{{/attributes}}            ],
+          }{{#hasNext}},{{/hasNext}}
+{{/referenceIncludes}}        ]
+      )
       const { count, rows } = await model.findAndCountAll({
-{{#hasReferenceIncludes}}        include,
-        distinct: true,
-{{/hasReferenceIncludes}}
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
-        offset: (page - 1) * limit,
+        offset,
       })
       return {
         data: rows.map((row) => toApiAttributes<ListItem<{{{responseType}}}>>(row.get({ plain: true }) as Record<string, unknown>)),
@@ -71,18 +71,25 @@ export class {{ServiceName}} implements {{ControllerName}} {
       const row = await model.create(toModelAttributes(input) as any)
       return toApiAttributes<{{returnType}}>(row.get({ plain: true }) as Record<string, unknown>)
 {{/isCreate}}{{#isRead}}
-{{#hasReferenceIncludes}}      const include = getIncludes(model, schema!, [
-{{#referenceIncludes}}        {
-          association: {{{associationJson}}},
-          attributes: [
-{{#attributes}}            {{{valueJson}}}{{#hasNext}},{{/hasNext}}
-{{/attributes}}          ],
-        }{{#hasNext}},{{/hasNext}}
-{{/referenceIncludes}}      ]);
-{{/hasReferenceIncludes}}
+      const fieldSelection = getIncludesFromQuery(
+        model,
+        schema!,
+        (request?.query ?? {}) as Record<string, unknown>,
+        [
+{{#referenceIncludes}}          {
+            association: {{{associationJson}}},
+            attributes: [
+{{#attributes}}              {{{valueJson}}}{{#hasNext}},{{/hasNext}}
+{{/attributes}}            ],
+          }{{#hasNext}},{{/hasNext}}
+{{/referenceIncludes}}        ]
+      )
       const { {{primaryKey}} } = (request?.params ?? {}) as { {{primaryKey}}?: string | number }
       if ({{primaryKey}} === undefined || {{primaryKey}} === '') throw httpError(400, '{{primaryKey}} is required')
-      const row = await model.findByPk({{primaryKey}}{{#hasReferenceIncludes}}, { include }{{/hasReferenceIncludes}})
+      const row = await model.findByPk({{primaryKey}}, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, '{{modelKey}} not found')
       }

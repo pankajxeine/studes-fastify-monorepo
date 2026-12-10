@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { ModuleNavigationController } from './ModuleNavigationController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import { toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,26 +24,34 @@ export class ModuleNavigationService implements ModuleNavigationController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.catalog_module_navigation.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
+        // {
+        //   association: "application",
+        //   attributes: [
+        //     "record_code",
+        //     "application_id"
+        //   ],
+        // },
         {
           association: "module",
-          attributes: [
-            "record_code",
-            "application_id"
-          ],
-        },
-        {
-          association: "catalogModuleNavigation",
           attributes: [
             "record_code",
             "module_id"
           ],
         },
         {
-          association: "catalogModuleNavigation",
+          association: "parentNavigation",
           attributes: [
             "record_code",
             "navigation_id"
+          ],
+        },
+        {
+          association: "catalogNavigationSurface",
+          attributes: [
+            "navigation_surface_id",
+            "is_visible",
+            "surface_code",
           ],
         }
       ]);
@@ -55,8 +63,9 @@ export class ModuleNavigationService implements ModuleNavigationController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,23 +110,23 @@ export class ModuleNavigationService implements ModuleNavigationController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.catalog_module_navigation.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "catalogModule",
+          association: "application",
           attributes: [
             "record_code",
             "application_id"
           ],
         },
         {
-          association: "catalogModuleNavigation",
+          association: "module",
           attributes: [
             "record_code",
             "module_id"
           ],
         },
         {
-          association: "catalogModuleNavigation",
+          association: "parentNavigation",
           attributes: [
             "record_code",
             "navigation_id"
@@ -126,7 +135,10 @@ export class ModuleNavigationService implements ModuleNavigationController {
       ]);
       const { navigation_id } = (request?.params ?? {}) as { navigation_id?: string | number }
       if (navigation_id === undefined || navigation_id === '') throw httpError(400, 'navigation_id is required')
-      const row = await model.findByPk(navigation_id, { include })
+      const row = await model.findByPk(navigation_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'catalog_module_navigation not found')
       }

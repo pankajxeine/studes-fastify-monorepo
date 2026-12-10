@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { DeprovisionRequestController } from './DeprovisionRequestController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,23 +24,23 @@ export class DeprovisionRequestService implements DeprovisionRequestController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.provisioning_deprovision_request.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "tenancyTenant",
+          association: "tenant",
           attributes: [
             "record_code",
             "tenant_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "requestedByUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "approvedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -55,8 +55,9 @@ export class DeprovisionRequestService implements DeprovisionRequestController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,23 +102,23 @@ export class DeprovisionRequestService implements DeprovisionRequestController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.provisioning_deprovision_request.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "tenancyTenant",
+          association: "tenant",
           attributes: [
             "record_code",
             "tenant_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "requestedByUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "approvedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -126,7 +127,10 @@ export class DeprovisionRequestService implements DeprovisionRequestController {
       ]);
       const { deprovision_request_id } = (request?.params ?? {}) as { deprovision_request_id?: string | number }
       if (deprovision_request_id === undefined || deprovision_request_id === '') throw httpError(400, 'deprovision_request_id is required')
-      const row = await model.findByPk(deprovision_request_id, { include })
+      const row = await model.findByPk(deprovision_request_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'provisioning_deprovision_request not found')
       }

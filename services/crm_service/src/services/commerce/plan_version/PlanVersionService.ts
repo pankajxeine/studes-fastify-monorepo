@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { PlanVersionController } from './PlanVersionController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,23 +24,23 @@ export class PlanVersionService implements PlanVersionController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commerce_plan_version.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "commercePlan",
+          association: "plan",
           attributes: [
             "record_code",
             "plan_id"
           ],
         },
         {
-          association: "supportSlaPolicy",
+          association: "slaPolicy",
           attributes: [
             "record_code",
             "sla_policy_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "publishedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -55,8 +55,9 @@ export class PlanVersionService implements PlanVersionController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,23 +102,23 @@ export class PlanVersionService implements PlanVersionController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commerce_plan_version.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "commercePlan",
+          association: "plan",
           attributes: [
             "record_code",
             "plan_id"
           ],
         },
         {
-          association: "supportSlaPolicy",
+          association: "slaPolicy",
           attributes: [
             "record_code",
             "sla_policy_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "publishedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -126,7 +127,10 @@ export class PlanVersionService implements PlanVersionController {
       ]);
       const { plan_version_id } = (request?.params ?? {}) as { plan_version_id?: string | number }
       if (plan_version_id === undefined || plan_version_id === '') throw httpError(400, 'plan_version_id is required')
-      const row = await model.findByPk(plan_version_id, { include })
+      const row = await model.findByPk(plan_version_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'commerce_plan_version not found')
       }

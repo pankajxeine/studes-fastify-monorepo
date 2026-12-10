@@ -4,6 +4,9 @@ x-sql-references:
   - column: "module_id"
     table: "catalog_module"
     key: "module_id"
+  - column: "application_id"
+    table: "catalog_module"
+    key: "application_id"
   - column: "requires_module_id"
     table: "catalog_module"
     key: "module_id"
@@ -115,10 +118,17 @@ components:
     ModuleDependencyRequest:
       type: object
       required:
+        - application_id
         - module_id
         - requires_module_id
       additionalProperties: false
       properties:
+        application_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "application_id"
         module_id:
           type: string
           format: uuid
@@ -135,10 +145,17 @@ components:
     ModuleDependencyUpdateRequest:
       type: object
       required:
+        - application_id
         - module_id
         - requires_module_id
       additionalProperties: false
       properties:
+        application_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "application_id"
         module_id:
           type: string
           format: uuid
@@ -157,8 +174,10 @@ components:
       required:
         - record_code
         - module_dependency_id
+        - application_id
         - module_id
         - requires_module_id
+        - created_at
       additionalProperties: false
       properties:
         record_code:
@@ -168,6 +187,12 @@ components:
           type: string
           format: uuid
           readOnly: true
+        application_id:
+          type: string
+          format: uuid
+          x-reference:
+            table: "catalog_module"
+            column: "application_id"
         module_id:
           type: string
           format: uuid
@@ -180,4 +205,8 @@ components:
           x-reference:
             table: "catalog_module"
             column: "module_id"
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
   

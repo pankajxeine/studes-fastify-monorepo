@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { FxRateController } from './FxRateController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,16 +24,16 @@ export class FxRateService implements FxRateController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.platform_fx_rate.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "platformCurrency",
+          association: "baseCurrency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "quoteCurrency",
           attributes: [
             "record_code",
             "currency_code"
@@ -48,8 +48,9 @@ export class FxRateService implements FxRateController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -94,16 +95,16 @@ export class FxRateService implements FxRateController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.platform_fx_rate.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "platformCurrency",
+          association: "baseCurrency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "quoteCurrency",
           attributes: [
             "record_code",
             "currency_code"
@@ -112,7 +113,10 @@ export class FxRateService implements FxRateController {
       ]);
       const { fx_rate_id } = (request?.params ?? {}) as { fx_rate_id?: string | number }
       if (fx_rate_id === undefined || fx_rate_id === '') throw httpError(400, 'fx_rate_id is required')
-      const row = await model.findByPk(fx_rate_id, { include })
+      const row = await model.findByPk(fx_rate_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'platform_fx_rate not found')
       }

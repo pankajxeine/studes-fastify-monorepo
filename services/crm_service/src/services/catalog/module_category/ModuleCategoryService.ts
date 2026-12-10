@@ -5,8 +5,8 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { ModuleCategoryController } from './ModuleCategoryController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
-import { toApiAttributes } from '../../../core/helper/api_helper';
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
+import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
 
@@ -15,7 +15,7 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
 }
 
 export class ModuleCategoryService implements ModuleCategoryController {
-  public async listModuleCategory(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<ModuleCategoryResponse[]>>> {
+      public async listModuleCategory(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<ModuleCategoryResponse[]>>> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -24,17 +24,16 @@ export class ModuleCategoryService implements ModuleCategoryController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.catalog_module_category.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
           association: "application",
           attributes: [
             "record_code",
-            "application_id",
-            "name"
+            "application_id"
           ],
         },
         {
-          association: "catalogModuleCategory",
+          association: "parentCategory",
           attributes: [
             "record_code",
             "category_id"
@@ -49,8 +48,9 @@ export class ModuleCategoryService implements ModuleCategoryController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -69,7 +69,7 @@ export class ModuleCategoryService implements ModuleCategoryController {
     }
   }
 
-  public async createModuleCategory(app: FastifyInstance, input: ModuleCategoryRequest, request?: FastifyRequest): Promise<ModuleCategoryResponse> {
+      public async createModuleCategory(app: FastifyInstance, input: ModuleCategoryRequest, request?: FastifyRequest): Promise<ModuleCategoryResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -86,7 +86,7 @@ export class ModuleCategoryService implements ModuleCategoryController {
     }
   }
 
-  public async getModuleCategoryById(app: FastifyInstance, request?: FastifyRequest): Promise<ModuleCategoryResponse> {
+      public async getModuleCategoryById(app: FastifyInstance, request?: FastifyRequest): Promise<ModuleCategoryResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -95,17 +95,16 @@ export class ModuleCategoryService implements ModuleCategoryController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.catalog_module_category.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "catalogApplication",
+          association: "application",
           attributes: [
             "record_code",
-            "application_id",
-            "name"
+            "application_id"
           ],
         },
         {
-          association: "catalogModuleCategory",
+          association: "parentCategory",
           attributes: [
             "record_code",
             "category_id"
@@ -114,7 +113,10 @@ export class ModuleCategoryService implements ModuleCategoryController {
       ]);
       const { category_id } = (request?.params ?? {}) as { category_id?: string | number }
       if (category_id === undefined || category_id === '') throw httpError(400, 'category_id is required')
-      const row = await model.findByPk(category_id, { include })
+      const row = await model.findByPk(category_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'catalog_module_category not found')
       }
@@ -125,7 +127,7 @@ export class ModuleCategoryService implements ModuleCategoryController {
     }
   }
 
-  public async updateModuleCategory(app: FastifyInstance, input: ModuleCategoryUpdateRequest, request?: FastifyRequest): Promise<ModuleCategoryResponse> {
+      public async updateModuleCategory(app: FastifyInstance, input: ModuleCategoryUpdateRequest, request?: FastifyRequest): Promise<ModuleCategoryResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -148,7 +150,7 @@ export class ModuleCategoryService implements ModuleCategoryController {
     }
   }
 
-  public async deleteModuleCategory(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
+      public async deleteModuleCategory(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;

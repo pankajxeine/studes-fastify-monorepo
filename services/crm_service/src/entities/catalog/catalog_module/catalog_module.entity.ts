@@ -9,6 +9,7 @@ export type CatalogModuleAttributes = {
   moduleCode: string
   name: string
   description?: string | null
+  icon?: string | null
   isCore?: boolean
   isActive?: boolean
   sortOrder?: number
@@ -18,7 +19,7 @@ export type CatalogModuleAttributes = {
   updatedBy?: string | null
 }
 
-export type CatalogModuleCreationAttributes = Optional<CatalogModuleAttributes, "recordCode" | "categoryId" | "metadataModuleId" | "description" | "isCore" | "isActive" | "sortOrder" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy">
+export type CatalogModuleCreationAttributes = Optional<CatalogModuleAttributes, "recordCode" | "categoryId" | "metadataModuleId" | "description" | "icon" | "isCore" | "isActive" | "sortOrder" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy">
 
 export class CatalogModuleEntity
   extends Model<CatalogModuleAttributes, CatalogModuleCreationAttributes>
@@ -32,6 +33,7 @@ export class CatalogModuleEntity
   declare moduleCode: string
   declare name: string
   declare description: string | null
+  declare icon: string | null
   declare isCore: boolean
   declare isActive: boolean
   declare sortOrder: number
@@ -74,6 +76,8 @@ export function initCatalogModuleEntity(sequelize: Sequelize): typeof CatalogMod
         type: DataTypes.UUID,
         field: 'metadata_module_id',
         allowNull: true,
+        references: { model: 'meta_module', key: 'module_id' },
+        onDelete: 'RESTRICT',
       },
       moduleCode: {
         type: DataTypes.TEXT,
@@ -88,6 +92,11 @@ export function initCatalogModuleEntity(sequelize: Sequelize): typeof CatalogMod
       description: {
         type: DataTypes.TEXT,
         field: 'description',
+        allowNull: true,
+      },
+      icon: {
+        type: DataTypes.STRING(100),
+        field: 'icon',
         allowNull: true,
       },
       isCore: {

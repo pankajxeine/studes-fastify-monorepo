@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { ProvisioningJobController } from './ProvisioningJobController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,16 +24,16 @@ export class ProvisioningJobService implements ProvisioningJobController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.provisioning_provisioning_job.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "tenancyTenantApplication",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "requestedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -48,8 +48,9 @@ export class ProvisioningJobService implements ProvisioningJobController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -94,16 +95,16 @@ export class ProvisioningJobService implements ProvisioningJobController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.provisioning_provisioning_job.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "tenancyTenantApplication",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "requestedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -112,7 +113,10 @@ export class ProvisioningJobService implements ProvisioningJobController {
       ]);
       const { job_id } = (request?.params ?? {}) as { job_id?: string | number }
       if (job_id === undefined || job_id === '') throw httpError(400, 'job_id is required')
-      const row = await model.findByPk(job_id, { include })
+      const row = await model.findByPk(job_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'provisioning_provisioning_job not found')
       }

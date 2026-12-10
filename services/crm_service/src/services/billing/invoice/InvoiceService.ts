@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { InvoiceController } from './InvoiceController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,30 +24,30 @@ export class InvoiceService implements InvoiceController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.billing_invoice.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "billingBillingAccount",
+          association: "billingAccount",
           attributes: [
             "record_code",
             "billing_account_id"
           ],
         },
         {
-          association: "orgLegalEntity",
+          association: "legalEntity",
           attributes: [
             "record_code",
             "legal_entity_id"
           ],
         },
         {
-          association: "subscriptionSubscription",
+          association: "subscription",
           attributes: [
             "record_code",
             "subscription_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
@@ -62,8 +62,9 @@ export class InvoiceService implements InvoiceController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -108,30 +109,30 @@ export class InvoiceService implements InvoiceController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.billing_invoice.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "billingBillingAccount",
+          association: "billingAccount",
           attributes: [
             "record_code",
             "billing_account_id"
           ],
         },
         {
-          association: "orgLegalEntity",
+          association: "legalEntity",
           attributes: [
             "record_code",
             "legal_entity_id"
           ],
         },
         {
-          association: "subscriptionSubscription",
+          association: "subscription",
           attributes: [
             "record_code",
             "subscription_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
@@ -140,7 +141,10 @@ export class InvoiceService implements InvoiceController {
       ]);
       const { invoice_id } = (request?.params ?? {}) as { invoice_id?: string | number }
       if (invoice_id === undefined || invoice_id === '') throw httpError(400, 'invoice_id is required')
-      const row = await model.findByPk(invoice_id, { include })
+      const row = await model.findByPk(invoice_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'billing_invoice not found')
       }

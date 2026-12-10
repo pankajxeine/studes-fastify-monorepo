@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { PayoutController } from './PayoutController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,23 +24,23 @@ export class PayoutService implements PayoutController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commission_payout.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "approvedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -55,8 +55,9 @@ export class PayoutService implements PayoutController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,23 +102,23 @@ export class PayoutService implements PayoutController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commission_payout.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "approvedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -126,7 +127,10 @@ export class PayoutService implements PayoutController {
       ]);
       const { payout_id } = (request?.params ?? {}) as { payout_id?: string | number }
       if (payout_id === undefined || payout_id === '') throw httpError(400, 'payout_id is required')
-      const row = await model.findByPk(payout_id, { include })
+      const row = await model.findByPk(payout_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'commission_payout not found')
       }

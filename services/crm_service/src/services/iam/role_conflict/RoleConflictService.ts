@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { RoleConflictController } from './RoleConflictController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,16 +24,16 @@ export class RoleConflictService implements RoleConflictController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_role_conflict.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "iamRole",
+          association: "roleCodeA",
           attributes: [
             "record_code",
             "role_code"
           ],
         },
         {
-          association: "iamRole",
+          association: "roleCodeB",
           attributes: [
             "record_code",
             "role_code"
@@ -48,8 +48,9 @@ export class RoleConflictService implements RoleConflictController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -94,16 +95,16 @@ export class RoleConflictService implements RoleConflictController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_role_conflict.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "iamRole",
+          association: "roleCodeA",
           attributes: [
             "record_code",
             "role_code"
           ],
         },
         {
-          association: "iamRole",
+          association: "roleCodeB",
           attributes: [
             "record_code",
             "role_code"
@@ -112,7 +113,10 @@ export class RoleConflictService implements RoleConflictController {
       ]);
       const { role_conflict_id } = (request?.params ?? {}) as { role_conflict_id?: string | number }
       if (role_conflict_id === undefined || role_conflict_id === '') throw httpError(400, 'role_conflict_id is required')
-      const row = await model.findByPk(role_conflict_id, { include })
+      const row = await model.findByPk(role_conflict_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'iam_role_conflict not found')
       }

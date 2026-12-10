@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { AgentHierarchyController } from './AgentHierarchyController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,16 +24,16 @@ export class AgentHierarchyService implements AgentHierarchyController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.partner_agent_hierarchy.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "partnerSalesAgent",
+          association: "ancestor",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "partnerSalesAgent",
+          association: "descendant",
           attributes: [
             "record_code",
             "sales_agent_id"
@@ -48,8 +48,9 @@ export class AgentHierarchyService implements AgentHierarchyController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -94,16 +95,16 @@ export class AgentHierarchyService implements AgentHierarchyController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.partner_agent_hierarchy.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "partnerSalesAgent",
+          association: "ancestor",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "partnerSalesAgent",
+          association: "descendant",
           attributes: [
             "record_code",
             "sales_agent_id"
@@ -112,7 +113,10 @@ export class AgentHierarchyService implements AgentHierarchyController {
       ]);
       const { agent_hierarchy_id } = (request?.params ?? {}) as { agent_hierarchy_id?: string | number }
       if (agent_hierarchy_id === undefined || agent_hierarchy_id === '') throw httpError(400, 'agent_hierarchy_id is required')
-      const row = await model.findByPk(agent_hierarchy_id, { include })
+      const row = await model.findByPk(agent_hierarchy_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'partner_agent_hierarchy not found')
       }

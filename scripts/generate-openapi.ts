@@ -19,6 +19,21 @@ function toLowerCamelCase(input: string): string {
   return pascal[0].toLowerCase() + pascal.slice(1)
 }
 
+function toCamelCase(input: string): string {
+  return input.replace(/_([a-z])/g, (_, character) => character.toUpperCase())
+}
+
+/**
+ * Keep generated includes aligned with generate-sequelize-entities.ts.
+ * Association names are based on the FK field, not the referenced table:
+ * industry_code -> industry, parent_account_id -> parentAccount.
+ */
+function toForeignKeyAssociationAlias(columnName: string): string {
+  const attributeName = toCamelCase(columnName)
+  const semanticName = attributeName.replace(/(?:Id|Code)$/, '')
+  return semanticName || attributeName
+}
+
 function resolveRef(ref: string): string {
   if (!ref.startsWith('#/')) return 'unknown'
 
@@ -382,7 +397,8 @@ function generateService(
   schemas: Record<string, any>,
   methods: Array<any>,
   parentDir: string,
-  sharedTypesImportPath: string
+  sharedTypesImportPath: string,
+  overwrite = false
 ) {
   const serviceTemplate = loadTemplate('service')
   const serviceName = `${modulePascal}Service`
@@ -403,7 +419,14 @@ function generateService(
   }
 
   const output = Mustache.render(serviceTemplate, data)
-  fs.writeFileSync(path.join(parentDir, serviceName + '.ts'), output, 'utf8')
+  const servicePath = path.join(parentDir, serviceName + '.ts')
+  if (fs.existsSync(servicePath) && !overwrite) {
+    console.log(`Preserving existing service: ${path.relative(process.cwd(), servicePath)}`)
+    return false
+  }
+
+  fs.writeFileSync(servicePath, output, 'utf8')
+  return true
 }
 
 function ensurePaginatedResponseType(baseDir: string, parentDir: string): string {
@@ -468,7 +491,8 @@ function writeGeneratorFiles(
   specDir?: string,
   skipService = false,
   dryRun = false,
-  routesOnly = false
+  routesOnly = false,
+  overwriteService = false
 ) {
   if (!outDir) {
     if (moduleFilter || specDir) {
@@ -481,7 +505,7 @@ function writeGeneratorFiles(
     }
 
     for (const serviceDir of serviceDirs) {
-      writeGeneratorFiles(serviceDir, undefined, undefined, skipService, dryRun, routesOnly)
+      writeGeneratorFiles(serviceDir, undefined, undefined, skipService, dryRun, routesOnly, overwriteService)
     }
     return
   }
@@ -623,7 +647,9 @@ function writeGeneratorFiles(
         methodImpl.modelKey = sqlTableName
         methodImpl.hasModel = Boolean(modelDecoratorName)
         methodImpl.referenceIncludes = referenceIncludes.map((reference, index) => ({
-          associationJson: JSON.stringify(toLowerCamelCase(reference.table)),
+          associationJson: JSON.stringify(
+            toForeignKeyAssociationAlias(reference.foreignKey),
+          ),
           attributes: [...new Set(['record_code', reference.column])].map((attribute, attributeIndex, attributes) => ({
             valueJson: JSON.stringify(attribute),
             hasNext: attributeIndex < attributes.length - 1,
@@ -658,7 +684,14 @@ function writeGeneratorFiles(
       generateController(modulePascal, schemas, methodSignatures, parentDir, sharedTypesImportPath)
 
       if (!skipService) {
-        generateService(modulePascal, schemas, methodImpls, parentDir, sharedTypesImportPath)
+        generateService(
+          modulePascal,
+          schemas,
+          methodImpls,
+          parentDir,
+          sharedTypesImportPath,
+          overwriteService,
+        )
       }
     }
 
@@ -732,6 +765,7 @@ let specDir: string | undefined;
 let skipService = false;
 let dryRun = false;
 let routesOnly = false;
+let overwriteService = false;
 
 for (let i = 0; i < args.length; i++) {
   const arg = args[i]
@@ -739,6 +773,7 @@ for (let i = 0; i < args.length; i++) {
   else if (arg === '--spec-dir') specDir = args[++i]
   else if (arg === '--out') outDir = args[++i]
   else if (arg === '--skip-service') skipService = true
+  else if (arg === '--overwrite-service') overwriteService = true
   else if (arg === '--dry-run') dryRun = true
   else if (arg === '--routes-only') routesOnly = true
   else if (arg === '--help' || arg === '-h') {
@@ -754,6 +789,7 @@ Options:
   --module <name>   Generate one module by spec filename/module name
   --spec-dir <dir>  Discover specs only inside this folder
   --skip-service    Skip service implementation generation
+  --overwrite-service  Replace existing service implementations intentionally
   --routes-only     Generate routers and the root route index only
   --dry-run         List matched specs without writing files
 `)
@@ -771,4 +807,4 @@ if (moduleFilter && specDir) {
 
 if (!outDir) console.log('No --out provided; scanning services/* for OpenAPI specs')
 
-writeGeneratorFiles(outDir, moduleFilter, specDir, skipService, dryRun, routesOnly)
+writeGeneratorFiles(outDir, moduleFilter, specDir, skipService, dryRun, routesOnly, overwriteService)

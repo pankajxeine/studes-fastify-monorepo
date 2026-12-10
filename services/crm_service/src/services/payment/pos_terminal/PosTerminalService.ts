@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { PosTerminalController } from './PosTerminalController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,23 +24,23 @@ export class PosTerminalService implements PosTerminalController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.payment_pos_terminal.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "paymentMerchantAccount",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
           ],
         },
         {
-          association: "paymentOutlet",
+          association: "outlet",
           attributes: [
             "record_code",
             "outlet_id"
           ],
         },
         {
-          association: "paymentMerchantAccount",
+          association: "merchantAccount",
           attributes: [
             "record_code",
             "merchant_account_id"
@@ -55,8 +55,9 @@ export class PosTerminalService implements PosTerminalController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,23 +102,23 @@ export class PosTerminalService implements PosTerminalController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.payment_pos_terminal.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "paymentMerchantAccount",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
           ],
         },
         {
-          association: "paymentOutlet",
+          association: "outlet",
           attributes: [
             "record_code",
             "outlet_id"
           ],
         },
         {
-          association: "paymentMerchantAccount",
+          association: "merchantAccount",
           attributes: [
             "record_code",
             "merchant_account_id"
@@ -126,7 +127,10 @@ export class PosTerminalService implements PosTerminalController {
       ]);
       const { pos_terminal_id } = (request?.params ?? {}) as { pos_terminal_id?: string | number }
       if (pos_terminal_id === undefined || pos_terminal_id === '') throw httpError(400, 'pos_terminal_id is required')
-      const row = await model.findByPk(pos_terminal_id, { include })
+      const row = await model.findByPk(pos_terminal_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'payment_pos_terminal not found')
       }

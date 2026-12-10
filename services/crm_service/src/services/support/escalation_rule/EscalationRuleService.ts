@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { EscalationRuleController } from './EscalationRuleController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,23 +24,23 @@ export class EscalationRuleService implements EscalationRuleController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.support_escalation_rule.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "supportQueue",
+          association: "queue",
           attributes: [
             "record_code",
             "queue_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "targetUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "supportQueue",
+          association: "targetQueue",
           attributes: [
             "record_code",
             "queue_id"
@@ -55,8 +55,9 @@ export class EscalationRuleService implements EscalationRuleController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,23 +102,23 @@ export class EscalationRuleService implements EscalationRuleController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.support_escalation_rule.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "supportQueue",
+          association: "queue",
           attributes: [
             "record_code",
             "queue_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "targetUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "supportQueue",
+          association: "targetQueue",
           attributes: [
             "record_code",
             "queue_id"
@@ -126,7 +127,10 @@ export class EscalationRuleService implements EscalationRuleController {
       ]);
       const { escalation_rule_id } = (request?.params ?? {}) as { escalation_rule_id?: string | number }
       if (escalation_rule_id === undefined || escalation_rule_id === '') throw httpError(400, 'escalation_rule_id is required')
-      const row = await model.findByPk(escalation_rule_id, { include })
+      const row = await model.findByPk(escalation_rule_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'support_escalation_rule not found')
       }

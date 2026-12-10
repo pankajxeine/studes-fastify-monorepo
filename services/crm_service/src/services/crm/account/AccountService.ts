@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { AccountController } from './AccountController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,51 +24,51 @@ export class AccountService implements AccountController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_account.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "platformIndustry",
+          association: "industry",
           attributes: [
             "record_code",
             "industry_code"
           ],
         },
         {
-          association: "platformCountry",
+          association: "country",
           attributes: [
             "record_code",
             "country_code"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "ownerUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "orgBranch",
+          association: "branch",
           attributes: [
             "record_code",
             "branch_id"
           ],
         },
         {
-          association: "orgTerritory",
+          association: "territory",
           attributes: [
             "record_code",
             "territory_id"
           ],
         },
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "crmAccount",
+          association: "parentAccount",
           attributes: [
             "record_code",
             "account_id"
@@ -83,8 +83,9 @@ export class AccountService implements AccountController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -129,51 +130,51 @@ export class AccountService implements AccountController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_account.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "platformIndustry",
+          association: "industry",
           attributes: [
             "record_code",
             "industry_code"
           ],
         },
         {
-          association: "platformCountry",
+          association: "country",
           attributes: [
             "record_code",
             "country_code"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "ownerUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "orgBranch",
+          association: "branch",
           attributes: [
             "record_code",
             "branch_id"
           ],
         },
         {
-          association: "orgTerritory",
+          association: "territory",
           attributes: [
             "record_code",
             "territory_id"
           ],
         },
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "crmAccount",
+          association: "parentAccount",
           attributes: [
             "record_code",
             "account_id"
@@ -182,7 +183,10 @@ export class AccountService implements AccountController {
       ]);
       const { account_id } = (request?.params ?? {}) as { account_id?: string | number }
       if (account_id === undefined || account_id === '') throw httpError(400, 'account_id is required')
-      const row = await model.findByPk(account_id, { include })
+      const row = await model.findByPk(account_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'crm_account not found')
       }

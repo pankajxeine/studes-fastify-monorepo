@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { CampaignController } from './CampaignController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,23 +24,23 @@ export class CampaignService implements CampaignController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_campaign.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "catalogApplication",
+          association: "application",
           attributes: [
             "record_code",
             "application_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "ownerUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -55,8 +55,9 @@ export class CampaignService implements CampaignController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,23 +102,23 @@ export class CampaignService implements CampaignController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_campaign.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "catalogApplication",
+          association: "application",
           attributes: [
             "record_code",
             "application_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "ownerUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -126,7 +127,10 @@ export class CampaignService implements CampaignController {
       ]);
       const { campaign_id } = (request?.params ?? {}) as { campaign_id?: string | number }
       if (campaign_id === undefined || campaign_id === '') throw httpError(400, 'campaign_id is required')
-      const row = await model.findByPk(campaign_id, { include })
+      const row = await model.findByPk(campaign_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'crm_campaign not found')
       }

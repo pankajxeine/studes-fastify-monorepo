@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { PaymentAllocationController } from './PaymentAllocationController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,23 +24,23 @@ export class PaymentAllocationService implements PaymentAllocationController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.payment_payment_allocation.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "paymentPayment",
+          association: "payment",
           attributes: [
             "record_code",
             "payment_id"
           ],
         },
         {
-          association: "billingInvoice",
+          association: "invoice",
           attributes: [
             "record_code",
             "invoice_id"
           ],
         },
         {
-          association: "paymentPaymentAllocation",
+          association: "reversalOf",
           attributes: [
             "record_code",
             "payment_allocation_id"
@@ -55,8 +55,9 @@ export class PaymentAllocationService implements PaymentAllocationController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,23 +102,23 @@ export class PaymentAllocationService implements PaymentAllocationController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.payment_payment_allocation.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "paymentPayment",
+          association: "payment",
           attributes: [
             "record_code",
             "payment_id"
           ],
         },
         {
-          association: "billingInvoice",
+          association: "invoice",
           attributes: [
             "record_code",
             "invoice_id"
           ],
         },
         {
-          association: "paymentPaymentAllocation",
+          association: "reversalOf",
           attributes: [
             "record_code",
             "payment_allocation_id"
@@ -126,7 +127,10 @@ export class PaymentAllocationService implements PaymentAllocationController {
       ]);
       const { payment_allocation_id } = (request?.params ?? {}) as { payment_allocation_id?: string | number }
       if (payment_allocation_id === undefined || payment_allocation_id === '') throw httpError(400, 'payment_allocation_id is required')
-      const row = await model.findByPk(payment_allocation_id, { include })
+      const row = await model.findByPk(payment_allocation_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'payment_payment_allocation not found')
       }

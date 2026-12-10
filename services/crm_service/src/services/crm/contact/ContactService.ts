@@ -5,8 +5,8 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { ContactController } from './ContactController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
-import { toApiAttributes } from '../../../core/helper/api_helper';
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
+import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
 
@@ -15,7 +15,7 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
 }
 
 export class ContactService implements ContactController {
-  public async listContact(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<ContactResponse[]>>> {
+      public async listContact(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<ContactResponse[]>>> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -24,7 +24,7 @@ export class ContactService implements ContactController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_contact.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
           association: "account",
           attributes: [
@@ -41,8 +41,9 @@ export class ContactService implements ContactController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -61,7 +62,7 @@ export class ContactService implements ContactController {
     }
   }
 
-  public async createContact(app: FastifyInstance, input: ContactRequest, request?: FastifyRequest): Promise<ContactResponse> {
+      public async createContact(app: FastifyInstance, input: ContactRequest, request?: FastifyRequest): Promise<ContactResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -78,7 +79,7 @@ export class ContactService implements ContactController {
     }
   }
 
-  public async getContactById(app: FastifyInstance, request?: FastifyRequest): Promise<ContactResponse> {
+      public async getContactById(app: FastifyInstance, request?: FastifyRequest): Promise<ContactResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -87,9 +88,9 @@ export class ContactService implements ContactController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_contact.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "crmAccount",
+          association: "account",
           attributes: [
             "record_code",
             "account_id"
@@ -98,7 +99,10 @@ export class ContactService implements ContactController {
       ]);
       const { contact_id } = (request?.params ?? {}) as { contact_id?: string | number }
       if (contact_id === undefined || contact_id === '') throw httpError(400, 'contact_id is required')
-      const row = await model.findByPk(contact_id, { include })
+      const row = await model.findByPk(contact_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'crm_contact not found')
       }
@@ -109,7 +113,7 @@ export class ContactService implements ContactController {
     }
   }
 
-  public async updateContact(app: FastifyInstance, input: ContactUpdateRequest, request?: FastifyRequest): Promise<ContactResponse> {
+      public async updateContact(app: FastifyInstance, input: ContactUpdateRequest, request?: FastifyRequest): Promise<ContactResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -132,7 +136,7 @@ export class ContactService implements ContactController {
     }
   }
 
-  public async deleteContact(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
+      public async deleteContact(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;

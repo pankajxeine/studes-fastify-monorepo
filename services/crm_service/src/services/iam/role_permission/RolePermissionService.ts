@@ -5,8 +5,8 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { RolePermissionController } from './RolePermissionController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
-import { toApiAttributes } from '../../../core/helper/api_helper';
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
+import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
 
@@ -15,7 +15,7 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
 }
 
 export class RolePermissionService implements RolePermissionController {
-  public async listRolePermission(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<RolePermissionResponse[]>>> {
+      public async listRolePermission(app: FastifyInstance, request?: FastifyRequest): Promise<PaginatedResponse<ListItem<RolePermissionResponse[]>>> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -24,7 +24,7 @@ export class RolePermissionService implements RolePermissionController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_role_permission.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
           association: "role",
           attributes: [
@@ -48,8 +48,9 @@ export class RolePermissionService implements RolePermissionController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -68,7 +69,7 @@ export class RolePermissionService implements RolePermissionController {
     }
   }
 
-  public async createRolePermission(app: FastifyInstance, input: RolePermissionRequest, request?: FastifyRequest): Promise<RolePermissionResponse> {
+      public async createRolePermission(app: FastifyInstance, input: RolePermissionRequest, request?: FastifyRequest): Promise<RolePermissionResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -85,7 +86,7 @@ export class RolePermissionService implements RolePermissionController {
     }
   }
 
-  public async getRolePermissionById(app: FastifyInstance, request?: FastifyRequest): Promise<RolePermissionResponse> {
+      public async getRolePermissionById(app: FastifyInstance, request?: FastifyRequest): Promise<RolePermissionResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -94,7 +95,7 @@ export class RolePermissionService implements RolePermissionController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_role_permission.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
           association: "role",
           attributes: [
@@ -112,7 +113,10 @@ export class RolePermissionService implements RolePermissionController {
       ]);
       const { role_permission_id } = (request?.params ?? {}) as { role_permission_id?: string | number }
       if (role_permission_id === undefined || role_permission_id === '') throw httpError(400, 'role_permission_id is required')
-      const row = await model.findByPk(role_permission_id, { include })
+      const row = await model.findByPk(role_permission_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'iam_role_permission not found')
       }
@@ -123,7 +127,7 @@ export class RolePermissionService implements RolePermissionController {
     }
   }
 
-  public async updateRolePermission(app: FastifyInstance, input: RolePermissionUpdateRequest, request?: FastifyRequest): Promise<RolePermissionResponse> {
+      public async updateRolePermission(app: FastifyInstance, input: RolePermissionUpdateRequest, request?: FastifyRequest): Promise<RolePermissionResponse> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;
@@ -146,7 +150,7 @@ export class RolePermissionService implements RolePermissionController {
     }
   }
 
-  public async deleteRolePermission(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
+      public async deleteRolePermission(app: FastifyInstance, request?: FastifyRequest): Promise<void> {
     try {
       // tenant schema comes from request context
       const schema = request?.dbSchema;

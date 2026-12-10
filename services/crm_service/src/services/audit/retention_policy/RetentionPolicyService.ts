@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { RetentionPolicyController } from './RetentionPolicyController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,6 +24,7 @@ export class RetentionPolicyService implements RetentionPolicyController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.audit_retention_policy.schema(schema!);
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, []);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -32,6 +33,9 @@ export class RetentionPolicyService implements RetentionPolicyController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        distinct: fieldSelection.include.length > 0,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
         limit,
         offset: (page - 1) * limit,
       })
@@ -76,9 +80,13 @@ export class RetentionPolicyService implements RetentionPolicyController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.audit_retention_policy.schema(schema!);
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, []);
       const { retention_policy_id } = (request?.params ?? {}) as { retention_policy_id?: string | number }
       if (retention_policy_id === undefined || retention_policy_id === '') throw httpError(400, 'retention_policy_id is required')
-      const row = await model.findByPk(retention_policy_id)
+      const row = await model.findByPk(retention_policy_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'audit_retention_policy not found')
       }

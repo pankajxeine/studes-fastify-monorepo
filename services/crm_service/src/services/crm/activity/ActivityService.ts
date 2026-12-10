@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { ActivityController } from './ActivityController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,9 +24,9 @@ export class ActivityService implements ActivityController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_activity.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "iamAppUser",
+          association: "ownerUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -41,8 +41,9 @@ export class ActivityService implements ActivityController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -87,9 +88,9 @@ export class ActivityService implements ActivityController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_activity.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "iamAppUser",
+          association: "ownerUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -98,7 +99,10 @@ export class ActivityService implements ActivityController {
       ]);
       const { activity_id } = (request?.params ?? {}) as { activity_id?: string | number }
       if (activity_id === undefined || activity_id === '') throw httpError(400, 'activity_id is required')
-      const row = await model.findByPk(activity_id, { include })
+      const row = await model.findByPk(activity_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'crm_activity not found')
       }

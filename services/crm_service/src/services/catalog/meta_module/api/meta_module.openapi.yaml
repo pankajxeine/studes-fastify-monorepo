@@ -1,0 +1,163 @@
+openapi: 3.0.0
+x-sql-table: meta_module
+info:
+  title: MetaModuleResponse API
+  version: 1.0.0
+paths:
+  /meta_module:
+    get:
+      operationId: listMetaModule
+      summary: Get all meta_module
+      responses:
+        '200':
+          description: List of meta_module
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MetaModuleResponse'
+    post:
+      operationId: createMetaModule
+      summary: Create a new meta_module
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetaModuleRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaModuleResponse'
+        '400':
+          description: Invalid request
+        '409':
+          description: Unique constraint conflict
+
+  /meta_module/{module_id}:
+    get:
+      operationId: getMetaModuleById
+      summary: Get meta_module by module_id
+      parameters:
+        - in: path
+          name: module_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: meta_module object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaModuleResponse'
+        '404':
+          description: meta_module not found
+    put:
+      operationId: updateMetaModule
+      summary: Update meta_module by module_id
+      parameters:
+        - in: path
+          name: module_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetaModuleUpdateRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaModuleResponse'
+        '400':
+          description: Invalid request
+        '404':
+          description: meta_module not found
+        '409':
+          description: Unique constraint conflict
+    delete:
+      operationId: deleteMetaModule
+      summary: Delete meta_module by module_id
+      parameters:
+        - in: path
+          name: module_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          description: meta_module not found
+components:
+  schemas:
+
+    MetaModuleRequest:
+      type: object
+      required:
+        - table_name
+      additionalProperties: false
+      properties:
+        table_name:
+          type: string
+          maxLength: 150
+        advanced:
+          type: string
+          default: 0
+
+    MetaModuleUpdateRequest:
+      type: object
+      required:
+        - table_name
+        - advanced
+      additionalProperties: false
+      properties:
+        table_name:
+          type: string
+          maxLength: 150
+        advanced:
+          type: string
+          default: 0
+
+    MetaModuleResponse:
+      type: object
+      required:
+        - module_id
+        - table_name
+        - advanced
+        - created_at
+        - updated_at
+      additionalProperties: false
+      properties:
+        module_id:
+          type: string
+          format: uuid
+          readOnly: true
+        table_name:
+          type: string
+          maxLength: 150
+        advanced:
+          type: string
+          default: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+  

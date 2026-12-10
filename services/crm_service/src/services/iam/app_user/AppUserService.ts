@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { AppUserController } from './AppUserController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,9 +24,9 @@ export class AppUserService implements AppUserController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_app_user.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "iamAppUser",
+          association: "managerUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -41,8 +41,9 @@ export class AppUserService implements AppUserController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -87,9 +88,9 @@ export class AppUserService implements AppUserController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_app_user.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "iamAppUser",
+          association: "managerUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -98,7 +99,10 @@ export class AppUserService implements AppUserController {
       ]);
       const { app_user_id } = (request?.params ?? {}) as { app_user_id?: string | number }
       if (app_user_id === undefined || app_user_id === '') throw httpError(400, 'app_user_id is required')
-      const row = await model.findByPk(app_user_id, { include })
+      const row = await model.findByPk(app_user_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'iam_app_user not found')
       }

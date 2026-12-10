@@ -3,11 +3,13 @@ import { DataTypes, Model, Sequelize, Optional } from 'sequelize'
 export type CatalogModuleDependencyAttributes = {
   recordCode?: string
   moduleDependencyId: string | null
+  applicationId: string
   moduleId: string
   requiresModuleId: string
+  createdAt?: Date
 }
 
-export type CatalogModuleDependencyCreationAttributes = Optional<CatalogModuleDependencyAttributes, "recordCode">
+export type CatalogModuleDependencyCreationAttributes = Optional<CatalogModuleDependencyAttributes, "recordCode" | "createdAt">
 
 export class CatalogModuleDependencyEntity
   extends Model<CatalogModuleDependencyAttributes, CatalogModuleDependencyCreationAttributes>
@@ -15,8 +17,10 @@ export class CatalogModuleDependencyEntity
 {
   declare recordCode: string
   declare moduleDependencyId: string | null
+  declare applicationId: string
   declare moduleId: string
   declare requiresModuleId: string
+  declare createdAt: Date
 }
 
 export function initCatalogModuleDependencyEntity(sequelize: Sequelize): typeof CatalogModuleDependencyEntity {
@@ -36,6 +40,11 @@ export function initCatalogModuleDependencyEntity(sequelize: Sequelize): typeof 
         primaryKey: true,
         defaultValue: Sequelize.literal("gen_random_uuid ()"),
       },
+      applicationId: {
+        type: DataTypes.UUID,
+        field: 'application_id',
+        allowNull: false,
+      },
       moduleId: {
         type: DataTypes.UUID,
         field: 'module_id',
@@ -48,6 +57,13 @@ export function initCatalogModuleDependencyEntity(sequelize: Sequelize): typeof 
         field: 'requires_module_id',
         allowNull: false,
         references: { model: 'catalog_module', key: 'module_id' },
+        onDelete: 'RESTRICT',
+      },
+      createdAt: {
+        type: DataTypes.DATE,
+        field: 'created_at',
+        allowNull: false,
+        defaultValue: DataTypes.NOW,
       }
     },
     {

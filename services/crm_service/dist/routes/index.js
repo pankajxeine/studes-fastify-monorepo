@@ -4,12 +4,12 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.default = registerRoutes;
+const auth_router_1 = __importDefault(require("./auth.router"));
 const consent_router_1 = __importDefault(require("./audit/consent.router"));
 const data_access_log_router_1 = __importDefault(require("./audit/data_access_log.router"));
 const event_router_1 = __importDefault(require("./audit/event.router"));
 const retention_policy_router_1 = __importDefault(require("./audit/retention_policy.router"));
 const sensitive_column_router_1 = __importDefault(require("./audit/sensitive_column.router"));
-const auth_router_1 = __importDefault(require("./auth.router"));
 const billing_account_router_1 = __importDefault(require("./billing/billing_account.router"));
 const credit_note_router_1 = __importDefault(require("./billing/credit_note.router"));
 const dunning_policy_router_1 = __importDefault(require("./billing/dunning_policy.router"));
@@ -20,8 +20,14 @@ const invoice_router_1 = __importDefault(require("./billing/invoice.router"));
 const number_series_router_1 = __importDefault(require("./billing/number_series.router"));
 const application_router_1 = __importDefault(require("./catalog/application.router"));
 const feature_router_1 = __importDefault(require("./catalog/feature.router"));
+const meta_module_version_router_1 = __importDefault(require("./catalog/meta_module_version.router"));
+const meta_module_router_1 = __importDefault(require("./catalog/meta_module.router"));
+const meta_lov_router_1 = __importDefault(require("./catalog/meta_lov.router"));
+const module_category_router_1 = __importDefault(require("./catalog/module_category.router"));
 const module_dependency_router_1 = __importDefault(require("./catalog/module_dependency.router"));
+const module_navigation_router_1 = __importDefault(require("./catalog/module_navigation.router"));
 const module_router_1 = __importDefault(require("./catalog/module.router"));
+const navigation_surface_router_1 = __importDefault(require("./catalog/navigation_surface.router"));
 const tenant_role_template_router_1 = __importDefault(require("./catalog/tenant_role_template.router"));
 const addon_item_router_1 = __importDefault(require("./commerce/addon_item.router"));
 const addon_price_router_1 = __importDefault(require("./commerce/addon_price.router"));
@@ -40,6 +46,12 @@ const commission_plan_router_1 = __importDefault(require("./commission/commissio
 const commission_rule_router_1 = __importDefault(require("./commission/commission_rule.router"));
 const payout_router_1 = __importDefault(require("./commission/payout.router"));
 const common_router_1 = __importDefault(require("./common/common.router"));
+// import DomainsRouteRoutes from './cpanel_router/domains_route.router'
+const master_passwords_router_1 = __importDefault(require("./cpanel_router/master_passwords.router"));
+const migrations_details_router_1 = __importDefault(require("./cpanel_router/migrations_details.router"));
+const provisioning_runs_router_1 = __importDefault(require("./cpanel_router/provisioning_runs.router"));
+const skeleton_db_details_router_1 = __importDefault(require("./cpanel_router/skeleton_db_details.router"));
+const tenant_registrations_router_1 = __importDefault(require("./cpanel_router/tenant_registrations.router"));
 const account_router_1 = __importDefault(require("./crm/account.router"));
 const activity_router_1 = __importDefault(require("./crm/activity.router"));
 const campaign_router_1 = __importDefault(require("./crm/campaign.router"));
@@ -148,12 +160,12 @@ const tenant_contact_router_1 = __importDefault(require("./tenancy/tenant_contac
 const tenant_domain_router_1 = __importDefault(require("./tenancy/tenant_domain.router"));
 const tenant_router_1 = __importDefault(require("./tenancy/tenant.router"));
 async function registerRoutes(app) {
+    await app.register(auth_router_1.default);
     await app.register(consent_router_1.default);
     await app.register(data_access_log_router_1.default);
     await app.register(event_router_1.default);
     await app.register(retention_policy_router_1.default);
     await app.register(sensitive_column_router_1.default);
-    await app.register(auth_router_1.default);
     await app.register(billing_account_router_1.default);
     await app.register(credit_note_router_1.default);
     await app.register(dunning_policy_router_1.default);
@@ -164,8 +176,13 @@ async function registerRoutes(app) {
     await app.register(number_series_router_1.default);
     await app.register(application_router_1.default);
     await app.register(feature_router_1.default);
+    await app.register(meta_module_version_router_1.default);
+    await app.register(meta_module_router_1.default);
+    await app.register(module_category_router_1.default);
     await app.register(module_dependency_router_1.default);
+    await app.register(module_navigation_router_1.default);
     await app.register(module_router_1.default);
+    await app.register(navigation_surface_router_1.default);
     await app.register(tenant_role_template_router_1.default);
     await app.register(addon_item_router_1.default);
     await app.register(addon_price_router_1.default);
@@ -184,6 +201,12 @@ async function registerRoutes(app) {
     await app.register(commission_rule_router_1.default);
     await app.register(payout_router_1.default);
     await app.register(common_router_1.default);
+    // await app.register(DomainsRouteRoutes)
+    await app.register(master_passwords_router_1.default);
+    await app.register(migrations_details_router_1.default);
+    await app.register(provisioning_runs_router_1.default);
+    await app.register(skeleton_db_details_router_1.default);
+    await app.register(tenant_registrations_router_1.default);
     await app.register(account_router_1.default);
     await app.register(activity_router_1.default);
     await app.register(campaign_router_1.default);
@@ -215,6 +238,7 @@ async function registerRoutes(app) {
     await app.register(outbox_event_router_1.default);
     await app.register(webhook_delivery_router_1.default);
     await app.register(webhook_subscription_router_1.default);
+    await app.register(meta_lov_router_1.default);
     await app.register(meter_router_1.default);
     await app.register(quota_alert_router_1.default);
     await app.register(usage_counter_router_1.default);

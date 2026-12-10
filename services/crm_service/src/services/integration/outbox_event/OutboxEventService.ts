@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { OutboxEventController } from './OutboxEventController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,6 +24,7 @@ export class OutboxEventService implements OutboxEventController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.integration_outbox_event.schema(schema!);
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, []);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -32,6 +33,9 @@ export class OutboxEventService implements OutboxEventController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        distinct: fieldSelection.include.length > 0,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
         limit,
         offset: (page - 1) * limit,
       })
@@ -76,9 +80,13 @@ export class OutboxEventService implements OutboxEventController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.integration_outbox_event.schema(schema!);
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, []);
       const { event_id } = (request?.params ?? {}) as { event_id?: string | number }
       if (event_id === undefined || event_id === '') throw httpError(400, 'event_id is required')
-      const row = await model.findByPk(event_id)
+      const row = await model.findByPk(event_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'integration_outbox_event not found')
       }

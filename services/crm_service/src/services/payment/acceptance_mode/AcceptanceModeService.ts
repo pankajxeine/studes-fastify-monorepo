@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { AcceptanceModeController } from './AcceptanceModeController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,6 +24,7 @@ export class AcceptanceModeService implements AcceptanceModeController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.payment_acceptance_mode.schema(schema!);
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, []);
       const query = (request?.query ?? {}) as { page?: string | number; limit?: string | number }
       const parsePositiveInteger = (value: string | number | undefined, fallback: number) => {
         const parsed = Number(value)
@@ -32,6 +33,9 @@ export class AcceptanceModeService implements AcceptanceModeController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
+        distinct: fieldSelection.include.length > 0,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
         limit,
         offset: (page - 1) * limit,
       })
@@ -76,9 +80,13 @@ export class AcceptanceModeService implements AcceptanceModeController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.payment_acceptance_mode.schema(schema!);
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, []);
       const { acceptance_mode_id } = (request?.params ?? {}) as { acceptance_mode_id?: string | number }
       if (acceptance_mode_id === undefined || acceptance_mode_id === '') throw httpError(400, 'acceptance_mode_id is required')
-      const row = await model.findByPk(acceptance_mode_id)
+      const row = await model.findByPk(acceptance_mode_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'payment_acceptance_mode not found')
       }

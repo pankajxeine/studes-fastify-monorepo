@@ -5,12 +5,10 @@ import { createGeneratedModels as createBillingModels, associateGeneratedModels 
 import { createGeneratedModels as createCatalogModels, associateGeneratedModels as associateCatalogModels, type GeneratedModels as CatalogModels } from './catalog'
 import { createGeneratedModels as createCommerceModels, associateGeneratedModels as associateCommerceModels, type GeneratedModels as CommerceModels } from './commerce'
 import { createGeneratedModels as createCommissionModels, associateGeneratedModels as associateCommissionModels, type GeneratedModels as CommissionModels } from './commission'
-import { createGeneratedModels as createCpanelRouterModels, associateGeneratedModels as associateCpanelRouterModels, type GeneratedModels as CpanelRouterModels } from './cpanel_router'
 import { createGeneratedModels as createCrmModels, associateGeneratedModels as associateCrmModels, type GeneratedModels as CrmModels } from './crm'
 import { createGeneratedModels as createEntitlementModels, associateGeneratedModels as associateEntitlementModels, type GeneratedModels as EntitlementModels } from './entitlement'
 import { createGeneratedModels as createIamModels, associateGeneratedModels as associateIamModels, type GeneratedModels as IamModels } from './iam'
 import { createGeneratedModels as createIntegrationModels, associateGeneratedModels as associateIntegrationModels, type GeneratedModels as IntegrationModels } from './integration'
-import { createGeneratedModels as createMetaModels, associateGeneratedModels as associateMetaModels, type GeneratedModels as MetaModels } from './meta'
 import { createGeneratedModels as createMeteringModels, associateGeneratedModels as associateMeteringModels, type GeneratedModels as MeteringModels } from './metering'
 import { createGeneratedModels as createNotifyModels, associateGeneratedModels as associateNotifyModels, type GeneratedModels as NotifyModels } from './notify'
 import { createGeneratedModels as createOnboardingModels, associateGeneratedModels as associateOnboardingModels, type GeneratedModels as OnboardingModels } from './onboarding'
@@ -30,12 +28,10 @@ export type GeneratedEntityDecorations =
   CatalogModels &
   CommerceModels &
   CommissionModels &
-  CpanelRouterModels &
   CrmModels &
   EntitlementModels &
   IamModels &
   IntegrationModels &
-  MetaModels &
   MeteringModels &
   NotifyModels &
   OnboardingModels &
@@ -55,12 +51,10 @@ export function registerGeneratedEntityDecorators(app: FastifyInstance, sequeliz
   const catalogModels = createCatalogModels(sequelize)
   const commerceModels = createCommerceModels(sequelize)
   const commissionModels = createCommissionModels(sequelize)
-  const cpanelRouterModels = createCpanelRouterModels(sequelize)
   const crmModels = createCrmModels(sequelize)
   const entitlementModels = createEntitlementModels(sequelize)
   const iamModels = createIamModels(sequelize)
   const integrationModels = createIntegrationModels(sequelize)
-  const metaModels = createMetaModels(sequelize)
   const meteringModels = createMeteringModels(sequelize)
   const notifyModels = createNotifyModels(sequelize)
   const onboardingModels = createOnboardingModels(sequelize)
@@ -79,12 +73,10 @@ export function registerGeneratedEntityDecorators(app: FastifyInstance, sequeliz
     ...catalogModels,
     ...commerceModels,
     ...commissionModels,
-    ...cpanelRouterModels,
     ...crmModels,
     ...entitlementModels,
     ...iamModels,
     ...integrationModels,
-    ...metaModels,
     ...meteringModels,
     ...notifyModels,
     ...onboardingModels,
@@ -103,12 +95,10 @@ export function registerGeneratedEntityDecorators(app: FastifyInstance, sequeliz
   associateCatalogModels(catalogModels, models)
   associateCommerceModels(commerceModels, models)
   associateCommissionModels(commissionModels, models)
-  associateCpanelRouterModels(cpanelRouterModels, models)
   associateCrmModels(crmModels, models)
   associateEntitlementModels(entitlementModels, models)
   associateIamModels(iamModels, models)
   associateIntegrationModels(integrationModels, models)
-  associateMetaModels(metaModels, models)
   associateMeteringModels(meteringModels, models)
   associateNotifyModels(notifyModels, models)
   associateOnboardingModels(onboardingModels, models)

@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { IndustryController } from './IndustryController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,9 +24,9 @@ export class IndustryService implements IndustryController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.platform_industry.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "platformIndustry",
+          association: "parentIndustry",
           attributes: [
             "record_code",
             "industry_code"
@@ -41,8 +41,9 @@ export class IndustryService implements IndustryController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -87,9 +88,9 @@ export class IndustryService implements IndustryController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.platform_industry.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "platformIndustry",
+          association: "parentIndustry",
           attributes: [
             "record_code",
             "industry_code"
@@ -98,7 +99,10 @@ export class IndustryService implements IndustryController {
       ]);
       const { industry_id } = (request?.params ?? {}) as { industry_id?: string | number }
       if (industry_id === undefined || industry_id === '') throw httpError(400, 'industry_id is required')
-      const row = await model.findByPk(industry_id, { include })
+      const row = await model.findByPk(industry_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'platform_industry not found')
       }

@@ -1,9 +1,9 @@
+import AuthRoutes from './auth.router'
 import ConsentRoutes from './audit/consent.router'
 import DataAccessLogRoutes from './audit/data_access_log.router'
 import EventRoutes from './audit/event.router'
 import RetentionPolicyRoutes from './audit/retention_policy.router'
 import SensitiveColumnRoutes from './audit/sensitive_column.router'
-import AuthRoutes from './auth.router'
 import BillingAccountRoutes from './billing/billing_account.router'
 import CreditNoteRoutes from './billing/credit_note.router'
 import DunningPolicyRoutes from './billing/dunning_policy.router'
@@ -14,6 +14,9 @@ import InvoiceRoutes from './billing/invoice.router'
 import NumberSeriesRoutes from './billing/number_series.router'
 import ApplicationRoutes from './catalog/application.router'
 import FeatureRoutes from './catalog/feature.router'
+import MetaModuleVersionRoutes from './catalog/meta_module_version.router'
+import MetaModuleRoutes from './catalog/meta_module.router'
+import LovRoutes from './catalog/meta_lov.router'
 import ModuleCategoryRoutes from './catalog/module_category.router'
 import ModuleDependencyRoutes from './catalog/module_dependency.router'
 import ModuleNavigationRoutes from './catalog/module_navigation.router'
@@ -37,7 +40,7 @@ import CommissionPlanRoutes from './commission/commission_plan.router'
 import CommissionRuleRoutes from './commission/commission_rule.router'
 import PayoutRoutes from './commission/payout.router'
 import CommonRoutes from './common/common.router'
-import DomainsRouteRoutes from './cpanel_router/domains_route.router'
+// import DomainsRouteRoutes from './cpanel_router/domains_route.router'
 import MasterPasswordsRoutes from './cpanel_router/master_passwords.router'
 import MigrationsDetailsRoutes from './cpanel_router/migrations_details.router'
 import ProvisioningRunsRoutes from './cpanel_router/provisioning_runs.router'
@@ -74,9 +77,6 @@ import InboxEventRoutes from './integration/inbox_event.router'
 import OutboxEventRoutes from './integration/outbox_event.router'
 import WebhookDeliveryRoutes from './integration/webhook_delivery.router'
 import WebhookSubscriptionRoutes from './integration/webhook_subscription.router'
-import LovRoutes from './meta/lov.router'
-import ModuleVersionRoutes from './meta/module_version.router'
-import MetaModuleRoutes from './meta/module.router'
 import MeterRoutes from './metering/meter.router'
 import QuotaAlertRoutes from './metering/quota_alert.router'
 import UsageCounterRoutes from './metering/usage_counter.router'
@@ -157,12 +157,12 @@ import TenantRoutes from './tenancy/tenant.router'
 import type { FastifyInstance } from 'fastify'
 
 export default async function registerRoutes(app: FastifyInstance) {
+  await app.register(AuthRoutes)
   await app.register(ConsentRoutes)
   await app.register(DataAccessLogRoutes)
   await app.register(EventRoutes)
   await app.register(RetentionPolicyRoutes)
   await app.register(SensitiveColumnRoutes)
-  await app.register(AuthRoutes)
   await app.register(BillingAccountRoutes)
   await app.register(CreditNoteRoutes)
   await app.register(DunningPolicyRoutes)
@@ -173,6 +173,8 @@ export default async function registerRoutes(app: FastifyInstance) {
   await app.register(NumberSeriesRoutes)
   await app.register(ApplicationRoutes)
   await app.register(FeatureRoutes)
+  await app.register(MetaModuleVersionRoutes)
+  await app.register(MetaModuleRoutes)
   await app.register(ModuleCategoryRoutes)
   await app.register(ModuleDependencyRoutes)
   await app.register(ModuleNavigationRoutes)
@@ -196,7 +198,7 @@ export default async function registerRoutes(app: FastifyInstance) {
   await app.register(CommissionRuleRoutes)
   await app.register(PayoutRoutes)
   await app.register(CommonRoutes)
-  await app.register(DomainsRouteRoutes)
+  // await app.register(DomainsRouteRoutes)
   await app.register(MasterPasswordsRoutes)
   await app.register(MigrationsDetailsRoutes)
   await app.register(ProvisioningRunsRoutes)
@@ -234,8 +236,6 @@ export default async function registerRoutes(app: FastifyInstance) {
   await app.register(WebhookDeliveryRoutes)
   await app.register(WebhookSubscriptionRoutes)
   await app.register(LovRoutes)
-  await app.register(ModuleVersionRoutes)
-  await app.register(MetaModuleRoutes)
   await app.register(MeterRoutes)
   await app.register(QuotaAlertRoutes)
   await app.register(UsageCounterRoutes)

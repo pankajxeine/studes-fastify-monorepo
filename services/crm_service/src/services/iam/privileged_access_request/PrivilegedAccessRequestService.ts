@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { PrivilegedAccessRequestController } from './PrivilegedAccessRequestController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,23 +24,23 @@ export class PrivilegedAccessRequestService implements PrivilegedAccessRequestCo
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_privileged_access_request.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "iamAppUser",
+          association: "appUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "iamRole",
+          association: "role",
           attributes: [
             "record_code",
             "role_code"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "decidedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -55,8 +55,9 @@ export class PrivilegedAccessRequestService implements PrivilegedAccessRequestCo
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,23 +102,23 @@ export class PrivilegedAccessRequestService implements PrivilegedAccessRequestCo
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_privileged_access_request.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "iamAppUser",
+          association: "appUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "iamRole",
+          association: "role",
           attributes: [
             "record_code",
             "role_code"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "decidedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -126,7 +127,10 @@ export class PrivilegedAccessRequestService implements PrivilegedAccessRequestCo
       ]);
       const { request_id } = (request?.params ?? {}) as { request_id?: string | number }
       if (request_id === undefined || request_id === '') throw httpError(400, 'request_id is required')
-      const row = await model.findByPk(request_id, { include })
+      const row = await model.findByPk(request_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'iam_privileged_access_request not found')
       }

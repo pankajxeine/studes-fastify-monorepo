@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { OpportunityController } from './OpportunityController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,51 +24,51 @@ export class OpportunityService implements OpportunityController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_opportunity.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "crmAccount",
+          association: "account",
           attributes: [
             "record_code",
             "account_id"
           ],
         },
         {
-          association: "crmLead",
+          association: "lead",
           attributes: [
             "record_code",
             "lead_id"
           ],
         },
         {
-          association: "catalogApplication",
+          association: "application",
           attributes: [
             "record_code",
             "application_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "ownerUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "orgBranch",
+          association: "branch",
           attributes: [
             "record_code",
             "branch_id"
@@ -83,8 +83,9 @@ export class OpportunityService implements OpportunityController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -129,51 +130,51 @@ export class OpportunityService implements OpportunityController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_opportunity.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "crmAccount",
+          association: "account",
           attributes: [
             "record_code",
             "account_id"
           ],
         },
         {
-          association: "crmLead",
+          association: "lead",
           attributes: [
             "record_code",
             "lead_id"
           ],
         },
         {
-          association: "catalogApplication",
+          association: "application",
           attributes: [
             "record_code",
             "application_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "ownerUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "orgBranch",
+          association: "branch",
           attributes: [
             "record_code",
             "branch_id"
@@ -182,7 +183,10 @@ export class OpportunityService implements OpportunityController {
       ]);
       const { opportunity_id } = (request?.params ?? {}) as { opportunity_id?: string | number }
       if (opportunity_id === undefined || opportunity_id === '') throw httpError(400, 'opportunity_id is required')
-      const row = await model.findByPk(opportunity_id, { include })
+      const row = await model.findByPk(opportunity_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'crm_opportunity not found')
       }

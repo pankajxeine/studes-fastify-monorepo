@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { DunningRunController } from './DunningRunController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,9 +24,9 @@ export class DunningRunService implements DunningRunController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.billing_dunning_run.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "billingInvoice",
+          association: "invoice",
           attributes: [
             "record_code",
             "invoice_id"
@@ -41,8 +41,9 @@ export class DunningRunService implements DunningRunController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -87,9 +88,9 @@ export class DunningRunService implements DunningRunController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.billing_dunning_run.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "billingInvoice",
+          association: "invoice",
           attributes: [
             "record_code",
             "invoice_id"
@@ -98,7 +99,10 @@ export class DunningRunService implements DunningRunController {
       ]);
       const { dunning_run_id } = (request?.params ?? {}) as { dunning_run_id?: string | number }
       if (dunning_run_id === undefined || dunning_run_id === '') throw httpError(400, 'dunning_run_id is required')
-      const row = await model.findByPk(dunning_run_id, { include })
+      const row = await model.findByPk(dunning_run_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'billing_dunning_run not found')
       }

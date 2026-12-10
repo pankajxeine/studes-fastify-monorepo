@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { TenantController } from './TenantController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,51 +24,51 @@ export class TenantService implements TenantController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.tenancy_tenant.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "crmAccount",
+          association: "customerAccount",
           attributes: [
             "record_code",
             "account_id"
           ],
         },
         {
-          association: "platformRegion",
+          association: "region",
           attributes: [
             "record_code",
             "region_code"
           ],
         },
         {
-          association: "platformCountry",
+          association: "dataResidency",
           attributes: [
             "record_code",
             "country_code"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "defaultCurrency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "orgBranch",
+          association: "owningBranch",
           attributes: [
             "record_code",
             "branch_id"
           ],
         },
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "tenancyTenant",
+          association: "parentTenant",
           attributes: [
             "record_code",
             "tenant_id"
@@ -83,8 +83,9 @@ export class TenantService implements TenantController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -129,51 +130,51 @@ export class TenantService implements TenantController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.tenancy_tenant.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "crmAccount",
+          association: "customerAccount",
           attributes: [
             "record_code",
             "account_id"
           ],
         },
         {
-          association: "platformRegion",
+          association: "region",
           attributes: [
             "record_code",
             "region_code"
           ],
         },
         {
-          association: "platformCountry",
+          association: "dataResidency",
           attributes: [
             "record_code",
             "country_code"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "defaultCurrency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "orgBranch",
+          association: "owningBranch",
           attributes: [
             "record_code",
             "branch_id"
           ],
         },
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "tenancyTenant",
+          association: "parentTenant",
           attributes: [
             "record_code",
             "tenant_id"
@@ -182,7 +183,10 @@ export class TenantService implements TenantController {
       ]);
       const { tenant_id } = (request?.params ?? {}) as { tenant_id?: string | number }
       if (tenant_id === undefined || tenant_id === '') throw httpError(400, 'tenant_id is required')
-      const row = await model.findByPk(tenant_id, { include })
+      const row = await model.findByPk(tenant_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'tenancy_tenant not found')
       }

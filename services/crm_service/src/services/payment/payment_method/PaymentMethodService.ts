@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { PaymentMethodController } from './PaymentMethodController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,9 +24,9 @@ export class PaymentMethodService implements PaymentMethodController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.payment_payment_method.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "billingBillingAccount",
+          association: "billingAccount",
           attributes: [
             "record_code",
             "billing_account_id"
@@ -41,8 +41,9 @@ export class PaymentMethodService implements PaymentMethodController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -87,9 +88,9 @@ export class PaymentMethodService implements PaymentMethodController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.payment_payment_method.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "billingBillingAccount",
+          association: "billingAccount",
           attributes: [
             "record_code",
             "billing_account_id"
@@ -98,7 +99,10 @@ export class PaymentMethodService implements PaymentMethodController {
       ]);
       const { payment_method_id } = (request?.params ?? {}) as { payment_method_id?: string | number }
       if (payment_method_id === undefined || payment_method_id === '') throw httpError(400, 'payment_method_id is required')
-      const row = await model.findByPk(payment_method_id, { include })
+      const row = await model.findByPk(payment_method_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'payment_payment_method not found')
       }

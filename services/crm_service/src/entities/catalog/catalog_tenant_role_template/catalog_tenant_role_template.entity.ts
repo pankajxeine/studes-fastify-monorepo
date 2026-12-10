@@ -41,7 +41,7 @@ export function initCatalogTenantRoleTemplateEntity(sequelize: Sequelize): typeo
         field: 'record_code',
         allowNull: false,
         unique: true,
-        defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\r\n        'catalog_tenant_role_template'\r\n    )"),
+        defaultValue: Sequelize.literal("core.fn_next_record_code_for_table (\n        'catalog_tenant_role_template'\n    )"),
       },
       tenantRoleTemplateId: {
         type: DataTypes.UUID,

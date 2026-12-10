@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { LeadController } from './LeadController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,58 +24,58 @@ export class LeadService implements LeadController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_lead.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "crmCampaign",
+          association: "campaign",
           attributes: [
             "record_code",
             "campaign_id"
           ],
         },
         {
-          association: "platformCountry",
+          association: "country",
           attributes: [
             "record_code",
             "country_code"
           ],
         },
         {
-          association: "platformIndustry",
+          association: "industry",
           attributes: [
             "record_code",
             "industry_code"
           ],
         },
         {
-          association: "catalogApplication",
+          association: "interestedApplication",
           attributes: [
             "record_code",
             "application_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "ownerUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "orgBranch",
+          association: "branch",
           attributes: [
             "record_code",
             "branch_id"
           ],
         },
         {
-          association: "crmAccount",
+          association: "convertedAccount",
           attributes: [
             "record_code",
             "account_id"
@@ -90,8 +90,9 @@ export class LeadService implements LeadController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -136,58 +137,58 @@ export class LeadService implements LeadController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_lead.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "crmCampaign",
+          association: "campaign",
           attributes: [
             "record_code",
             "campaign_id"
           ],
         },
         {
-          association: "platformCountry",
+          association: "country",
           attributes: [
             "record_code",
             "country_code"
           ],
         },
         {
-          association: "platformIndustry",
+          association: "industry",
           attributes: [
             "record_code",
             "industry_code"
           ],
         },
         {
-          association: "catalogApplication",
+          association: "interestedApplication",
           attributes: [
             "record_code",
             "application_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "ownerUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "orgBranch",
+          association: "branch",
           attributes: [
             "record_code",
             "branch_id"
           ],
         },
         {
-          association: "crmAccount",
+          association: "convertedAccount",
           attributes: [
             "record_code",
             "account_id"
@@ -196,7 +197,10 @@ export class LeadService implements LeadController {
       ]);
       const { lead_id } = (request?.params ?? {}) as { lead_id?: string | number }
       if (lead_id === undefined || lead_id === '') throw httpError(400, 'lead_id is required')
-      const row = await model.findByPk(lead_id, { include })
+      const row = await model.findByPk(lead_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'crm_lead not found')
       }

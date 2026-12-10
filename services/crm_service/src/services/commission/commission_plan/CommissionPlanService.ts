@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { CommissionPlanController } from './CommissionPlanController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,9 +24,9 @@ export class CommissionPlanService implements CommissionPlanController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commission_commission_plan.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
@@ -41,8 +41,9 @@ export class CommissionPlanService implements CommissionPlanController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -87,9 +88,9 @@ export class CommissionPlanService implements CommissionPlanController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commission_commission_plan.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
@@ -98,7 +99,10 @@ export class CommissionPlanService implements CommissionPlanController {
       ]);
       const { commission_plan_id } = (request?.params ?? {}) as { commission_plan_id?: string | number }
       if (commission_plan_id === undefined || commission_plan_id === '') throw httpError(400, 'commission_plan_id is required')
-      const row = await model.findByPk(commission_plan_id, { include })
+      const row = await model.findByPk(commission_plan_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'commission_commission_plan not found')
       }

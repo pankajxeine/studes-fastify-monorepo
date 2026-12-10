@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { TenantConfigController } from './TenantConfigController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,16 +24,16 @@ export class TenantConfigService implements TenantConfigController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.tenancy_tenant_config.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "tenancyTenantApplication",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
           ],
         },
         {
-          association: "platformConfigDefinition",
+          association: "configKey",
           attributes: [
             "record_code",
             "config_key"
@@ -48,8 +48,9 @@ export class TenantConfigService implements TenantConfigController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -94,16 +95,16 @@ export class TenantConfigService implements TenantConfigController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.tenancy_tenant_config.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "tenancyTenantApplication",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
           ],
         },
         {
-          association: "platformConfigDefinition",
+          association: "configKey",
           attributes: [
             "record_code",
             "config_key"
@@ -112,7 +113,10 @@ export class TenantConfigService implements TenantConfigController {
       ]);
       const { tenant_config_id } = (request?.params ?? {}) as { tenant_config_id?: string | number }
       if (tenant_config_id === undefined || tenant_config_id === '') throw httpError(400, 'tenant_config_id is required')
-      const row = await model.findByPk(tenant_config_id, { include })
+      const row = await model.findByPk(tenant_config_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'tenancy_tenant_config not found')
       }

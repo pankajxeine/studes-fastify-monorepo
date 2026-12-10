@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { CommissionRuleController } from './CommissionRuleController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,23 +24,23 @@ export class CommissionRuleService implements CommissionRuleController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commission_commission_rule.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "commissionCommissionPlan",
+          association: "commissionPlan",
           attributes: [
             "record_code",
             "commission_plan_id"
           ],
         },
         {
-          association: "catalogApplication",
+          association: "application",
           attributes: [
             "record_code",
             "application_id"
           ],
         },
         {
-          association: "commercePlan",
+          association: "plan",
           attributes: [
             "record_code",
             "plan_id"
@@ -55,8 +55,9 @@ export class CommissionRuleService implements CommissionRuleController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,23 +102,23 @@ export class CommissionRuleService implements CommissionRuleController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commission_commission_rule.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "commissionCommissionPlan",
+          association: "commissionPlan",
           attributes: [
             "record_code",
             "commission_plan_id"
           ],
         },
         {
-          association: "catalogApplication",
+          association: "application",
           attributes: [
             "record_code",
             "application_id"
           ],
         },
         {
-          association: "commercePlan",
+          association: "plan",
           attributes: [
             "record_code",
             "plan_id"
@@ -126,7 +127,10 @@ export class CommissionRuleService implements CommissionRuleController {
       ]);
       const { commission_rule_id } = (request?.params ?? {}) as { commission_rule_id?: string | number }
       if (commission_rule_id === undefined || commission_rule_id === '') throw httpError(400, 'commission_rule_id is required')
-      const row = await model.findByPk(commission_rule_id, { include })
+      const row = await model.findByPk(commission_rule_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'commission_commission_rule not found')
       }

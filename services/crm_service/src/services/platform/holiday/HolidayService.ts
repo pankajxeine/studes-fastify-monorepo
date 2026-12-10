@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { HolidayController } from './HolidayController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,9 +24,9 @@ export class HolidayService implements HolidayController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.platform_holiday.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "platformCalendar",
+          association: "calendar",
           attributes: [
             "record_code",
             "calendar_id"
@@ -41,8 +41,9 @@ export class HolidayService implements HolidayController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -87,9 +88,9 @@ export class HolidayService implements HolidayController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.platform_holiday.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "platformCalendar",
+          association: "calendar",
           attributes: [
             "record_code",
             "calendar_id"
@@ -98,7 +99,10 @@ export class HolidayService implements HolidayController {
       ]);
       const { holiday_id } = (request?.params ?? {}) as { holiday_id?: string | number }
       if (holiday_id === undefined || holiday_id === '') throw httpError(400, 'holiday_id is required')
-      const row = await model.findByPk(holiday_id, { include })
+      const row = await model.findByPk(holiday_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'platform_holiday not found')
       }

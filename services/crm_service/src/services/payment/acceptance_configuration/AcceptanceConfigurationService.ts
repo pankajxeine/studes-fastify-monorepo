@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { AcceptanceConfigurationController } from './AcceptanceConfigurationController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,44 +24,44 @@ export class AcceptanceConfigurationService implements AcceptanceConfigurationCo
       const models = app.models;
       verifyDbModel(models);
       const model = models.payment_acceptance_configuration.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "paymentPosTerminal",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
           ],
         },
         {
-          association: "paymentPosTerminal",
+          association: "outlet",
           attributes: [
             "record_code",
             "outlet_id"
           ],
         },
         {
-          association: "paymentAcceptanceMode",
+          association: "mode",
           attributes: [
             "record_code",
             "mode_code"
           ],
         },
         {
-          association: "paymentPosTerminal",
+          association: "merchantAccount",
           attributes: [
             "record_code",
             "merchant_account_id"
           ],
         },
         {
-          association: "paymentPosTerminal",
+          association: "posTerminal",
           attributes: [
             "record_code",
             "pos_terminal_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
@@ -76,8 +76,9 @@ export class AcceptanceConfigurationService implements AcceptanceConfigurationCo
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -122,44 +123,44 @@ export class AcceptanceConfigurationService implements AcceptanceConfigurationCo
       const models = app.models;
       verifyDbModel(models);
       const model = models.payment_acceptance_configuration.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "paymentPosTerminal",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
           ],
         },
         {
-          association: "paymentPosTerminal",
+          association: "outlet",
           attributes: [
             "record_code",
             "outlet_id"
           ],
         },
         {
-          association: "paymentAcceptanceMode",
+          association: "mode",
           attributes: [
             "record_code",
             "mode_code"
           ],
         },
         {
-          association: "paymentPosTerminal",
+          association: "merchantAccount",
           attributes: [
             "record_code",
             "merchant_account_id"
           ],
         },
         {
-          association: "paymentPosTerminal",
+          association: "posTerminal",
           attributes: [
             "record_code",
             "pos_terminal_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
@@ -168,7 +169,10 @@ export class AcceptanceConfigurationService implements AcceptanceConfigurationCo
       ]);
       const { acceptance_configuration_id } = (request?.params ?? {}) as { acceptance_configuration_id?: string | number }
       if (acceptance_configuration_id === undefined || acceptance_configuration_id === '') throw httpError(400, 'acceptance_configuration_id is required')
-      const row = await model.findByPk(acceptance_configuration_id, { include })
+      const row = await model.findByPk(acceptance_configuration_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'payment_acceptance_configuration not found')
       }

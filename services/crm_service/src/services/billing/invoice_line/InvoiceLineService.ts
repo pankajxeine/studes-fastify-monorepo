@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { InvoiceLineController } from './InvoiceLineController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,51 +24,51 @@ export class InvoiceLineService implements InvoiceLineController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.billing_invoice_line.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "billingInvoice",
+          association: "invoice",
           attributes: [
             "record_code",
             "invoice_id"
           ],
         },
         {
-          association: "commercePlanPrice",
+          association: "planPrice",
           attributes: [
             "record_code",
             "plan_price_id"
           ],
         },
         {
-          association: "commerceAddonPrice",
+          association: "addonPrice",
           attributes: [
             "record_code",
             "addon_price_id"
           ],
         },
         {
-          association: "subscriptionSubscriptionItem",
+          association: "subscriptionItem",
           attributes: [
             "record_code",
             "subscription_item_id"
           ],
         },
         {
-          association: "catalogFeature",
+          association: "feature",
           attributes: [
             "record_code",
             "feature_id"
           ],
         },
         {
-          association: "commerceCoupon",
+          association: "coupon",
           attributes: [
             "record_code",
             "coupon_id"
           ],
         },
         {
-          association: "platformTaxRate",
+          association: "taxRate",
           attributes: [
             "record_code",
             "tax_rate_id"
@@ -83,8 +83,9 @@ export class InvoiceLineService implements InvoiceLineController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -129,51 +130,51 @@ export class InvoiceLineService implements InvoiceLineController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.billing_invoice_line.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "billingInvoice",
+          association: "invoice",
           attributes: [
             "record_code",
             "invoice_id"
           ],
         },
         {
-          association: "commercePlanPrice",
+          association: "planPrice",
           attributes: [
             "record_code",
             "plan_price_id"
           ],
         },
         {
-          association: "commerceAddonPrice",
+          association: "addonPrice",
           attributes: [
             "record_code",
             "addon_price_id"
           ],
         },
         {
-          association: "subscriptionSubscriptionItem",
+          association: "subscriptionItem",
           attributes: [
             "record_code",
             "subscription_item_id"
           ],
         },
         {
-          association: "catalogFeature",
+          association: "feature",
           attributes: [
             "record_code",
             "feature_id"
           ],
         },
         {
-          association: "commerceCoupon",
+          association: "coupon",
           attributes: [
             "record_code",
             "coupon_id"
           ],
         },
         {
-          association: "platformTaxRate",
+          association: "taxRate",
           attributes: [
             "record_code",
             "tax_rate_id"
@@ -182,7 +183,10 @@ export class InvoiceLineService implements InvoiceLineController {
       ]);
       const { invoice_line_id } = (request?.params ?? {}) as { invoice_line_id?: string | number }
       if (invoice_line_id === undefined || invoice_line_id === '') throw httpError(400, 'invoice_line_id is required')
-      const row = await model.findByPk(invoice_line_id, { include })
+      const row = await model.findByPk(invoice_line_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'billing_invoice_line not found')
       }

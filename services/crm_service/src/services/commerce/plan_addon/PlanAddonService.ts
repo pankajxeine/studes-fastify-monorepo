@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { PlanAddonController } from './PlanAddonController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,16 +24,16 @@ export class PlanAddonService implements PlanAddonController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commerce_plan_addon.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "commercePlanVersion",
+          association: "planVersion",
           attributes: [
             "record_code",
             "plan_version_id"
           ],
         },
         {
-          association: "commerceAddon",
+          association: "addon",
           attributes: [
             "record_code",
             "addon_id"
@@ -48,8 +48,9 @@ export class PlanAddonService implements PlanAddonController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -94,16 +95,16 @@ export class PlanAddonService implements PlanAddonController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commerce_plan_addon.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "commercePlanVersion",
+          association: "planVersion",
           attributes: [
             "record_code",
             "plan_version_id"
           ],
         },
         {
-          association: "commerceAddon",
+          association: "addon",
           attributes: [
             "record_code",
             "addon_id"
@@ -112,7 +113,10 @@ export class PlanAddonService implements PlanAddonController {
       ]);
       const { plan_addon_id } = (request?.params ?? {}) as { plan_addon_id?: string | number }
       if (plan_addon_id === undefined || plan_addon_id === '') throw httpError(400, 'plan_addon_id is required')
-      const row = await model.findByPk(plan_addon_id, { include })
+      const row = await model.findByPk(plan_addon_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'commerce_plan_addon not found')
       }

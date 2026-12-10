@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { PlanPriceController } from './PlanPriceController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,16 +24,16 @@ export class PlanPriceService implements PlanPriceController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commerce_plan_price.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "commercePlanVersion",
+          association: "planVersion",
           attributes: [
             "record_code",
             "plan_version_id"
           ],
         },
         {
-          association: "commercePriceBook",
+          association: "priceBook",
           attributes: [
             "record_code",
             "price_book_id"
@@ -48,8 +48,9 @@ export class PlanPriceService implements PlanPriceController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -94,16 +95,16 @@ export class PlanPriceService implements PlanPriceController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commerce_plan_price.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "commercePlanVersion",
+          association: "planVersion",
           attributes: [
             "record_code",
             "plan_version_id"
           ],
         },
         {
-          association: "commercePriceBook",
+          association: "priceBook",
           attributes: [
             "record_code",
             "price_book_id"
@@ -112,7 +113,10 @@ export class PlanPriceService implements PlanPriceController {
       ]);
       const { plan_price_id } = (request?.params ?? {}) as { plan_price_id?: string | number }
       if (plan_price_id === undefined || plan_price_id === '') throw httpError(400, 'plan_price_id is required')
-      const row = await model.findByPk(plan_price_id, { include })
+      const row = await model.findByPk(plan_price_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'commerce_plan_price not found')
       }

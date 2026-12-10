@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { UserSessionController } from './UserSessionController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,16 +24,16 @@ export class UserSessionService implements UserSessionController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_user_session.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "iamAppUser",
+          association: "appUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "tenancyTenant",
+          association: "impersonatingTenant",
           attributes: [
             "record_code",
             "tenant_id"
@@ -48,8 +48,9 @@ export class UserSessionService implements UserSessionController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -94,16 +95,16 @@ export class UserSessionService implements UserSessionController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_user_session.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "iamAppUser",
+          association: "appUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "tenancyTenant",
+          association: "impersonatingTenant",
           attributes: [
             "record_code",
             "tenant_id"
@@ -112,7 +113,10 @@ export class UserSessionService implements UserSessionController {
       ]);
       const { user_session_id } = (request?.params ?? {}) as { user_session_id?: string | number }
       if (user_session_id === undefined || user_session_id === '') throw httpError(400, 'user_session_id is required')
-      const row = await model.findByPk(user_session_id, { include })
+      const row = await model.findByPk(user_session_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'iam_user_session not found')
       }

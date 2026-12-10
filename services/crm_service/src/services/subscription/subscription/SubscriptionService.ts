@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { SubscriptionController } from './SubscriptionController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,44 +24,44 @@ export class SubscriptionService implements SubscriptionController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.subscription_subscription.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "tenancyTenantApplication",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
           ],
         },
         {
-          association: "billingBillingAccount",
+          association: "billingAccount",
           attributes: [
             "record_code",
             "billing_account_id"
           ],
         },
         {
-          association: "commercePlanVersion",
+          association: "planVersion",
           attributes: [
             "record_code",
             "plan_version_id"
           ],
         },
         {
-          association: "commercePlanPrice",
+          association: "planPrice",
           attributes: [
             "record_code",
             "plan_price_id"
           ],
         },
         {
-          association: "crmQuote",
+          association: "quote",
           attributes: [
             "record_code",
             "quote_id"
           ],
         },
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
@@ -76,8 +76,9 @@ export class SubscriptionService implements SubscriptionController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -122,44 +123,44 @@ export class SubscriptionService implements SubscriptionController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.subscription_subscription.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "tenancyTenantApplication",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
           ],
         },
         {
-          association: "billingBillingAccount",
+          association: "billingAccount",
           attributes: [
             "record_code",
             "billing_account_id"
           ],
         },
         {
-          association: "commercePlanVersion",
+          association: "planVersion",
           attributes: [
             "record_code",
             "plan_version_id"
           ],
         },
         {
-          association: "commercePlanPrice",
+          association: "planPrice",
           attributes: [
             "record_code",
             "plan_price_id"
           ],
         },
         {
-          association: "crmQuote",
+          association: "quote",
           attributes: [
             "record_code",
             "quote_id"
           ],
         },
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
@@ -168,7 +169,10 @@ export class SubscriptionService implements SubscriptionController {
       ]);
       const { subscription_id } = (request?.params ?? {}) as { subscription_id?: string | number }
       if (subscription_id === undefined || subscription_id === '') throw httpError(400, 'subscription_id is required')
-      const row = await model.findByPk(subscription_id, { include })
+      const row = await model.findByPk(subscription_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'subscription_subscription not found')
       }

@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { SubscriptionItemController } from './SubscriptionItemController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,16 +24,16 @@ export class SubscriptionItemService implements SubscriptionItemController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.subscription_subscription_item.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "subscriptionSubscription",
+          association: "subscription",
           attributes: [
             "record_code",
             "subscription_id"
           ],
         },
         {
-          association: "commerceAddonPrice",
+          association: "addonPrice",
           attributes: [
             "record_code",
             "addon_price_id"
@@ -48,8 +48,9 @@ export class SubscriptionItemService implements SubscriptionItemController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -94,16 +95,16 @@ export class SubscriptionItemService implements SubscriptionItemController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.subscription_subscription_item.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "subscriptionSubscription",
+          association: "subscription",
           attributes: [
             "record_code",
             "subscription_id"
           ],
         },
         {
-          association: "commerceAddonPrice",
+          association: "addonPrice",
           attributes: [
             "record_code",
             "addon_price_id"
@@ -112,7 +113,10 @@ export class SubscriptionItemService implements SubscriptionItemController {
       ]);
       const { subscription_item_id } = (request?.params ?? {}) as { subscription_item_id?: string | number }
       if (subscription_item_id === undefined || subscription_item_id === '') throw httpError(400, 'subscription_item_id is required')
-      const row = await model.findByPk(subscription_item_id, { include })
+      const row = await model.findByPk(subscription_item_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'subscription_subscription_item not found')
       }

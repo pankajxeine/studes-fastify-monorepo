@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { BranchController } from './BranchController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,37 +24,37 @@ export class BranchService implements BranchController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.org_branch.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "orgLegalEntity",
+          association: "legalEntity",
           attributes: [
             "record_code",
             "legal_entity_id"
           ],
         },
         {
-          association: "orgTerritory",
+          association: "territory",
           attributes: [
             "record_code",
             "territory_id"
           ],
         },
         {
-          association: "platformCountry",
+          association: "country",
           attributes: [
             "record_code",
             "country_code"
           ],
         },
         {
-          association: "platformCalendar",
+          association: "calendar",
           attributes: [
             "record_code",
             "calendar_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "managerUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -69,8 +69,9 @@ export class BranchService implements BranchController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -115,37 +116,37 @@ export class BranchService implements BranchController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.org_branch.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "orgLegalEntity",
+          association: "legalEntity",
           attributes: [
             "record_code",
             "legal_entity_id"
           ],
         },
         {
-          association: "orgTerritory",
+          association: "territory",
           attributes: [
             "record_code",
             "territory_id"
           ],
         },
         {
-          association: "platformCountry",
+          association: "country",
           attributes: [
             "record_code",
             "country_code"
           ],
         },
         {
-          association: "platformCalendar",
+          association: "calendar",
           attributes: [
             "record_code",
             "calendar_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "managerUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -154,7 +155,10 @@ export class BranchService implements BranchController {
       ]);
       const { branch_id } = (request?.params ?? {}) as { branch_id?: string | number }
       if (branch_id === undefined || branch_id === '') throw httpError(400, 'branch_id is required')
-      const row = await model.findByPk(branch_id, { include })
+      const row = await model.findByPk(branch_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'org_branch not found')
       }

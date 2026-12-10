@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { UserRoleController } from './UserRoleController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,30 +24,30 @@ export class UserRoleService implements UserRoleController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_user_role.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "iamAppUser",
+          association: "appUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "iamRole",
+          association: "role",
           attributes: [
             "record_code",
             "role_code"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "grantedByUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "revokedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -62,8 +62,9 @@ export class UserRoleService implements UserRoleController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -108,30 +109,30 @@ export class UserRoleService implements UserRoleController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.iam_user_role.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "iamAppUser",
+          association: "appUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "iamRole",
+          association: "role",
           attributes: [
             "record_code",
             "role_code"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "grantedByUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "revokedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -140,7 +141,10 @@ export class UserRoleService implements UserRoleController {
       ]);
       const { user_role_id } = (request?.params ?? {}) as { user_role_id?: string | number }
       if (user_role_id === undefined || user_role_id === '') throw httpError(400, 'user_role_id is required')
-      const row = await model.findByPk(user_role_id, { include })
+      const row = await model.findByPk(user_role_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'iam_user_role not found')
       }

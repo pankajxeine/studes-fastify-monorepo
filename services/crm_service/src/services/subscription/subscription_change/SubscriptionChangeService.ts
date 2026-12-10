@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { SubscriptionChangeController } from './SubscriptionChangeController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,30 +24,30 @@ export class SubscriptionChangeService implements SubscriptionChangeController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.subscription_subscription_change.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "subscriptionSubscription",
+          association: "subscription",
           attributes: [
             "record_code",
             "subscription_id"
           ],
         },
         {
-          association: "commercePlanVersion",
+          association: "fromPlanVersion",
           attributes: [
             "record_code",
             "plan_version_id"
           ],
         },
         {
-          association: "commercePlanVersion",
+          association: "toPlanVersion",
           attributes: [
             "record_code",
             "plan_version_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "requestedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -62,8 +62,9 @@ export class SubscriptionChangeService implements SubscriptionChangeController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -108,30 +109,30 @@ export class SubscriptionChangeService implements SubscriptionChangeController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.subscription_subscription_change.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "subscriptionSubscription",
+          association: "subscription",
           attributes: [
             "record_code",
             "subscription_id"
           ],
         },
         {
-          association: "commercePlanVersion",
+          association: "fromPlanVersion",
           attributes: [
             "record_code",
             "plan_version_id"
           ],
         },
         {
-          association: "commercePlanVersion",
+          association: "toPlanVersion",
           attributes: [
             "record_code",
             "plan_version_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "requestedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -140,7 +141,10 @@ export class SubscriptionChangeService implements SubscriptionChangeController {
       ]);
       const { subscription_change_id } = (request?.params ?? {}) as { subscription_change_id?: string | number }
       if (subscription_change_id === undefined || subscription_change_id === '') throw httpError(400, 'subscription_change_id is required')
-      const row = await model.findByPk(subscription_change_id, { include })
+      const row = await model.findByPk(subscription_change_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'subscription_subscription_change not found')
       }

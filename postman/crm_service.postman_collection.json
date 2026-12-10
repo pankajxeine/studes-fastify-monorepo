@@ -4074,7 +4074,7 @@
             "description": "Update feature by feature_id\nSource: catalog/feature.router.ts",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"feature_code\": \"string\",\n  \"name\": \"string\",\n  \"description\": \"string\",\n  \"kind\": \"string\",\n  \"unit\": \"string\",\n  \"default_value\": \"string\",\n  \"reset_period\": \"never\",\n  \"enforcement\": \"hard\",\n  \"overage_allowed\": false,\n  \"is_active\": true,\n  \"sort_order\": 0\n}",
+              "raw": "{\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"feature_code\": \"string\",\n  \"name\": \"string\",\n  \"description\": \"string\",\n  \"config\": \"string\",\n  \"notify\": \"hard\",\n  \"overage_allowed\": false,\n  \"is_active\": true,\n  \"sort_order\": 0\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4176,7 +4176,1083 @@
             "description": "Create a new feature\nSource: catalog/feature.router.ts",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"feature_code\": \"string\",\n  \"name\": \"string\",\n  \"description\": \"string\",\n  \"kind\": \"string\",\n  \"unit\": \"string\",\n  \"default_value\": \"string\",\n  \"reset_period\": \"never\",\n  \"enforcement\": \"hard\",\n  \"overage_allowed\": false,\n  \"is_active\": true,\n  \"sort_order\": 0\n}",
+              "raw": "{\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"feature_code\": \"string\",\n  \"name\": \"string\",\n  \"description\": \"string\",\n  \"config\": \"string\",\n  \"notify\": \"hard\",\n  \"overage_allowed\": false,\n  \"is_active\": true,\n  \"sort_order\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete meta_lov by lov_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_lov/{{lov_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_lov",
+                "{{lov_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "lov_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete meta_lov by lov_id\nSource: catalog/meta_lov.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get meta_lov by lov_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_lov/{{lov_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_lov",
+                "{{lov_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "lov_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get meta_lov by lov_id\nSource: catalog/meta_lov.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update meta_lov by lov_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_lov/{{lov_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_lov",
+                "{{lov_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "lov_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update meta_lov by lov_id\nSource: catalog/meta_lov.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lov_type\": \"string\",\n  \"code\": \"string\",\n  \"label\": \"string\",\n  \"parent_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"sort_order\": 0,\n  \"attributes\": \"{}\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all meta_lov",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_lov",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_lov"
+              ]
+            },
+            "description": "Get all meta_lov\nSource: catalog/meta_lov.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new meta_lov",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_lov",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_lov"
+              ]
+            },
+            "description": "Create a new meta_lov\nSource: catalog/meta_lov.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lov_type\": \"string\",\n  \"code\": \"string\",\n  \"label\": \"string\",\n  \"parent_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"sort_order\": 0,\n  \"attributes\": \"{}\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete meta_module_version by module_version_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_module_version/{{module_version_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_module_version",
+                "{{module_version_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "module_version_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete meta_module_version by module_version_id\nSource: catalog/meta_module_version.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get meta_module_version by module_version_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_module_version/{{module_version_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_module_version",
+                "{{module_version_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "module_version_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get meta_module_version by module_version_id\nSource: catalog/meta_module_version.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update meta_module_version by module_version_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_module_version/{{module_version_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_module_version",
+                "{{module_version_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "module_version_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update meta_module_version by module_version_id\nSource: catalog/meta_module_version.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"version_no\": 0,\n  \"publication_status\": \"draft\",\n  \"published_at\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all meta_module_version",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_module_version",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_module_version"
+              ]
+            },
+            "description": "Get all meta_module_version\nSource: catalog/meta_module_version.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new meta_module_version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_module_version",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_module_version"
+              ]
+            },
+            "description": "Create a new meta_module_version\nSource: catalog/meta_module_version.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"version_no\": 0,\n  \"publication_status\": \"draft\",\n  \"published_at\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete meta_module by module_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_module/{{module_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_module",
+                "{{module_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "module_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete meta_module by module_id\nSource: catalog/meta_module.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get meta_module by module_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_module/{{module_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_module",
+                "{{module_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "module_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get meta_module by module_id\nSource: catalog/meta_module.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update meta_module by module_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_module/{{module_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_module",
+                "{{module_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "module_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update meta_module by module_id\nSource: catalog/meta_module.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"table_name\": \"string\",\n  \"advanced\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all meta_module",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_module",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_module"
+              ]
+            },
+            "description": "Get all meta_module\nSource: catalog/meta_module.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new meta_module",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/meta_module",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meta_module"
+              ]
+            },
+            "description": "Create a new meta_module\nSource: catalog/meta_module.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"table_name\": \"string\",\n  \"advanced\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete module_category by category_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_category/{{category_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_category",
+                "{{category_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "category_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete module_category by category_id\nSource: catalog/module_category.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get module_category by category_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_category/{{category_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_category",
+                "{{category_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "category_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get module_category by category_id\nSource: catalog/module_category.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update module_category by category_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_category/{{category_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_category",
+                "{{category_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "category_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update module_category by category_id\nSource: catalog/module_category.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"application_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"category_code\": \"string\",\n  \"name\": \"string\",\n  \"description\": \"string\",\n  \"icon\": \"string\",\n  \"parent_category_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"sort_order\": 0,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all module_category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_category",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_category"
+              ]
+            },
+            "description": "Get all module_category\nSource: catalog/module_category.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new module_category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_category",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_category"
+              ]
+            },
+            "description": "Create a new module_category\nSource: catalog/module_category.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"application_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"category_code\": \"string\",\n  \"name\": \"string\",\n  \"description\": \"string\",\n  \"icon\": \"string\",\n  \"parent_category_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"sort_order\": 0,\n  \"is_active\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4343,7 +5419,7 @@
             "description": "Update module_dependency by module_dependency_id\nSource: catalog/module_dependency.router.ts",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"requires_module_id\": \"00000000-0000-0000-0000-000000000001\"\n}",
+              "raw": "{\n  \"application_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"requires_module_id\": \"00000000-0000-0000-0000-000000000001\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4445,7 +5521,276 @@
             "description": "Create a new module_dependency\nSource: catalog/module_dependency.router.ts",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"requires_module_id\": \"00000000-0000-0000-0000-000000000001\"\n}",
+              "raw": "{\n  \"application_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"requires_module_id\": \"00000000-0000-0000-0000-000000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete module_navigation by navigation_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_navigation/{{navigation_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_navigation",
+                "{{navigation_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "navigation_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete module_navigation by navigation_id\nSource: catalog/module_navigation.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get module_navigation by navigation_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_navigation/{{navigation_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_navigation",
+                "{{navigation_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "navigation_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get module_navigation by navigation_id\nSource: catalog/module_navigation.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update module_navigation by navigation_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_navigation/{{navigation_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_navigation",
+                "{{navigation_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "navigation_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update module_navigation by navigation_id\nSource: catalog/module_navigation.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"application_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"navigation_code\": \"string\",\n  \"name\": \"string\",\n  \"label\": \"string\",\n  \"localization_key\": \"string\",\n  \"path\": \"string\",\n  \"page_type\": \"dynamic\",\n  \"icon\": \"string\",\n  \"section_code\": \"string\",\n  \"parent_navigation_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"sort_order\": 0,\n  \"is_enabled\": true,\n  \"requires_auth\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all module_navigation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_navigation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_navigation"
+              ]
+            },
+            "description": "Get all module_navigation\nSource: catalog/module_navigation.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new module_navigation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_navigation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_navigation"
+              ]
+            },
+            "description": "Create a new module_navigation\nSource: catalog/module_navigation.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"application_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"navigation_code\": \"string\",\n  \"name\": \"string\",\n  \"label\": \"string\",\n  \"localization_key\": \"string\",\n  \"path\": \"string\",\n  \"page_type\": \"dynamic\",\n  \"icon\": \"string\",\n  \"section_code\": \"string\",\n  \"parent_navigation_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"sort_order\": 0,\n  \"is_enabled\": true,\n  \"requires_auth\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4612,7 +5957,7 @@
             "description": "Update module by module_id\nSource: catalog/module.router.ts",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"application_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"module_code\": \"string\",\n  \"name\": \"string\",\n  \"description\": \"string\",\n  \"category\": \"string\",\n  \"is_core\": false,\n  \"is_active\": true,\n  \"sort_order\": 0\n}",
+              "raw": "{\n  \"module_code\": \"string\",\n  \"module_name\": \"string\",\n  \"api_base_path\": \"string\",\n  \"icon\": \"string\",\n  \"description\": \"string\",\n  \"schema_name\": \"string\",\n  \"table_name\": \"string\",\n  \"current_version\": 0,\n  \"is_active\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4714,7 +6059,276 @@
             "description": "Create a new module\nSource: catalog/module.router.ts",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"application_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"module_code\": \"string\",\n  \"name\": \"string\",\n  \"description\": \"string\",\n  \"category\": \"string\",\n  \"is_core\": false,\n  \"is_active\": true,\n  \"sort_order\": 0\n}",
+              "raw": "{\n  \"module_code\": \"string\",\n  \"module_name\": \"string\",\n  \"api_base_path\": \"string\",\n  \"icon\": \"string\",\n  \"description\": \"string\",\n  \"schema_name\": \"string\",\n  \"table_name\": \"string\",\n  \"current_version\": 0,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete navigation_surface by navigation_surface_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/navigation_surface/{{navigation_surface_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "navigation_surface",
+                "{{navigation_surface_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "navigation_surface_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete navigation_surface by navigation_surface_id\nSource: catalog/navigation_surface.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get navigation_surface by navigation_surface_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/navigation_surface/{{navigation_surface_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "navigation_surface",
+                "{{navigation_surface_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "navigation_surface_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get navigation_surface by navigation_surface_id\nSource: catalog/navigation_surface.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update navigation_surface by navigation_surface_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/navigation_surface/{{navigation_surface_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "navigation_surface",
+                "{{navigation_surface_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "navigation_surface_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update navigation_surface by navigation_surface_id\nSource: catalog/navigation_surface.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"navigation_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"surface_code\": \"string\",\n  \"sort_order\": 0,\n  \"is_visible\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all navigation_surface",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/navigation_surface",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "navigation_surface"
+              ]
+            },
+            "description": "Get all navigation_surface\nSource: catalog/navigation_surface.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new navigation_surface",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/navigation_surface",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "navigation_surface"
+              ]
+            },
+            "description": "Create a new navigation_surface\nSource: catalog/navigation_surface.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"navigation_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"surface_code\": \"string\",\n  \"sort_order\": 0,\n  \"is_visible\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9419,12 +11033,12 @@
       ]
     },
     {
-      "name": "Core",
+      "name": "Cpanel_router",
       "item": [
         {
-          "name": "POST /auth/admin/logout",
+          "name": "Delete domains_route by route_id",
           "request": {
-            "method": "POST",
+            "method": "DELETE",
             "header": [
               {
                 "key": "Accept",
@@ -9453,24 +11067,29 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/auth/admin/logout",
+              "raw": "{{baseUrl}}/domains_route/{{route_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "auth",
-                "admin",
-                "logout"
+                "domains_route",
+                "{{route_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "route_id",
+                  "value": "{{resourceId}}"
+                }
               ]
             },
-            "description": "Source: auth.router.ts"
+            "description": "Delete domains_route by route_id\nSource: cpanel_router/domains_route.router.ts"
           },
           "response": []
         },
         {
-          "name": "POST /auth/admin/refresh",
+          "name": "Get domains_route by route_id",
           "request": {
-            "method": "POST",
+            "method": "GET",
             "header": [
               {
                 "key": "Accept",
@@ -9499,17 +11118,1534 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/auth/admin/refresh",
+              "raw": "{{baseUrl}}/domains_route/{{route_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "auth",
-                "admin",
-                "refresh"
+                "domains_route",
+                "{{route_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "route_id",
+                  "value": "{{resourceId}}"
+                }
               ]
             },
-            "description": "Source: auth.router.ts"
+            "description": "Get domains_route by route_id\nSource: cpanel_router/domains_route.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update domains_route by route_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/domains_route/{{route_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "domains_route",
+                "{{route_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "route_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update domains_route by route_id\nSource: cpanel_router/domains_route.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"domain\": \"string\",\n  \"domain_type\": \"cpanel\",\n  \"parent_route_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"tenant_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"schema_name\": \"string\",\n  \"db_name\": \"string\",\n  \"application_code\": \"crm\",\n  \"name\": \"string\",\n  \"title\": \"string\",\n  \"description\": \"string\",\n  \"api_endpoint\": \"string\",\n  \"web_endpoint\": \"string\",\n  \"logo_url\": \"string\",\n  \"favicon_url\": \"string\",\n  \"images\": \"[]\",\n  \"config\": \"{}\",\n  \"metadata\": \"{}\",\n  \"is_primary\": false,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all domains_route",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/domains_route",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "domains_route"
+              ]
+            },
+            "description": "Get all domains_route\nSource: cpanel_router/domains_route.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new domains_route",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/domains_route",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "domains_route"
+              ]
+            },
+            "description": "Create a new domains_route\nSource: cpanel_router/domains_route.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"domain\": \"string\",\n  \"domain_type\": \"cpanel\",\n  \"parent_route_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"tenant_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"schema_name\": \"string\",\n  \"db_name\": \"string\",\n  \"application_code\": \"crm\",\n  \"name\": \"string\",\n  \"title\": \"string\",\n  \"description\": \"string\",\n  \"api_endpoint\": \"string\",\n  \"web_endpoint\": \"string\",\n  \"logo_url\": \"string\",\n  \"favicon_url\": \"string\",\n  \"images\": \"[]\",\n  \"config\": \"{}\",\n  \"metadata\": \"{}\",\n  \"is_primary\": false,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete master_passwords by master_password_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/master_passwords/{{master_password_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "master_passwords",
+                "{{master_password_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "master_password_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete master_passwords by master_password_id\nSource: cpanel_router/master_passwords.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get master_passwords by master_password_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/master_passwords/{{master_password_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "master_passwords",
+                "{{master_password_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "master_password_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get master_passwords by master_password_id\nSource: cpanel_router/master_passwords.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update master_passwords by master_password_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/master_passwords/{{master_password_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "master_passwords",
+                "{{master_password_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "master_password_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update master_passwords by master_password_id\nSource: cpanel_router/master_passwords.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"default_username\": \"string\",\n  \"application\": \"string\",\n  \"secret_ref\": \"string\",\n  \"encrypted_password\": \"string\",\n  \"from_domain\": \"string\",\n  \"last_password_updated\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all master_passwords",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/master_passwords",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "master_passwords"
+              ]
+            },
+            "description": "Get all master_passwords\nSource: cpanel_router/master_passwords.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new master_passwords",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/master_passwords",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "master_passwords"
+              ]
+            },
+            "description": "Create a new master_passwords\nSource: cpanel_router/master_passwords.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"default_username\": \"string\",\n  \"application\": \"string\",\n  \"secret_ref\": \"string\",\n  \"encrypted_password\": \"string\",\n  \"from_domain\": \"string\",\n  \"last_password_updated\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete migrations_details by migration_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/migrations_details/{{migration_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "migrations_details",
+                "{{migration_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "migration_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete migrations_details by migration_id\nSource: cpanel_router/migrations_details.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get migrations_details by migration_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/migrations_details/{{migration_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "migrations_details",
+                "{{migration_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "migration_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get migrations_details by migration_id\nSource: cpanel_router/migrations_details.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update migrations_details by migration_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/migrations_details/{{migration_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "migrations_details",
+                "{{migration_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "migration_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update migrations_details by migration_id\nSource: cpanel_router/migrations_details.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenant_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"schema_name\": \"string\",\n  \"folder\": \"string\",\n  \"year_folder\": \"string\",\n  \"file_name\": \"string\",\n  \"checksum\": \"string\",\n  \"status\": \"pending\",\n  \"execution_started_at\": \"2026-01-01T00:00:00.000Z\",\n  \"execution_finished_at\": \"2026-01-01T00:00:00.000Z\",\n  \"error_message\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all migrations_details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/migrations_details",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "migrations_details"
+              ]
+            },
+            "description": "Get all migrations_details\nSource: cpanel_router/migrations_details.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new migrations_details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/migrations_details",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "migrations_details"
+              ]
+            },
+            "description": "Create a new migrations_details\nSource: cpanel_router/migrations_details.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenant_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"schema_name\": \"string\",\n  \"folder\": \"string\",\n  \"year_folder\": \"string\",\n  \"file_name\": \"string\",\n  \"checksum\": \"string\",\n  \"status\": \"pending\",\n  \"execution_started_at\": \"2026-01-01T00:00:00.000Z\",\n  \"execution_finished_at\": \"2026-01-01T00:00:00.000Z\",\n  \"error_message\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete provisioning_runs by provisioning_run_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/provisioning_runs/{{provisioning_run_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "provisioning_runs",
+                "{{provisioning_run_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "provisioning_run_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete provisioning_runs by provisioning_run_id\nSource: cpanel_router/provisioning_runs.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get provisioning_runs by provisioning_run_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/provisioning_runs/{{provisioning_run_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "provisioning_runs",
+                "{{provisioning_run_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "provisioning_run_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get provisioning_runs by provisioning_run_id\nSource: cpanel_router/provisioning_runs.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update provisioning_runs by provisioning_run_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/provisioning_runs/{{provisioning_run_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "provisioning_runs",
+                "{{provisioning_run_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "provisioning_run_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update provisioning_runs by provisioning_run_id\nSource: cpanel_router/provisioning_runs.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registration_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"script_name\": \"string\",\n  \"status\": \"queued\",\n  \"started_at\": \"2026-01-01T00:00:00.000Z\",\n  \"finished_at\": \"2026-01-01T00:00:00.000Z\",\n  \"output\": \"{}\",\n  \"error_message\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all provisioning_runs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/provisioning_runs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "provisioning_runs"
+              ]
+            },
+            "description": "Get all provisioning_runs\nSource: cpanel_router/provisioning_runs.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new provisioning_runs",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/provisioning_runs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "provisioning_runs"
+              ]
+            },
+            "description": "Create a new provisioning_runs\nSource: cpanel_router/provisioning_runs.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registration_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"script_name\": \"string\",\n  \"status\": \"queued\",\n  \"started_at\": \"2026-01-01T00:00:00.000Z\",\n  \"finished_at\": \"2026-01-01T00:00:00.000Z\",\n  \"output\": \"{}\",\n  \"error_message\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete skeleton_db_details by skeleton_db_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/skeleton_db_details/{{skeleton_db_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "skeleton_db_details",
+                "{{skeleton_db_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "skeleton_db_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete skeleton_db_details by skeleton_db_id\nSource: cpanel_router/skeleton_db_details.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get skeleton_db_details by skeleton_db_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/skeleton_db_details/{{skeleton_db_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "skeleton_db_details",
+                "{{skeleton_db_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "skeleton_db_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get skeleton_db_details by skeleton_db_id\nSource: cpanel_router/skeleton_db_details.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update skeleton_db_details by skeleton_db_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/skeleton_db_details/{{skeleton_db_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "skeleton_db_details",
+                "{{skeleton_db_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "skeleton_db_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update skeleton_db_details by skeleton_db_id\nSource: cpanel_router/skeleton_db_details.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"database_name\": \"string\",\n  \"schema_name\": \"string\",\n  \"environment\": \"string\",\n  \"industry\": \"string\",\n  \"template_version\": \"1\",\n  \"status\": \"active\",\n  \"configuration\": \"{}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all skeleton_db_details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/skeleton_db_details",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "skeleton_db_details"
+              ]
+            },
+            "description": "Get all skeleton_db_details\nSource: cpanel_router/skeleton_db_details.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new skeleton_db_details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/skeleton_db_details",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "skeleton_db_details"
+              ]
+            },
+            "description": "Create a new skeleton_db_details\nSource: cpanel_router/skeleton_db_details.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"database_name\": \"string\",\n  \"schema_name\": \"string\",\n  \"environment\": \"string\",\n  \"industry\": \"string\",\n  \"template_version\": \"1\",\n  \"status\": \"active\",\n  \"configuration\": \"{}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete tenant_registrations by registration_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tenant_registrations/{{registration_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenant_registrations",
+                "{{registration_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "registration_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete tenant_registrations by registration_id\nSource: cpanel_router/tenant_registrations.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get tenant_registrations by registration_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tenant_registrations/{{registration_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenant_registrations",
+                "{{registration_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "registration_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get tenant_registrations by registration_id\nSource: cpanel_router/tenant_registrations.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update tenant_registrations by registration_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tenant_registrations/{{registration_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenant_registrations",
+                "{{registration_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "registration_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update tenant_registrations by registration_id\nSource: cpanel_router/tenant_registrations.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenant_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"route_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"status\": \"provisioning\",\n  \"requested_at\": \"2026-01-01T00:00:00.000Z\",\n  \"completed_at\": \"2026-01-01T00:00:00.000Z\",\n  \"error_message\": \"string\",\n  \"metadata\": \"{}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all tenant_registrations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tenant_registrations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenant_registrations"
+              ]
+            },
+            "description": "Get all tenant_registrations\nSource: cpanel_router/tenant_registrations.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new tenant_registrations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tenant_registrations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenant_registrations"
+              ]
+            },
+            "description": "Create a new tenant_registrations\nSource: cpanel_router/tenant_registrations.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenant_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"route_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"status\": \"provisioning\",\n  \"requested_at\": \"2026-01-01T00:00:00.000Z\",\n  \"completed_at\": \"2026-01-01T00:00:00.000Z\",\n  \"error_message\": \"string\",\n  \"metadata\": \"{}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "response": []
         }
@@ -17688,6 +20824,818 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"owner_type\": \"string\",\n  \"tenant_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"application_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"url\": \"string\",\n  \"event_types\": \"string\",\n  \"secret_ref\": \"string\",\n  \"is_active\": true,\n  \"consecutive_failures\": 0,\n  \"disabled_at\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Meta",
+      "item": [
+        {
+          "name": "Delete lov by lov_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/lov/{{lov_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lov",
+                "{{lov_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "lov_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete lov by lov_id\nSource: meta/lov.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get lov by lov_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/lov/{{lov_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lov",
+                "{{lov_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "lov_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get lov by lov_id\nSource: meta/lov.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update lov by lov_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/lov/{{lov_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lov",
+                "{{lov_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "lov_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update lov by lov_id\nSource: meta/lov.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lov_type\": \"string\",\n  \"code\": \"string\",\n  \"label\": \"string\",\n  \"parent_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"sort_order\": 0,\n  \"attributes\": \"{}\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all lov",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/lov",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lov"
+              ]
+            },
+            "description": "Get all lov\nSource: meta/lov.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new lov",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/lov",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lov"
+              ]
+            },
+            "description": "Create a new lov\nSource: meta/lov.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lov_type\": \"string\",\n  \"code\": \"string\",\n  \"label\": \"string\",\n  \"parent_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"sort_order\": 0,\n  \"attributes\": \"{}\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete module_version by module_version_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_version/{{module_version_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_version",
+                "{{module_version_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "module_version_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete module_version by module_version_id\nSource: meta/module_version.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get module_version by module_version_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_version/{{module_version_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_version",
+                "{{module_version_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "module_version_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get module_version by module_version_id\nSource: meta/module_version.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update module_version by module_version_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_version/{{module_version_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_version",
+                "{{module_version_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "module_version_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update module_version by module_version_id\nSource: meta/module_version.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"version_no\": 0,\n  \"publication_status\": \"draft\",\n  \"published_at\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all module_version",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_version",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_version"
+              ]
+            },
+            "description": "Get all module_version\nSource: meta/module_version.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new module_version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module_version",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module_version"
+              ]
+            },
+            "description": "Create a new module_version\nSource: meta/module_version.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"module_id\": \"00000000-0000-0000-0000-000000000001\",\n  \"version_no\": 0,\n  \"publication_status\": \"draft\",\n  \"published_at\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete module by module_id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module/{{module_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module",
+                "{{module_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "module_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Delete module by module_id\nSource: meta/module.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get module by module_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module/{{module_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module",
+                "{{module_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "module_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Get module by module_id\nSource: meta/module.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Update module by module_id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module/{{module_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module",
+                "{{module_id}}"
+              ],
+              "variable": [
+                {
+                  "key": "module_id",
+                  "value": "{{resourceId}}"
+                }
+              ]
+            },
+            "description": "Update module by module_id\nSource: meta/module.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"module_code\": \"string\",\n  \"module_name\": \"string\",\n  \"api_base_path\": \"string\",\n  \"icon\": \"string\",\n  \"description\": \"string\",\n  \"schema_name\": \"string\",\n  \"table_name\": \"string\",\n  \"current_version\": 0,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get all module",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module"
+              ]
+            },
+            "description": "Get all module\nSource: meta/module.router.ts"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new module",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-app",
+                "value": "{{domainApp}}",
+                "type": "text"
+              },
+              {
+                "key": "x-domain-slug",
+                "value": "{{domainSlug}}",
+                "type": "text"
+              },
+              {
+                "key": "Host",
+                "value": "{{tenantHost}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/module",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "module"
+              ]
+            },
+            "description": "Create a new module\nSource: meta/module.router.ts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"module_code\": \"string\",\n  \"module_name\": \"string\",\n  \"api_base_path\": \"string\",\n  \"icon\": \"string\",\n  \"description\": \"string\",\n  \"schema_name\": \"string\",\n  \"table_name\": \"string\",\n  \"current_version\": 0,\n  \"is_active\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"

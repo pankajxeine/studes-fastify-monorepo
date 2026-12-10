@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { KbArticleController } from './KbArticleController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,23 +24,23 @@ export class KbArticleService implements KbArticleController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.support_kb_article.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "catalogApplication",
+          association: "application",
           attributes: [
             "record_code",
             "application_id"
           ],
         },
         {
-          association: "catalogModule",
+          association: "module",
           attributes: [
             "record_code",
             "module_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "authorUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -55,8 +55,9 @@ export class KbArticleService implements KbArticleController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,23 +102,23 @@ export class KbArticleService implements KbArticleController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.support_kb_article.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "catalogApplication",
+          association: "application",
           attributes: [
             "record_code",
             "application_id"
           ],
         },
         {
-          association: "catalogModule",
+          association: "module",
           attributes: [
             "record_code",
             "module_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "authorUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -126,7 +127,10 @@ export class KbArticleService implements KbArticleController {
       ]);
       const { kb_article_id } = (request?.params ?? {}) as { kb_article_id?: string | number }
       if (kb_article_id === undefined || kb_article_id === '') throw httpError(400, 'kb_article_id is required')
-      const row = await model.findByPk(kb_article_id, { include })
+      const row = await model.findByPk(kb_article_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'support_kb_article not found')
       }

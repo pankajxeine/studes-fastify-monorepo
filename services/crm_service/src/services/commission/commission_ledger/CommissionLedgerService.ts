@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { CommissionLedgerController } from './CommissionLedgerController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,58 +24,58 @@ export class CommissionLedgerService implements CommissionLedgerController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commission_commission_ledger.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "commissionCommissionRule",
+          association: "commissionRule",
           attributes: [
             "record_code",
             "commission_rule_id"
           ],
         },
         {
-          association: "billingInvoiceLine",
+          association: "invoiceLine",
           attributes: [
             "record_code",
             "invoice_line_id"
           ],
         },
         {
-          association: "paymentPaymentAllocation",
+          association: "paymentAllocation",
           attributes: [
             "record_code",
             "payment_allocation_id"
           ],
         },
         {
-          association: "commissionCommissionLedger",
+          association: "reversesEntry",
           attributes: [
             "record_code",
             "entry_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "approvedByUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "commissionPayout",
+          association: "payout",
           attributes: [
             "record_code",
             "payout_id"
@@ -90,8 +90,9 @@ export class CommissionLedgerService implements CommissionLedgerController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -136,58 +137,58 @@ export class CommissionLedgerService implements CommissionLedgerController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commission_commission_ledger.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "partnerSalesAgent",
+          association: "salesAgent",
           attributes: [
             "record_code",
             "sales_agent_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "commissionCommissionRule",
+          association: "commissionRule",
           attributes: [
             "record_code",
             "commission_rule_id"
           ],
         },
         {
-          association: "billingInvoiceLine",
+          association: "invoiceLine",
           attributes: [
             "record_code",
             "invoice_line_id"
           ],
         },
         {
-          association: "paymentPaymentAllocation",
+          association: "paymentAllocation",
           attributes: [
             "record_code",
             "payment_allocation_id"
           ],
         },
         {
-          association: "commissionCommissionLedger",
+          association: "reversesEntry",
           attributes: [
             "record_code",
             "entry_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "approvedByUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "commissionPayout",
+          association: "payout",
           attributes: [
             "record_code",
             "payout_id"
@@ -196,7 +197,10 @@ export class CommissionLedgerService implements CommissionLedgerController {
       ]);
       const { entry_id } = (request?.params ?? {}) as { entry_id?: string | number }
       if (entry_id === undefined || entry_id === '') throw httpError(400, 'entry_id is required')
-      const row = await model.findByPk(entry_id, { include })
+      const row = await model.findByPk(entry_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'commission_commission_ledger not found')
       }

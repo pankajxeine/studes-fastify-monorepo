@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { BillingAccountController } from './BillingAccountController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,44 +24,44 @@ export class BillingAccountService implements BillingAccountController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.billing_billing_account.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "crmAccount",
+          association: "account",
           attributes: [
             "record_code",
             "account_id"
           ],
         },
         {
-          association: "orgLegalEntity",
+          association: "legalEntity",
           attributes: [
             "record_code",
             "legal_entity_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "platformTaxJurisdiction",
+          association: "taxJurisdiction",
           attributes: [
             "record_code",
             "jurisdiction_code"
           ],
         },
         {
-          association: "crmContact",
+          association: "billToContact",
           attributes: [
             "record_code",
             "contact_id"
           ],
         },
         {
-          association: "billingDunningPolicy",
+          association: "dunningPolicy",
           attributes: [
             "record_code",
             "dunning_policy_id"
@@ -76,8 +76,9 @@ export class BillingAccountService implements BillingAccountController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -122,44 +123,44 @@ export class BillingAccountService implements BillingAccountController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.billing_billing_account.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "crmAccount",
+          association: "account",
           attributes: [
             "record_code",
             "account_id"
           ],
         },
         {
-          association: "orgLegalEntity",
+          association: "legalEntity",
           attributes: [
             "record_code",
             "legal_entity_id"
           ],
         },
         {
-          association: "platformCurrency",
+          association: "currency",
           attributes: [
             "record_code",
             "currency_code"
           ],
         },
         {
-          association: "platformTaxJurisdiction",
+          association: "taxJurisdiction",
           attributes: [
             "record_code",
             "jurisdiction_code"
           ],
         },
         {
-          association: "crmContact",
+          association: "billToContact",
           attributes: [
             "record_code",
             "contact_id"
           ],
         },
         {
-          association: "billingDunningPolicy",
+          association: "dunningPolicy",
           attributes: [
             "record_code",
             "dunning_policy_id"
@@ -168,7 +169,10 @@ export class BillingAccountService implements BillingAccountController {
       ]);
       const { billing_account_id } = (request?.params ?? {}) as { billing_account_id?: string | number }
       if (billing_account_id === undefined || billing_account_id === '') throw httpError(400, 'billing_account_id is required')
-      const row = await model.findByPk(billing_account_id, { include })
+      const row = await model.findByPk(billing_account_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'billing_billing_account not found')
       }

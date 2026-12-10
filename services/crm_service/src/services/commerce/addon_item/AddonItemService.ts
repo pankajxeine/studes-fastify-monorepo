@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { AddonItemController } from './AddonItemController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,23 +24,23 @@ export class AddonItemService implements AddonItemController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commerce_addon_item.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "commerceAddonVersion",
+          association: "addonVersion",
           attributes: [
             "record_code",
             "addon_version_id"
           ],
         },
         {
-          association: "catalogModule",
+          association: "module",
           attributes: [
             "record_code",
             "module_id"
           ],
         },
         {
-          association: "catalogFeature",
+          association: "feature",
           attributes: [
             "record_code",
             "feature_id"
@@ -55,8 +55,9 @@ export class AddonItemService implements AddonItemController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -101,23 +102,23 @@ export class AddonItemService implements AddonItemController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.commerce_addon_item.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "commerceAddonVersion",
+          association: "addonVersion",
           attributes: [
             "record_code",
             "addon_version_id"
           ],
         },
         {
-          association: "catalogModule",
+          association: "module",
           attributes: [
             "record_code",
             "module_id"
           ],
         },
         {
-          association: "catalogFeature",
+          association: "feature",
           attributes: [
             "record_code",
             "feature_id"
@@ -126,7 +127,10 @@ export class AddonItemService implements AddonItemController {
       ]);
       const { addon_item_id } = (request?.params ?? {}) as { addon_item_id?: string | number }
       if (addon_item_id === undefined || addon_item_id === '') throw httpError(400, 'addon_item_id is required')
-      const row = await model.findByPk(addon_item_id, { include })
+      const row = await model.findByPk(addon_item_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'commerce_addon_item not found')
       }

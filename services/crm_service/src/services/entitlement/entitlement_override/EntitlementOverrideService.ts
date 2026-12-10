@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { EntitlementOverrideController } from './EntitlementOverrideController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,37 +24,37 @@ export class EntitlementOverrideService implements EntitlementOverrideController
       const models = app.models;
       verifyDbModel(models);
       const model = models.entitlement_entitlement_override.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "tenancyTenantApplication",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
           ],
         },
         {
-          association: "catalogModule",
+          association: "module",
           attributes: [
             "record_code",
             "module_id"
           ],
         },
         {
-          association: "catalogFeature",
+          association: "feature",
           attributes: [
             "record_code",
             "feature_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "requestedByUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "approvedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -69,8 +69,9 @@ export class EntitlementOverrideService implements EntitlementOverrideController
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -115,37 +116,37 @@ export class EntitlementOverrideService implements EntitlementOverrideController
       const models = app.models;
       verifyDbModel(models);
       const model = models.entitlement_entitlement_override.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "tenancyTenantApplication",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
           ],
         },
         {
-          association: "catalogModule",
+          association: "module",
           attributes: [
             "record_code",
             "module_id"
           ],
         },
         {
-          association: "catalogFeature",
+          association: "feature",
           attributes: [
             "record_code",
             "feature_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "requestedByUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "approvedByUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -154,7 +155,10 @@ export class EntitlementOverrideService implements EntitlementOverrideController
       ]);
       const { override_id } = (request?.params ?? {}) as { override_id?: string | number }
       if (override_id === undefined || override_id === '') throw httpError(400, 'override_id is required')
-      const row = await model.findByPk(override_id, { include })
+      const row = await model.findByPk(override_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'entitlement_entitlement_override not found')
       }

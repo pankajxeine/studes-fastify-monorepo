@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { QuoteController } from './QuoteController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,44 +24,44 @@ export class QuoteService implements QuoteController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_quote.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "crmOpportunity",
+          association: "opportunity",
           attributes: [
             "record_code",
             "opportunity_id"
           ],
         },
         {
-          association: "crmAccount",
+          association: "account",
           attributes: [
             "record_code",
             "account_id"
           ],
         },
         {
-          association: "commercePriceBook",
+          association: "priceBook",
           attributes: [
             "record_code",
             "price_book_id"
           ],
         },
         {
-          association: "commerceCoupon",
+          association: "coupon",
           attributes: [
             "record_code",
             "coupon_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "approvedByUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "crmContact",
+          association: "acceptedByContact",
           attributes: [
             "record_code",
             "contact_id"
@@ -76,8 +76,9 @@ export class QuoteService implements QuoteController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -122,44 +123,44 @@ export class QuoteService implements QuoteController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.crm_quote.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "crmOpportunity",
+          association: "opportunity",
           attributes: [
             "record_code",
             "opportunity_id"
           ],
         },
         {
-          association: "crmAccount",
+          association: "account",
           attributes: [
             "record_code",
             "account_id"
           ],
         },
         {
-          association: "commercePriceBook",
+          association: "priceBook",
           attributes: [
             "record_code",
             "price_book_id"
           ],
         },
         {
-          association: "commerceCoupon",
+          association: "coupon",
           attributes: [
             "record_code",
             "coupon_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "approvedByUser",
           attributes: [
             "record_code",
             "app_user_id"
           ],
         },
         {
-          association: "crmContact",
+          association: "acceptedByContact",
           attributes: [
             "record_code",
             "contact_id"
@@ -168,7 +169,10 @@ export class QuoteService implements QuoteController {
       ]);
       const { quote_id } = (request?.params ?? {}) as { quote_id?: string | number }
       if (quote_id === undefined || quote_id === '') throw httpError(400, 'quote_id is required')
-      const row = await model.findByPk(quote_id, { include })
+      const row = await model.findByPk(quote_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'crm_quote not found')
       }

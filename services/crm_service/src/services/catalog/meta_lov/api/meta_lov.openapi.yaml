@@ -1,0 +1,247 @@
+openapi: 3.0.0
+x-sql-table: meta_lov
+x-sql-references:
+  - column: "parent_id"
+    table: "meta_lov"
+    key: "lov_id"
+  - column: "lov_type"
+    table: "meta_lov"
+    key: "lov_type"
+info:
+  title: MetaLovResponse API
+  version: 1.0.0
+paths:
+  /meta_lov:
+    get:
+      operationId: listMetaLov
+      summary: Get all meta_lov
+      responses:
+        '200':
+          description: List of meta_lov
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MetaLovResponse'
+    post:
+      operationId: createMetaLov
+      summary: Create a new meta_lov
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetaLovRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaLovResponse'
+        '400':
+          description: Invalid request
+        '409':
+          description: Unique constraint conflict
+
+  /meta_lov/{lov_id}:
+    get:
+      operationId: getMetaLovById
+      summary: Get meta_lov by lov_id
+      parameters:
+        - in: path
+          name: lov_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: meta_lov object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaLovResponse'
+        '404':
+          description: meta_lov not found
+    put:
+      operationId: updateMetaLov
+      summary: Update meta_lov by lov_id
+      parameters:
+        - in: path
+          name: lov_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetaLovUpdateRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetaLovResponse'
+        '400':
+          description: Invalid request
+        '404':
+          description: meta_lov not found
+        '409':
+          description: Unique constraint conflict
+    delete:
+      operationId: deleteMetaLov
+      summary: Delete meta_lov by lov_id
+      parameters:
+        - in: path
+          name: lov_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          description: meta_lov not found
+components:
+  schemas:
+
+    MetaLovRequest:
+      type: object
+      required:
+        - lov_type
+        - code
+        - label
+      additionalProperties: false
+      properties:
+        lov_type:
+          type: string
+          maxLength: 100
+          x-reference:
+            table: "meta_lov"
+            column: "lov_type"
+        code:
+          type: string
+          maxLength: 100
+        label:
+          type: string
+          maxLength: 500
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+          x-reference:
+            table: "meta_lov"
+            column: "lov_id"
+        sort_order:
+          type: integer
+          format: int32
+          default: 0
+        attributes:
+          default: "{}"
+        is_active:
+          type: boolean
+          default: true
+
+    MetaLovUpdateRequest:
+      type: object
+      required:
+        - lov_type
+        - code
+        - label
+        - parent_id
+        - sort_order
+        - attributes
+        - is_active
+      additionalProperties: false
+      properties:
+        lov_type:
+          type: string
+          maxLength: 100
+          x-reference:
+            table: "meta_lov"
+            column: "lov_type"
+        code:
+          type: string
+          maxLength: 100
+        label:
+          type: string
+          maxLength: 500
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+          x-reference:
+            table: "meta_lov"
+            column: "lov_id"
+        sort_order:
+          type: integer
+          format: int32
+          default: 0
+        attributes:
+          default: "{}"
+        is_active:
+          type: boolean
+          default: true
+
+    MetaLovResponse:
+      type: object
+      required:
+        - lov_id
+        - lov_type
+        - code
+        - label
+        - sort_order
+        - attributes
+        - is_active
+        - created_at
+        - updated_at
+      additionalProperties: false
+      properties:
+        lov_id:
+          type: string
+          format: uuid
+          readOnly: true
+        lov_type:
+          type: string
+          maxLength: 100
+          x-reference:
+            table: "meta_lov"
+            column: "lov_type"
+        code:
+          type: string
+          maxLength: 100
+        label:
+          type: string
+          maxLength: 500
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+          x-reference:
+            table: "meta_lov"
+            column: "lov_id"
+        sort_order:
+          type: integer
+          format: int32
+          default: 0
+        attributes:
+          default: "{}"
+        is_active:
+          type: boolean
+          default: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+  

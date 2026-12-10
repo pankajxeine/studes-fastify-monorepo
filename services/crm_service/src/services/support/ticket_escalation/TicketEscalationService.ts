@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { TicketEscalationController } from './TicketEscalationController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,16 +24,16 @@ export class TicketEscalationService implements TicketEscalationController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.support_ticket_escalation.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "supportTicket",
+          association: "ticket",
           attributes: [
             "record_code",
             "ticket_id"
           ],
         },
         {
-          association: "supportEscalationRule",
+          association: "escalationRule",
           attributes: [
             "record_code",
             "escalation_rule_id"
@@ -48,8 +48,9 @@ export class TicketEscalationService implements TicketEscalationController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -94,16 +95,16 @@ export class TicketEscalationService implements TicketEscalationController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.support_ticket_escalation.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "supportTicket",
+          association: "ticket",
           attributes: [
             "record_code",
             "ticket_id"
           ],
         },
         {
-          association: "supportEscalationRule",
+          association: "escalationRule",
           attributes: [
             "record_code",
             "escalation_rule_id"
@@ -112,7 +113,10 @@ export class TicketEscalationService implements TicketEscalationController {
       ]);
       const { ticket_escalation_id } = (request?.params ?? {}) as { ticket_escalation_id?: string | number }
       if (ticket_escalation_id === undefined || ticket_escalation_id === '') throw httpError(400, 'ticket_escalation_id is required')
-      const row = await model.findByPk(ticket_escalation_id, { include })
+      const row = await model.findByPk(ticket_escalation_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'support_ticket_escalation not found')
       }

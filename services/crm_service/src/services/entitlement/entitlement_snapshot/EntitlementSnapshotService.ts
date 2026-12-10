@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { EntitlementSnapshotController } from './EntitlementSnapshotController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,9 +24,9 @@ export class EntitlementSnapshotService implements EntitlementSnapshotController
       const models = app.models;
       verifyDbModel(models);
       const model = models.entitlement_entitlement_snapshot.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "tenancyTenantApplication",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
@@ -41,8 +41,9 @@ export class EntitlementSnapshotService implements EntitlementSnapshotController
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -87,9 +88,9 @@ export class EntitlementSnapshotService implements EntitlementSnapshotController
       const models = app.models;
       verifyDbModel(models);
       const model = models.entitlement_entitlement_snapshot.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "tenancyTenantApplication",
+          association: "tenantApplication",
           attributes: [
             "record_code",
             "tenant_application_id"
@@ -98,7 +99,10 @@ export class EntitlementSnapshotService implements EntitlementSnapshotController
       ]);
       const { entitlement_snapshot_id } = (request?.params ?? {}) as { entitlement_snapshot_id?: string | number }
       if (entitlement_snapshot_id === undefined || entitlement_snapshot_id === '') throw httpError(400, 'entitlement_snapshot_id is required')
-      const row = await model.findByPk(entitlement_snapshot_id, { include })
+      const row = await model.findByPk(entitlement_snapshot_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'entitlement_entitlement_snapshot not found')
       }

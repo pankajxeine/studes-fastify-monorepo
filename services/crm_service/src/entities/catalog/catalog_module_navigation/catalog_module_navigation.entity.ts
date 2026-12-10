@@ -6,7 +6,6 @@ export type CatalogModuleNavigationAttributes = {
   applicationId: string
   moduleId: string
   navigationCode: string
-  name: string
   label: string
   localizationKey?: string | null
   path?: string | null
@@ -27,14 +26,12 @@ export type CatalogModuleNavigationCreationAttributes = Optional<CatalogModuleNa
 
 export class CatalogModuleNavigationEntity
   extends Model<CatalogModuleNavigationAttributes, CatalogModuleNavigationCreationAttributes>
-  implements CatalogModuleNavigationAttributes
-{
+  implements CatalogModuleNavigationAttributes {
   declare recordCode: string
   declare navigationId: string | null
   declare applicationId: string
   declare moduleId: string
   declare navigationCode: string
-  declare name: string
   declare label: string
   declare localizationKey: string | null
   declare path: string | null
@@ -82,11 +79,6 @@ export function initCatalogModuleNavigationEntity(sequelize: Sequelize): typeof 
       navigationCode: {
         type: DataTypes.TEXT,
         field: 'navigation_code',
-        allowNull: false,
-      },
-      name: {
-        type: DataTypes.TEXT,
-        field: 'name',
         allowNull: false,
       },
       label: {
@@ -174,10 +166,10 @@ export function initCatalogModuleNavigationEntity(sequelize: Sequelize): typeof 
       underscored: true,
       freezeTableName: true,
       indexes: [
-      { unique: true, fields: ['module_id', 'navigation_code'] },
-      { unique: true, fields: ['application_id', 'name'] },
-      { unique: true, fields: ['application_id', 'path'] },
-      { unique: true, fields: ['navigation_id', 'module_id'] }
+        { unique: true, fields: ['module_id', 'navigation_code'] },
+        { unique: true, fields: ['application_id', 'name'] },
+        { unique: true, fields: ['application_id', 'path'] },
+        { unique: true, fields: ['navigation_id', 'module_id'] }
       ]
     }
   )

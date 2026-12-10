@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { TeamMemberController } from './TeamMemberController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,16 +24,16 @@ export class TeamMemberService implements TeamMemberController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.org_team_member.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "orgTeam",
+          association: "team",
           attributes: [
             "record_code",
             "team_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "appUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -48,8 +48,9 @@ export class TeamMemberService implements TeamMemberController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -94,16 +95,16 @@ export class TeamMemberService implements TeamMemberController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.org_team_member.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "orgTeam",
+          association: "team",
           attributes: [
             "record_code",
             "team_id"
           ],
         },
         {
-          association: "iamAppUser",
+          association: "appUser",
           attributes: [
             "record_code",
             "app_user_id"
@@ -112,7 +113,10 @@ export class TeamMemberService implements TeamMemberController {
       ]);
       const { team_member_id } = (request?.params ?? {}) as { team_member_id?: string | number }
       if (team_member_id === undefined || team_member_id === '') throw httpError(400, 'team_member_id is required')
-      const row = await model.findByPk(team_member_id, { include })
+      const row = await model.findByPk(team_member_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'org_team_member not found')
       }

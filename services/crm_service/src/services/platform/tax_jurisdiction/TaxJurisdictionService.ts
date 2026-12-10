@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { TaxJurisdictionController } from './TaxJurisdictionController'
 import type { ListItem, PaginatedResponse } from '../../../types/PaginatedResponse'
 
-import { verifyDbSchema, verifyDbModel, getIncludes } from '../../../core/helper/db_utils'
+import { verifyDbSchema, verifyDbModel, getIncludesFromQuery } from '../../../core/helper/db_utils'
 import {toApiAttributes } from '../../../core/helper/api_helper';
 
 import { toModelAttributes } from '../../../core/helper/api_helper';
@@ -24,9 +24,9 @@ export class TaxJurisdictionService implements TaxJurisdictionController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.platform_tax_jurisdiction.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "platformCountry",
+          association: "country",
           attributes: [
             "record_code",
             "country_code"
@@ -41,8 +41,9 @@ export class TaxJurisdictionService implements TaxJurisdictionController {
       const page = parsePositiveInteger(query.page, 1)
       const limit = Math.min(parsePositiveInteger(query.limit, 20), 100)
       const { count, rows } = await model.findAndCountAll({
-        include,
-        distinct: true,
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+        distinct: fieldSelection.include.length > 0,
         limit,
         offset: (page - 1) * limit,
       })
@@ -87,9 +88,9 @@ export class TaxJurisdictionService implements TaxJurisdictionController {
       const models = app.models;
       verifyDbModel(models);
       const model = models.platform_tax_jurisdiction.schema(schema!);
-      const include = getIncludes(model, schema!, [
+      const fieldSelection = getIncludesFromQuery(model, schema!, (request?.query ?? {}) as Record<string, unknown>, [
         {
-          association: "platformCountry",
+          association: "country",
           attributes: [
             "record_code",
             "country_code"
@@ -98,7 +99,10 @@ export class TaxJurisdictionService implements TaxJurisdictionController {
       ]);
       const { tax_jurisdiction_id } = (request?.params ?? {}) as { tax_jurisdiction_id?: string | number }
       if (tax_jurisdiction_id === undefined || tax_jurisdiction_id === '') throw httpError(400, 'tax_jurisdiction_id is required')
-      const row = await model.findByPk(tax_jurisdiction_id, { include })
+      const row = await model.findByPk(tax_jurisdiction_id, {
+        attributes: fieldSelection.attributes,
+        include: fieldSelection.include,
+      })
       if (!row) {
         throw httpError(404, 'platform_tax_jurisdiction not found')
       }
