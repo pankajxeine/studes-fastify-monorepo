@@ -18,6 +18,7 @@ type AdminRow = {
 }
 
 type SessionRow = { user_session_id: string; app_user_id: string }
+type IamPrincipalRow = { app_user_id: string }
 type AdminCredentials = { username?: string; email?: string; password: string }
 type AdminClaims = { sub?: unknown; sid?: unknown; audiance?: unknown; iss?: unknown; aud?: unknown; org?: unknown };
 const DUMMY_HASH_PROMISE = hash(randomBytes(32).toString('hex'), 12)
@@ -161,33 +162,28 @@ export class AdminAuthService {
   }
 
   async authenticateRequest(app: FastifyInstance, request: FastifyRequest) {
-    const claims = request.user as { sub?: string; sid?: string; audience?: string; iss?: string; aud?: string }
-    if (claims.audience !== 'admin' || !claims.sub || !claims.sid || claims.iss !== 'studes-crm' || claims.aud !== 'crm-admin') {
-      throw new UnauthorizedError('CRM administrator session is required')
+    const claims = request.user as { sub?: string; iss?: string }
+    if (!claims.sub || claims.iss !== app.env.KEYCLOAK_ISSUER) {
+      throw new UnauthorizedError('CRM Keycloak session is required')
     }
-    const sessions = await app.db!.query<SessionRow>(
-      `UPDATE ${this.schema(request)}.iam_user_session s
-        SET last_seen_at = now(),
-          idle_expires_at = LEAST(
-              s.expires_at,
-              now() + interval '30 minutes'
-          )
-        FROM ${this.schema(request)}.iam_app_user u
-        WHERE s.user_session_id = :sid
-          AND s.app_user_id = :userId
-          AND s.ended_at IS NULL
-          AND s.expires_at > now()
-          AND s.idle_expires_at > now()
-          AND u.app_user_id = s.app_user_id
-          AND u.status = 'active'
-          AND u.deleted_at IS NULL
-        RETURNING
-            s.user_session_id::text,
-            s.app_user_id::text;`,
-      { replacements: { sid: claims.sid, userId: claims.sub }, type: QueryTypes.SELECT }
+
+    const principals = await app.db!.query<IamPrincipalRow>(
+      `SELECT app_user_id::text
+         FROM ${this.schema(request)}.iam_app_user
+        WHERE keycloak_user_id = :subject
+          AND status = 'active'
+          AND deleted_at IS NULL
+        LIMIT 1`,
+      { replacements: { subject: claims.sub }, type: QueryTypes.SELECT }
     )
-    if (!sessions[0]) throw new UnauthorizedError('CRM administrator session is invalid or expired')
-    return sessions[0]
+
+    const principal = principals[0]
+    if (!principal) {
+      throw new UnauthorizedError('Keycloak user is not linked to a CRM IAM user')
+    }
+
+    // Keycloak authenticates the subject; CRM IAM supplies the application identity.
+    return principal
   }
 
   async authorize(
@@ -200,11 +196,44 @@ export class AdminAuthService {
     requiredRole?: string) {
 
 
+    const schema = this.schema(request)
     const rows = await app.db!.query<{ allowed: boolean }>(
-      `SELECT ${this.schema(request)}.iam_fn_user_has_permission(CAST(:userId AS uuid), :permissionCode, CAST(:scopeType AS core.scope_type), CAST(:scopeId AS uuid)) AS allowed`,
+      `SELECT ${schema}.iam_fn_user_has_permission(
+          CAST(:userId AS uuid),
+          :permissionCode,
+          CAST(:scopeType AS core.scope_type),
+          CAST(:scopeId AS uuid)
+        ) AS allowed`,
       { replacements: { userId, permissionCode, scopeType, scopeId }, type: QueryTypes.SELECT }
     )
-    if (!rows[0]?.allowed) throw new ForbiddenError('Insufficient permission')
+
+    if (!rows[0]?.allowed) {
+      throw new ForbiddenError('Insufficient CRM IAM permission')
+    }
+
+    if (requiredRole) {
+      const roleRows = await app.db!.query<{ role_code: string }>(
+        `SELECT ur.role_code
+           FROM ${schema}.iam_user_role ur
+           JOIN ${schema}.iam_role r ON r.role_code = ur.role_code
+          WHERE ur.app_user_id = CAST(:userId AS uuid)
+            AND ur.role_code = :requiredRole
+            AND r.is_active
+            AND ur.revoked_at IS NULL
+            AND now() >= ur.valid_from
+            AND (ur.valid_to IS NULL OR now() < ur.valid_to)
+          LIMIT 1`,
+        { replacements: { userId, requiredRole }, type: QueryTypes.SELECT }
+      )
+      if (!roleRows[0]) throw new ForbiddenError('Required CRM IAM role is missing')
+    }
+
+    const claims = request.user as any
+    const tokenTenant = app.keycloakAuth.tenantId(claims)
+    const requestTenant = request.headers['x-tenant-id']?.toString()
+    if (tokenTenant && requestTenant && tokenTenant !== requestTenant) {
+      throw new ForbiddenError('Token tenant does not match request tenant')
+    }
   }
 
   setRefreshCookie(app: FastifyInstance, reply: any, token: string) {

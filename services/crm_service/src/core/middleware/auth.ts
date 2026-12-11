@@ -1,18 +1,14 @@
 import { FastifyRequest } from "fastify";
-import { verify } from "jsonwebtoken";
-import customError from "../errors/errorModel";
-import config from "../config/config";
-import { TokenDecoded } from "../../types/tokenDecoded";
-import authErrors from "../errors/http-errors";
+import { UnauthorizedError } from "../errors/http-errors";
 
 export const validateHeadersAuth = (req: FastifyRequest): string => {
   const header: string | undefined = req.headers.authorization;
   if (!header) {
-    customError(authErrors.AuthMissingHeaders);
+    throw new UnauthorizedError('Authorization token is required');
   }
-  const accessToken: string = header!.split(" ")[1];
-  if (!accessToken) {
-    customError(authErrors.AuthMissingHeaders);
+  const [scheme, accessToken] = header!.split(" ");
+  if (scheme?.toLowerCase() !== 'bearer' || !accessToken) {
+    throw new UnauthorizedError('Bearer token is required');
   }
   return accessToken;
 };
@@ -21,16 +17,12 @@ export const verifyToken = async (
   request: FastifyRequest
 ): Promise<boolean> => {
   try {
-    const token = validateHeadersAuth(request);
-    const decoded: TokenDecoded = Object(
-      verify(token, config.webtoken as string)
-    );
-
-    //request.UserId = decoded.aud;
+    validateHeadersAuth(request);
+    await request.server.keycloakAuth.verifyRequest(request);
     return true;
   } catch (err) {
-    customError(authErrors.AuthJWTError);
-    return false;
+    if (err instanceof UnauthorizedError) throw err;
+    throw new UnauthorizedError('Invalid or expired Keycloak token');
   }
 };
 

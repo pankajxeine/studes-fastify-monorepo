@@ -1,133 +1,157 @@
-version: "3.9"
-
 services:
-  postgres:
-    image: postgres:16
-    container_name: studes_postgres
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: saas_keycloak
+    restart: unless-stopped
+
+    command: start-dev --import-realm
+
     environment:
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_USER: postgres
-      POSTGRES_DB: studes
-    ports:
-      - "5432:5432"
+      # Bootstrap Admin
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+
+      # No PostgreSQL container is used for Keycloak. start-dev uses the
+      # built-in development database.
+      KC_DB: postgres
+      KC_DB_URL_HOST: host.docker.internal
+      KC_DB_URL_PORT: 5432
+      KC_DB_URL_DATABASE: ${KEYCLOAK_DB:-keycloak_db}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USERNAME:-keycloak_user}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak_password}
+      KC_DB_SCHEMA: public
+
+      # HTTP / Hostname
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_PORT: 8080
+      KC_HOSTNAME: http://localhost:8080
+
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - ./infra/keycloak/realm:/opt/keycloak/data/import:ro
 
-  auth_service:
-    build:
-      context: ./services/auth_service
-      dockerfile: Dockerfile
-    environment:
-      PORT: 3001
-      DATABASE_URL: ${DATABASE_URL}
-      TENANT_BASE_DOMAIN: ${TENANT_BASE_DOMAIN}
-      TENANT_HEADER_NAME: ${TENANT_HEADER_NAME}
-      TENANT_HEADER_SLUG_NAME: ${TENANT_HEADER_SLUG_NAME}
-      TENANT_HEADER_PRECEDENCE: ${TENANT_HEADER_PRECEDENCE}
-      CORS_ORIGIN: ${CORS_ORIGIN}
-      JWT_SECRET: ${AUTH_JWT_SECRET}
-      SESSION_COOKIE_NAME: ${AUTH_SESSION_COOKIE_NAME}
-      SESSION_COOKIE_SECRET: ${AUTH_SESSION_COOKIE_SECRET}
     ports:
-      - "3001:3001"
-    depends_on:
-      - postgres
+      - "8080:8080"
+    # networks:
+    #   - saas_network
+    # auth_service:
+    #   build:
+    #     context: ./services/auth_service
+    #     dockerfile: Dockerfile
+    #   environment:
+    #     PORT: 3001
+    #     DATABASE_URL: ${DATABASE_URL}
+    #     TENANT_BASE_DOMAIN: ${TENANT_BASE_DOMAIN}
+    #     TENANT_HEADER_NAME: ${TENANT_HEADER_NAME}
+    #     TENANT_HEADER_SLUG_NAME: ${TENANT_HEADER_SLUG_NAME}
+    #     TENANT_HEADER_PRECEDENCE: ${TENANT_HEADER_PRECEDENCE}
+    #     CORS_ORIGIN: ${CORS_ORIGIN}
+    #     JWT_SECRET: ${AUTH_JWT_SECRET}
+    #     SESSION_COOKIE_NAME: ${AUTH_SESSION_COOKIE_NAME}
+    #     SESSION_COOKIE_SECRET: ${AUTH_SESSION_COOKIE_SECRET}
+    #   ports:
+    #     - "3001:3001"
+    #   depends_on:
+    #     - postgres
 
-  billing_service:
-    build:
-      context: ./services/billing_service
-      dockerfile: Dockerfile
-    environment:
-      PORT: 3002
-      DATABASE_URL: ${DATABASE_URL}
-      TENANT_BASE_DOMAIN: ${TENANT_BASE_DOMAIN}
-      TENANT_HEADER_NAME: ${TENANT_HEADER_NAME}
-      TENANT_HEADER_SLUG_NAME: ${TENANT_HEADER_SLUG_NAME}
-      TENANT_HEADER_PRECEDENCE: ${TENANT_HEADER_PRECEDENCE}
-      CORS_ORIGIN: ${CORS_ORIGIN}
-      JWT_SECRET: ${AUTH_JWT_SECRET}
-    ports:
-      - "3002:3002"
-    depends_on:
-      - postgres
+    # billing_service:
+    #   build:
+    #     context: ./services/billing_service
+    #     dockerfile: Dockerfile
+    #   environment:
+    #     PORT: 3002
+    #     DATABASE_URL: ${DATABASE_URL}
+    #     TENANT_BASE_DOMAIN: ${TENANT_BASE_DOMAIN}
+    #     TENANT_HEADER_NAME: ${TENANT_HEADER_NAME}
+    #     TENANT_HEADER_SLUG_NAME: ${TENANT_HEADER_SLUG_NAME}
+    #     TENANT_HEADER_PRECEDENCE: ${TENANT_HEADER_PRECEDENCE}
+    #     CORS_ORIGIN: ${CORS_ORIGIN}
+    #     JWT_SECRET: ${AUTH_JWT_SECRET}
+    #   ports:
+    #     - "3002:3002"
+    #   depends_on:
+    #     - postgres
 
-  notification_service:
-    build:
-      context: ./services/notification_service
-      dockerfile: Dockerfile
-    environment:
-      PORT: 3003
-      DATABASE_URL: ${DATABASE_URL}
-      TENANT_BASE_DOMAIN: ${TENANT_BASE_DOMAIN}
-      TENANT_HEADER_NAME: ${TENANT_HEADER_NAME}
-      TENANT_HEADER_SLUG_NAME: ${TENANT_HEADER_SLUG_NAME}
-      TENANT_HEADER_PRECEDENCE: ${TENANT_HEADER_PRECEDENCE}
-      CORS_ORIGIN: ${CORS_ORIGIN}
-      JWT_SECRET: ${AUTH_JWT_SECRET}
-    ports:
-      - "3003:3003"
-    depends_on:
-      - postgres
+    # notification_service:
+    #   build:
+    #     context: ./services/notification_service
+    #     dockerfile: Dockerfile
+    #   environment:
+    #     PORT: 3003
+    #     DATABASE_URL: ${DATABASE_URL}
+    #     TENANT_BASE_DOMAIN: ${TENANT_BASE_DOMAIN}
+    #     TENANT_HEADER_NAME: ${TENANT_HEADER_NAME}
+    #     TENANT_HEADER_SLUG_NAME: ${TENANT_HEADER_SLUG_NAME}
+    #     TENANT_HEADER_PRECEDENCE: ${TENANT_HEADER_PRECEDENCE}
+    #     CORS_ORIGIN: ${CORS_ORIGIN}
+    #     JWT_SECRET: ${AUTH_JWT_SECRET}
+    #   ports:
+    #     - "3003:3003"
+    #   depends_on:
+    #     - postgres
 
-  school_service:
-    build:
-      context: ./services/school_service
-      dockerfile: Dockerfile
-    environment:
-      PORT: 3010
-      DATABASE_URL: ${DATABASE_URL}
-      TENANT_BASE_DOMAIN: ${TENANT_BASE_DOMAIN}
-      TENANT_HEADER_NAME: ${TENANT_HEADER_NAME}
-      TENANT_HEADER_SLUG_NAME: ${TENANT_HEADER_SLUG_NAME}
-      TENANT_HEADER_PRECEDENCE: ${TENANT_HEADER_PRECEDENCE}
-      CORS_ORIGIN: ${CORS_ORIGIN}
-      JWT_SECRET: ${AUTH_JWT_SECRET}
-    ports:
-      - "3010:3010"
-    depends_on:
-      - postgres
+    # school_service:
+    #   build:
+    #     context: ./services/school_service
+    #     dockerfile: Dockerfile
+    #   environment:
+    #     PORT: 3010
+    #     DATABASE_URL: ${DATABASE_URL}
+    #     TENANT_BASE_DOMAIN: ${TENANT_BASE_DOMAIN}
+    #     TENANT_HEADER_NAME: ${TENANT_HEADER_NAME}
+    #     TENANT_HEADER_SLUG_NAME: ${TENANT_HEADER_SLUG_NAME}
+    #     TENANT_HEADER_PRECEDENCE: ${TENANT_HEADER_PRECEDENCE}
+    #     CORS_ORIGIN: ${CORS_ORIGIN}
+    #     JWT_SECRET: ${AUTH_JWT_SECRET}
+    #   ports:
+    #     - "3010:3010"
+    #   depends_on:
+    #     - postgres
 
-  crm_service:
-    build:
-      context: ./services/crm_service
-      dockerfile: Dockerfile
-    environment:
-      PORT: 3020
-      DATABASE_URL: ${DATABASE_URL}
-      TENANT_BASE_DOMAIN: ${TENANT_BASE_DOMAIN}
-      TENANT_HEADER_NAME: ${TENANT_HEADER_NAME}
-      TENANT_HEADER_SLUG_NAME: ${TENANT_HEADER_SLUG_NAME}
-      TENANT_HEADER_PRECEDENCE: ${TENANT_HEADER_PRECEDENCE}
-      CORS_ORIGIN: ${CORS_ORIGIN}
-      JWT_SECRET: ${AUTH_JWT_SECRET}
-    ports:
-      - "3020:3020"
-    depends_on:
-      - postgres
+    # crm_service:
+    #   build:
+    #     context: ./services/crm_service
+    #     dockerfile: Dockerfile
+    #   environment:
+    #     PORT: 3020
+    #     # 127.0.0.1 inside a container refers to that container. Docker Desktop
+    #     # exposes the host machine through host.docker.internal.
+    #     DATABASE_URL: postgres://postgres:postgres@host.docker.internal:5432/postgres
+    #     TENANT_BASE_DOMAIN: ${TENANT_BASE_DOMAIN}
+    #     TENANT_HEADER_NAME: ${TENANT_HEADER_NAME}
+    #     TENANT_HEADER_SLUG_NAME: ${TENANT_HEADER_SLUG_NAME}
+    #     TENANT_HEADER_PRECEDENCE: ${TENANT_HEADER_PRECEDENCE}
+    #     CORS_ORIGIN: ${CORS_ORIGIN}
+    #     JWT_SECRET: ${JWT_SECRET}
+    #     KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:8080/realms/saas}
+    #     KEYCLOAK_JWKS_URL: ${KEYCLOAK_JWKS_URL:-http://keycloak:8080/realms/saas/protocol/openid-connect/certs}
+    #     KEYCLOAK_CLIENT_ID: crm-service
+    #     KEYCLOAK_AUDIENCE: crm-service
+    #   ports:
+    #     - "3020:3020"
+    #   depends_on:
+    #     - keycloak
+    # api_gateway:
+    #   build:
+    #     context: ./services/api_gateway
+    #     dockerfile: Dockerfile
+    #   environment:
+    #     PORT: 3000
+    #     CORS_ORIGIN: ${CORS_ORIGIN}
+    #     SERVICE_AUTH_URL: ${SERVICE_AUTH_URL}
+    #     SERVICE_BILLING_URL: ${SERVICE_BILLING_URL}
+    #     SERVICE_NOTIFICATION_URL: ${SERVICE_NOTIFICATION_URL}
+    #     SERVICE_SCHOOL_URL: ${SERVICE_SCHOOL_URL}
+    #     SERVICE_CRM_URL: ${SERVICE_CRM_URL}
+    #     JWT_SECRET: ${AUTH_JWT_SECRET}
+    #     RATE_LIMIT_MAX: ${RATE_LIMIT_MAX}
+    #     RATE_LIMIT_WINDOW: ${RATE_LIMIT_WINDOW}
+    #   ports:
+    #     - "3000:3000"
+    #   depends_on:
+    #     - auth_service
+    #     - billing_service
+    #     - notification_service
+    #     - school_service
+    #     - crm_service
 
-  api_gateway:
-    build:
-      context: ./services/api_gateway
-      dockerfile: Dockerfile
-    environment:
-      PORT: 3000
-      CORS_ORIGIN: ${CORS_ORIGIN}
-      SERVICE_AUTH_URL: ${SERVICE_AUTH_URL}
-      SERVICE_BILLING_URL: ${SERVICE_BILLING_URL}
-      SERVICE_NOTIFICATION_URL: ${SERVICE_NOTIFICATION_URL}
-      SERVICE_SCHOOL_URL: ${SERVICE_SCHOOL_URL}
-      SERVICE_CRM_URL: ${SERVICE_CRM_URL}
-      JWT_SECRET: ${AUTH_JWT_SECRET}
-      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX}
-      RATE_LIMIT_WINDOW: ${RATE_LIMIT_WINDOW}
-    ports:
-      - "3000:3000"
-    depends_on:
-      - auth_service
-      - billing_service
-      - notification_service
-      - school_service
-      - crm_service
-
-volumes:
-  pgdata:

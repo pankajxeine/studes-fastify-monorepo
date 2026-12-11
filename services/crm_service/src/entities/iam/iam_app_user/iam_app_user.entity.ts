@@ -12,6 +12,7 @@ export type IamAppUserAttributes = {
   passwordHash?: string | null
   ssoProvider?: string | null
   ssoSubject?: string | null
+  keycloakUserId?: string | null
   status?: string
   defaultScopeType?: string
   defaultScopeId?: string | null
@@ -34,7 +35,7 @@ export type IamAppUserAttributes = {
   deletedAt?: Date | null
 }
 
-export type IamAppUserCreationAttributes = Optional<IamAppUserAttributes, "recordCode" | "userType" | "phone" | "employeeCode" | "passwordHash" | "ssoProvider" | "ssoSubject" | "status" | "defaultScopeType" | "defaultScopeId" | "managerUserId" | "lastLoginAt" | "failedLoginCount" | "lockedUntil" | "passwordChangedAt" | "mustChangePassword" | "isMfaEnabled" | "locale" | "timezone" | "invitedAt" | "activatedAt" | "deactivatedAt" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy" | "deletedAt">
+export type IamAppUserCreationAttributes = Optional<IamAppUserAttributes, "recordCode" | "userType" | "phone" | "employeeCode" | "passwordHash" | "ssoProvider" | "ssoSubject" | "keycloakUserId" | "status" | "defaultScopeType" | "defaultScopeId" | "managerUserId" | "lastLoginAt" | "failedLoginCount" | "lockedUntil" | "passwordChangedAt" | "mustChangePassword" | "isMfaEnabled" | "locale" | "timezone" | "invitedAt" | "activatedAt" | "deactivatedAt" | "createdAt" | "createdBy" | "updatedAt" | "updatedBy" | "deletedAt">
 
 export class IamAppUserEntity
   extends Model<IamAppUserAttributes, IamAppUserCreationAttributes>
@@ -51,6 +52,7 @@ export class IamAppUserEntity
   declare passwordHash: string | null
   declare ssoProvider: string | null
   declare ssoSubject: string | null
+  declare keycloakUserId: string | null
   declare status: string
   declare defaultScopeType: string
   declare defaultScopeId: string | null
@@ -134,6 +136,11 @@ export function initIamAppUserEntity(sequelize: Sequelize): typeof IamAppUserEnt
       ssoSubject: {
         type: DataTypes.TEXT,
         field: 'sso_subject',
+        allowNull: true,
+      },
+      keycloakUserId: {
+        type: DataTypes.TEXT,
+        field: 'keycloak_user_id',
         allowNull: true,
       },
       status: {

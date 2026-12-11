@@ -1,5 +1,5 @@
 import { FastifyRequest, FastifyReply } from 'fastify'
-import { UnauthorizedError } from '..'
+import { UnauthorizedError } from '../errors/http-errors'
 
 export async function jwtAuthGuard(request: FastifyRequest, reply: FastifyReply) {
     try {
@@ -8,8 +8,7 @@ export async function jwtAuthGuard(request: FastifyRequest, reply: FastifyReply)
             throw new UnauthorizedError('Authorization token is required')
         }
 
-        // Verify token using Fastify JWT plugin
-        await request.jwtVerify()
+        request.user = await request.server.keycloakAuth.verifyRequest(request)
     } catch (error: any) {
         throw new UnauthorizedError('Invalid or expired token', error.message)
     }
