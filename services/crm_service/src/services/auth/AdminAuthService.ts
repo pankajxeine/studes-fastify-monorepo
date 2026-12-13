@@ -162,6 +162,12 @@ export class AdminAuthService {
 
   async authenticateRequest(app: FastifyInstance, request: FastifyRequest) {
     const claims = request.user as { sub?: string; sid?: string; audience?: string; iss?: string; aud?: string }
+    // Central auth_service tokens do not have a CRM session row. Their
+    // signature, issuer, audience, subject, and tenant binding were verified
+    // by jwtAuthGuard before this method runs.
+    if (claims.iss === app.env.AUTH_ISSUER && claims.sub && (claims as any).tenant_id) {
+      return { user_session_id: 'central-auth', app_user_id: claims.sub }
+    }
     if (claims.audience !== 'admin' || !claims.sub || !claims.sid || claims.iss !== 'studes-crm' || claims.aud !== 'crm-admin') {
       throw new UnauthorizedError('CRM administrator session is required')
     }

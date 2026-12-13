@@ -1,0 +1,193 @@
+{
+  "info": {
+    "_postman_id": "studes-auth-service-collection",
+    "name": "Studes Auth Service",
+    "description": "Central OAuth 2.0 / OpenID Connect authentication service. Use Authorization Code + PKCE for browser/mobile clients and client credentials for trusted backends.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:9000", "type": "string" },
+    { "key": "tenantHost", "value": "localhost", "type": "string" },
+    { "key": "applicationId", "value": "", "type": "string" },
+    { "key": "tenantId", "value": "", "type": "string" },
+    { "key": "clientId", "value": "demo-school-web", "type": "string" },
+    { "key": "clientSecret", "value": "", "type": "string" },
+    { "key": "accessToken", "value": "", "type": "string" },
+    { "key": "refreshToken", "value": "", "type": "string" },
+    { "key": "authorizationCode", "value": "", "type": "string" },
+    { "key": "interactionUid", "value": "", "type": "string" },
+    { "key": "userId", "value": "", "type": "string" },
+    { "key": "roleId", "value": "", "type": "string" },
+    { "key": "permissionId", "value": "", "type": "string" },
+    { "key": "authUserId", "value": "", "type": "string" },
+    { "key": "redirectUri", "value": "http://localhost:9000/demo/callback", "type": "string" },
+    { "key": "email", "value": "admin@demo-school.local", "type": "string" },
+    { "key": "password", "value": "DemoPass123!Change", "type": "string" },
+    { "key": "state", "value": "postman-state", "type": "string" },
+    { "key": "codeVerifier", "value": "postman-code-verifier-change-me-1234567890", "type": "string" },
+    { "key": "codeChallenge", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Discovery and health",
+      "item": [
+        {
+          "name": "Health",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "OIDC discovery",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/.well-known/openid-configuration" }
+        },
+        {
+          "name": "Tenant domain discovery",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/v1/discovery/domain/{{tenantHost}}" }
+        },
+        {
+          "name": "JWKS",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/jwks" }
+        }
+      ]
+    },
+    {
+      "name": "OIDC login",
+      "description": "Authorization Code + PKCE flow. Start Authorization, copy the interaction UID from the response/cookie, complete hosted login and consent, then exchange the returned code.",
+      "item": [
+        {
+          "name": "Start authorization",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/oauth/auth?client_id={{clientId}}&redirect_uri={{redirectUri}}&response_type=code&scope=openid%20profile%20email&state={{state}}&code_challenge={{codeChallenge}}&code_challenge_method=S256",
+            "description": "For production use a real S256 PKCE challenge. This request is included for local flow inspection."
+          },
+          "event": [{ "listen": "prerequest", "script": { "exec": ["const verifier = pm.collectionVariables.get('codeVerifier');", "const challenge = CryptoJS.SHA256(verifier).toString(CryptoJS.enc.Base64).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');", "pm.collectionVariables.set('codeChallenge', challenge);"] } }]
+        },
+        {
+          "name": "Interaction details",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/v1/interaction/{{interactionUid}}" }
+        },
+        {
+          "name": "Submit credentials",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"hostname\": \"{{tenantHost}}\"\n}" },
+            "url": "{{baseUrl}}/interaction/{{interactionUid}}/login"
+          }
+        },
+        {
+          "name": "Submit consent",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/interaction/{{interactionUid}}/consent"
+          }
+        },
+        {
+          "name": "Exchange authorization code",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "body": { "mode": "urlencoded", "urlencoded": [
+              { "key": "grant_type", "value": "authorization_code", "type": "text" },
+              { "key": "client_id", "value": "{{clientId}}", "type": "text" },
+              { "key": "redirect_uri", "value": "{{redirectUri}}", "type": "text" },
+              { "key": "code", "value": "{{authorizationCode}}", "type": "text" },
+              { "key": "code_verifier", "value": "{{codeVerifier}}", "type": "text" }
+            ] },
+            "url": "{{baseUrl}}/oauth/token"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.access_token) pm.collectionVariables.set('accessToken', json.access_token);", "if (json.refresh_token) pm.collectionVariables.set('refreshToken', json.refresh_token);"] } }]
+        },
+        {
+          "name": "Userinfo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+            "url": "{{baseUrl}}/oauth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Backend client credentials",
+      "item": [
+        {
+          "name": "Client credentials token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }, { "key": "x-tenant-id", "value": "{{tenantId}}" }],
+            "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{clientId}}", "type": "string" }, { "key": "password", "value": "{{clientSecret}}", "type": "string" }] },
+            "body": { "mode": "urlencoded", "urlencoded": [{ "key": "grant_type", "value": "client_credentials", "type": "text" }, { "key": "scope", "value": "openid profile email", "type": "text" }] },
+            "url": "{{baseUrl}}/oauth/token"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.access_token) pm.collectionVariables.set('accessToken', json.access_token);"] } }]
+        },
+        {
+          "name": "Introspect token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{clientId}}", "type": "string" }, { "key": "password", "value": "{{clientSecret}}", "type": "string" }] },
+            "body": { "mode": "urlencoded", "urlencoded": [{ "key": "token", "value": "{{accessToken}}", "type": "text" }] },
+            "url": "{{baseUrl}}/oauth/introspection"
+          }
+        },
+        {
+          "name": "Refresh token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "body": { "mode": "urlencoded", "urlencoded": [{ "key": "grant_type", "value": "refresh_token", "type": "text" }, { "key": "client_id", "value": "{{clientId}}", "type": "text" }, { "key": "refresh_token", "value": "{{refreshToken}}", "type": "text" }] },
+            "url": "{{baseUrl}}/oauth/token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "MFA",
+      "item": [
+        {
+          "name": "Begin TOTP enrollment",
+          "request": { "method": "POST", "header": [], "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "body": { "mode": "raw", "raw": "{}" }, "url": "{{baseUrl}}/v1/me/mfa/totp/enroll" }
+        },
+        {
+          "name": "Confirm TOTP enrollment",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "body": { "mode": "raw", "raw": "{\n  \"token\": \"000000\"\n}" }, "url": "{{baseUrl}}/v1/me/mfa/totp/confirm" }
+        }
+      ]
+    },
+    {
+      "name": "Platform administration",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+      "item": [
+        { "name": "List tenants", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/v1/platform/tenants" } },
+        { "name": "Create application", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"code\": \"school-app\",\n  \"name\": \"School Management\",\n  \"baseDomain\": \"school.example.com\"\n}" }, "url": "{{baseUrl}}/v1/platform/applications" } },
+        { "name": "Create tenant", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"code\": \"demo-school\",\n  \"name\": \"Demo School\",\n  \"slug\": \"demo-school\",\n  \"hostname\": \"demo.localhost\"\n}" }, "url": "{{baseUrl}}/v1/platform/applications/{{applicationId}}/tenants" } },
+        { "name": "Create tenant OAuth clients", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"applicationId\": \"{{applicationId}}\",\n  \"name\": \"Demo School\",\n  \"redirectUris\": [\"{{redirectUri}}\"],\n  \"postLogoutRedirectUris\": [\"{{baseUrl}}/demo\"]\n}" }, "url": "{{baseUrl}}/v1/platform/tenants/{{tenantId}}/oauth-client" } },
+        { "name": "List platform audit", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/v1/platform/audit" } }
+      ]
+    },
+    {
+      "name": "Tenant administration",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+      "item": [
+        { "name": "List tenant users", "request": { "method": "GET", "header": [{ "key": "x-tenant-id", "value": "{{tenantId}}" }, { "key": "x-application-id", "value": "{{applicationId}}" }], "url": "{{baseUrl}}/v1/tenant-admin/users" } },
+        { "name": "Invite tenant user", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "x-tenant-id", "value": "{{tenantId}}" }, { "key": "x-application-id", "value": "{{applicationId}}" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"new-user@example.com\"\n}" }, "url": "{{baseUrl}}/v1/tenant-admin/invitations" } },
+        { "name": "List tenant roles", "request": { "method": "GET", "header": [{ "key": "x-tenant-id", "value": "{{tenantId}}" }, { "key": "x-application-id", "value": "{{applicationId}}" }], "url": "{{baseUrl}}/v1/tenant-admin/roles" } },
+        { "name": "Create tenant role", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "x-tenant-id", "value": "{{tenantId}}" }, { "key": "x-application-id", "value": "{{applicationId}}" }], "body": { "mode": "raw", "raw": "{\n  \"roleCode\": \"teacher\",\n  \"roleName\": \"Teacher\"\n}" }, "url": "{{baseUrl}}/v1/tenant-admin/roles" } },
+        { "name": "List tenant policies", "request": { "method": "GET", "header": [{ "key": "x-tenant-id", "value": "{{tenantId}}" }, { "key": "x-application-id", "value": "{{applicationId}}" }], "url": "{{baseUrl}}/v1/tenant-admin/policies" } }
+      ]
+    },
+    {
+      "name": "Demo",
+      "item": [
+        { "name": "Demo config", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/v1/demo/config" } },
+        { "name": "Demo UI", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/demo" } }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify'
 import { AdminAuthService } from '../services/auth/AdminAuthService'
+import { loginWithCentralAuth } from '../services/auth/central-auth'
 
 const AuthRoutes: FastifyPluginAsync = async (app) => {
   const adminAuth = new AdminAuthService()
@@ -7,9 +8,12 @@ const AuthRoutes: FastifyPluginAsync = async (app) => {
   app.post('/auth/admin/login', {
     config: { isPublic: true }
   }, async (request, reply) => {
-    const result = await adminAuth.login(app, request, request.body)
-    adminAuth.setRefreshCookie(app, reply, result.refreshToken)
-    return reply.send({ accessToken: result.accessToken, expiresIn: result.expiresIn, user: result.user })
+    const body = request.body as { email?: string; username?: string; password?: string }
+    const result = await loginWithCentralAuth(app, request, {
+      email: body.email ?? body.username ?? '',
+      password: body.password ?? ''
+    })
+    return reply.send(result)
   })
   app.post('/auth/admin/refresh', {
     config: { isPublic: true }
