@@ -1,4 +1,4 @@
-import { query } from '../db/pool.js';
+import { query } from '../db/database.js';
 
 export class PlatformAdminService {
   async hasPermission(userId: string, permission: string): Promise<boolean> {

@@ -1,4 +1,4 @@
-import { query } from '../db/pool.js';
+import { query, withTransaction } from '../db/database.js';
 import { randomSecret, sha256, encrypt } from '../security/crypto.js';
 
 export class TenantService {
@@ -27,26 +27,21 @@ export class TenantService {
   }
 
   async createTenant(applicationId: string, input: {code:string;name:string;slug:string;hostname?:string}) {
-    const client = await (await import('../db/pool.js')).pool.connect();
-    try {
-      await client.query('BEGIN');
-      const t = await client.query(
+    return withTransaction(async (transaction) => {
+      const t = await query(
         `INSERT INTO auth_iam.tenant(application_id,tenant_code,tenant_name,tenant_slug)
          VALUES($1,$2,$3,$4) RETURNING *`,
-        [applicationId,input.code.toLowerCase(),input.name,input.slug.toLowerCase()]
+        [applicationId,input.code.toLowerCase(),input.name,input.slug.toLowerCase()], transaction,
       );
       if (input.hostname) {
-        await client.query(
+        await query(
           `INSERT INTO auth_iam.tenant_domain(application_id,tenant_id,hostname,domain_type,is_verified,is_primary)
            VALUES($1,$2,$3,'platform',false,true)`,
-          [applicationId,t.rows[0].tenant_id,input.hostname.toLowerCase()]
+          [applicationId,t.rows[0]!.tenant_id,input.hostname.toLowerCase()], transaction,
         );
       }
-      await client.query('COMMIT');
       return t.rows[0];
-    } catch (e) {
-      await client.query('ROLLBACK'); throw e;
-    } finally { client.release(); }
+    });
   }
 
   async createTenantClients(tenantId: string, applicationId: string, input: {

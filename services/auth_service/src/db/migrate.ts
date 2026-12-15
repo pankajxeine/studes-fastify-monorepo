@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { query, sequelize, withTransaction } from './pool.js';
+import { query, sequelize, withTransaction } from './database.js';
 
 const files = [
   'db/migrations/001_auth_iam.sql',

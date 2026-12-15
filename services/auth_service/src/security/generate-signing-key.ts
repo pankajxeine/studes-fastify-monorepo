@@ -1,11 +1,11 @@
 import { generateKeyPair, exportJWK } from 'jose';
 import { randomUUID } from 'node:crypto';
-import { pool, query } from '../db/pool.js';
+import { closeDatabase, query } from '../db/database.js';
 
 const active = await query(`SELECT key_id FROM auth_iam.signing_keys WHERE active=true LIMIT 1`);
 if (active.rowCount && process.env.ROTATE_SIGNING_KEY !== 'true') {
   console.log(`Active signing key ${active.rows[0]!.key_id} already exists; skipping. Set ROTATE_SIGNING_KEY=true for an intentional rotation.`);
-  await pool.end();
+  await closeDatabase();
   process.exit(0);
 }
 const { publicKey, privateKey } = await generateKeyPair('RS256', { extractable: true });
@@ -24,5 +24,5 @@ try {
   );
   console.log(`Created active RS256 signing key ${kid}. Protect database backups and restrict table access.`);
 } finally {
-  await pool.end();
+  await closeDatabase();
 }

@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: saas_auth
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: change_me
+    ports: ["5432:5432"]
+    volumes: [auth_pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth_user -d saas_auth"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://auth_user:change_me@postgres:5432/saas_auth
+    command: ["node", "dist/db/migrate.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  signing-key:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://auth_user:change_me@postgres:5432/saas_auth
+    command: ["node", "dist/security/generate-signing-key.js"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  auth:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://auth_user:change_me@postgres:5432/saas_auth
+    command: ["node", "dist/server.js"]
+    ports: ["9000:9000"]
+    depends_on:
+      signing-key:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  demo-seed:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://auth_user:change_me@postgres:5432/saas_auth
+    command: ["node", "dist/db/seed-demo.js"]
+    profiles: ["demo"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+volumes:
+  auth_pg:

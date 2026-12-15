@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { pool, query } from '../db/pool.js';
+import { query, withTransaction } from '../db/database.js';
 import { quoteIdentifier } from '../security/identifiers.js';
 
 export interface TenantContext {
@@ -29,7 +29,7 @@ export class TenantAdminService {
 
   async assertTenantPermission(ctx: TenantContext, permissionCode: string): Promise<void> {
     const schema = quoteIdentifier(ctx.schemaName);
-    const r = await pool.query(`
+    const r = await query(`
       SELECT 1
       FROM ${schema}.iam_user u
       JOIN ${schema}.iam_user_role ur USING(tenant_user_id)
@@ -43,7 +43,7 @@ export class TenantAdminService {
 
   async listUsers(ctx: TenantContext) {
     const s = quoteIdentifier(ctx.schemaName);
-    const r = await pool.query(`
+    const r = await query(`
       SELECT u.tenant_user_id,u.auth_user_id,u.display_name,u.status,
         COALESCE(json_agg(DISTINCT jsonb_build_object('role_code',r.role_code,'role_name',r.role_name))
           FILTER (WHERE r.role_id IS NOT NULL),'[]') AS roles
@@ -60,7 +60,7 @@ export class TenantAdminService {
     const identity = await query(`SELECT 1 FROM auth_iam.users WHERE user_id=$1 AND status='active'`,[input.authUserId]);
     if (!identity.rowCount) throw Object.assign(new Error('Active global identity not found'),{statusCode:404});
     const s = quoteIdentifier(ctx.schemaName);
-    const r = await pool.query(`
+    const r = await query(`
       INSERT INTO ${s}.iam_user(auth_user_id,display_name,status)
       VALUES($1,$2,$3)
       ON CONFLICT(auth_user_id) DO UPDATE
@@ -78,7 +78,7 @@ async createInvitation(ctx: TenantContext, email: string) {
   const token = randomBytes(32).toString('base64url');
   const tokenHash = createHash('sha256').update(token).digest('hex');
   const normalized = email.trim().toLowerCase();
-  const r = await pool.query(`
+  const r = await query(`
     INSERT INTO ${s}.iam_user_invitation
       (email_normalized,invited_by_auth_user_id,token_hash,expires_at)
     VALUES($1,$2,$3,now() + interval '7 days')
@@ -91,7 +91,7 @@ async createInvitation(ctx: TenantContext, email: string) {
 
   async createRole(ctx: TenantContext, input: {roleCode:string;roleName:string}) {
     const s = quoteIdentifier(ctx.schemaName);
-    const r = await pool.query(`
+    const r = await query(`
       INSERT INTO ${s}.iam_role(role_code,role_name)
       VALUES($1,$2) RETURNING *
     `, [input.roleCode,input.roleName]);
@@ -101,7 +101,7 @@ async createInvitation(ctx: TenantContext, email: string) {
 
   async listRoles(ctx: TenantContext) {
     const s = quoteIdentifier(ctx.schemaName);
-    const r = await pool.query(`
+    const r = await query(`
       SELECT r.role_id,r.role_code,r.role_name,
         COALESCE(json_agg(DISTINCT p.permission_code)
           FILTER (WHERE p.permission_id IS NOT NULL),'[]') permissions
@@ -115,7 +115,7 @@ async createInvitation(ctx: TenantContext, email: string) {
 
   async createPermission(ctx: TenantContext, input: {permissionCode:string;description?:string}) {
     const s = quoteIdentifier(ctx.schemaName);
-    const r = await pool.query(`
+    const r = await query(`
       INSERT INTO ${s}.iam_permission(permission_code,description)
       VALUES($1,$2) RETURNING *
     `, [input.permissionCode,input.description ?? null]);
@@ -125,22 +125,18 @@ async createInvitation(ctx: TenantContext, email: string) {
 
   async assignRole(ctx: TenantContext, authUserId: string, roleId: string) {
     const s = quoteIdentifier(ctx.schemaName);
-    const client = await pool.connect();
-    try {
-      await client.query('BEGIN');
-      const u = await client.query(`SELECT tenant_user_id FROM ${s}.iam_user WHERE auth_user_id=$1 AND status='active' FOR UPDATE`,[authUserId]);
+    await withTransaction(async (transaction) => {
+      const u = await query(`SELECT tenant_user_id FROM ${s}.iam_user WHERE auth_user_id=$1 AND status='active' FOR UPDATE`, [authUserId], transaction);
       if (!u.rows[0]) throw new Error('Active tenant user not found');
-      await client.query(`INSERT INTO ${s}.iam_user_role(tenant_user_id,role_id) VALUES($1,$2) ON CONFLICT DO NOTHING`,[u.rows[0].tenant_user_id,roleId]);
-      await client.query('COMMIT');
-    } catch (e) { await client.query('ROLLBACK'); throw e; }
-    finally { client.release(); }
+      await query(`INSERT INTO ${s}.iam_user_role(tenant_user_id,role_id) VALUES($1,$2) ON CONFLICT DO NOTHING`, [u.rows[0].tenant_user_id,roleId], transaction);
+    });
     await this.audit(ctx,'tenant.role.assign','iam_user',authUserId);
   }
 
 
 async assignPermissionToRole(ctx: TenantContext, roleId: string, permissionId: string) {
   const s = quoteIdentifier(ctx.schemaName);
-  await pool.query(`
+  await query(`
     INSERT INTO ${s}.iam_role_permission(role_id,permission_id)
     VALUES($1,$2) ON CONFLICT DO NOTHING
   `,[roleId,permissionId]);
@@ -156,37 +152,33 @@ async provisionFirstOwner(applicationId: string, tenantId: string, authUserId: s
   );
   if (!registry.rows[0]) throw new Error('Tenant authorization schema is not provisioned');
   const s = quoteIdentifier(registry.rows[0].tenant_schema_name);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    const member = await client.query(`
+  return withTransaction(async (transaction) => {
+    const member = await query(`
       INSERT INTO iam.tenant_membership(auth_user_id,application_id,tenant_id,status,is_default)
       VALUES($1,$2,$3,'active',true)
       ON CONFLICT(application_id,tenant_id,auth_user_id)
       DO UPDATE SET status='active'
       RETURNING membership_id
-    `,[authUserId,applicationId,tenantId]);
-    const local = await client.query(`
+    `, [authUserId,applicationId,tenantId], transaction);
+    const local = await query(`
       INSERT INTO ${s}.iam_user(auth_user_id,display_name,status)
       VALUES($1,NULL,'active')
       ON CONFLICT(auth_user_id) DO UPDATE SET status='active'
       RETURNING tenant_user_id
-    `,[authUserId]);
-    const role = await client.query(`SELECT role_id FROM ${s}.iam_role WHERE role_code='tenant_admin'`);
+    `, [authUserId], transaction);
+    const role = await query(`SELECT role_id FROM ${s}.iam_role WHERE role_code='tenant_admin'`, [], transaction);
     if (!role.rows[0]) throw new Error('Tenant schema has no tenant_admin role; apply tenant template first');
-    await client.query(`
+    await query(`
       INSERT INTO ${s}.iam_user_role(tenant_user_id,role_id)
       VALUES($1,$2) ON CONFLICT DO NOTHING
-    `,[local.rows[0].tenant_user_id,role.rows[0].role_id]);
-    await client.query('COMMIT');
-    return {membershipId:member.rows[0].membership_id,tenantUserId:local.rows[0].tenant_user_id};
-  } catch(e) { await client.query('ROLLBACK'); throw e; }
-  finally { client.release(); }
+    `, [local.rows[0]!.tenant_user_id,role.rows[0]!.role_id], transaction);
+    return { membershipId:member.rows[0]!.membership_id,tenantUserId:local.rows[0]!.tenant_user_id };
+  });
 }
 
   async setPolicy(ctx: TenantContext, input: {policyCode:string;effect:'allow'|'deny';resourcePattern:string;conditions?:object}) {
     const s = quoteIdentifier(ctx.schemaName);
-    const r = await pool.query(`
+    const r = await query(`
       INSERT INTO ${s}.iam_policy(policy_code,effect,resource_pattern,conditions)
       VALUES($1,$2,$3,$4)
       ON CONFLICT(policy_code) DO UPDATE SET
@@ -200,12 +192,12 @@ async provisionFirstOwner(applicationId: string, tenantId: string, authUserId: s
 
   async listPolicies(ctx: TenantContext) {
     const s = quoteIdentifier(ctx.schemaName);
-    return (await pool.query(`SELECT * FROM ${s}.iam_policy ORDER BY policy_code`)).rows;
+    return (await query(`SELECT * FROM ${s}.iam_policy ORDER BY policy_code`)).rows;
   }
 
   async disableUser(ctx: TenantContext, authUserId: string) {
     const s = quoteIdentifier(ctx.schemaName);
-    const r = await pool.query(
+    const r = await query(
       `UPDATE ${s}.iam_user SET status='disabled' WHERE auth_user_id=$1 RETURNING tenant_user_id`,
       [authUserId]
     );
@@ -215,7 +207,7 @@ async provisionFirstOwner(applicationId: string, tenantId: string, authUserId: s
 
   private async audit(ctx: TenantContext, action: string, targetType: string, targetId: string) {
     const s = quoteIdentifier(ctx.schemaName);
-    await pool.query(`
+    await query(`
       INSERT INTO ${s}.iam_audit_log(actor_auth_user_id,action,target_type,target_id,details)
       VALUES($1,$2,$3,$4,$5)
     `,[ctx.userId,action,targetType,targetId,JSON.stringify({membershipId:ctx.membershipId})]);

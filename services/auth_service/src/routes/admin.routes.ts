@@ -48,7 +48,7 @@ function requireTenant(permission: string) {
 export async function registerAdminRoutes(app: FastifyInstance) {
   // Platform administration: role/permission protected, separate from tenant IAM.
   app.get('/v1/platform/tenants', { preHandler: requirePlatform('platform.tenants.read') }, async () => {
-    const { query } = await import('../db/pool.js');
+    const { query } = await import('../db/database.js');
     return (await query(`
       SELECT a.application_code,t.tenant_id,t.tenant_code,t.tenant_name,t.tenant_slug,t.status
       FROM auth_iam.tenant t JOIN auth_iam.application a USING(application_id)
@@ -75,7 +75,7 @@ app.post('/v1/platform/tenants/:tenantId/owners', {
 });
 
   app.get('/v1/platform/audit', { preHandler: requirePlatform('platform.audit.read') }, async () => {
-    const { query } = await import('../db/pool.js');
+    const { query } = await import('../db/database.js');
     return (await query(`SELECT * FROM auth_iam.platform_audit_log ORDER BY created_at DESC LIMIT 200`)).rows;
   });
 

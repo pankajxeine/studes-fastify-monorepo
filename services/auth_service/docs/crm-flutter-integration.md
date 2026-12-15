@@ -1,13 +1,14 @@
 # CRM and Flutter integration
 
-The CRM service is now the browser-facing API, but authentication is issued by
-this central auth service.
+The CRM service is a resource server, while authentication is issued by this
+central auth service.
 
-1. Flutter posts credentials to CRM `POST /auth/admin/login`.
-2. CRM forwards the credentials and tenant hostname to
-   `POST /v1/auth/credentials` on auth service.
-3. Auth service validates the public OAuth client, password, tenant domain, and
-   active tenant membership, then signs an `at+jwt` access token.
+1. Flutter starts Authorization Code + PKCE at `/oauth/auth`, or uses the
+   custom embedded credential interaction at `/auth/interactions`.
+2. The Auth Service validates credentials, MFA, client registration, and tenant
+   membership, then issues a short-lived authorization code.
+3. Flutter exchanges the authorization code at `/oauth/token` using its PKCE
+   verifier and receives OIDC tokens.
 4. CRM validates that token using `AUTH_JWKS_URL` and checks the `tenant_id`
    claim against `x-tenant-id`.
 5. Flutter stores `accessToken`, `tenantId`, and `applicationId`; subsequent
@@ -16,14 +17,11 @@ this central auth service.
 ## CRM environment
 
 ```env
-AUTH_SERVICE_URL=http://localhost:9000
 AUTH_ISSUER=http://localhost:9000
 AUTH_JWKS_URL=http://localhost:9000/jwks
+AUTH_CORS_ORIGIN=http://localhost:3030
 AUTH_APPLICATION_ID=10000000-0000-4000-8000-000000000001
-AUTH_CLIENT_ID=demo-school-web
-AUTH_TENANT_HOST=localhost
 ```
 
-The credential exchange is a migration bridge for the current first-party
-login screen. New browser/mobile clients should use Authorization Code + PKCE
-against the OIDC endpoints instead of sending passwords through an API.
+The Flutter public client is registered by `db:seed-demo` with
+`http://localhost:3030/auth/callback` and does not have a client secret.

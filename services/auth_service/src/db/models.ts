@@ -1,4 +1,4 @@
-import { DataTypes, Model, type InferAttributes, type InferCreationAttributes } from 'sequelize';
+import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes } from 'sequelize';
 import sequelize from './sequelize.js';
 
 /** Central identity record shared by registered applications and tenants. */
@@ -33,3 +33,42 @@ UserCredential.init({
 
 AuthUser.hasOne(UserCredential, { foreignKey: 'userId', as: 'credential' });
 UserCredential.belongsTo(AuthUser, { foreignKey: 'userId', as: 'user' });
+
+/** TOTP factor for a global identity. Secret material is always encrypted at rest. */
+export class MfaFactor extends Model<InferAttributes<MfaFactor>, InferCreationAttributes<MfaFactor>> {
+  declare factorId: CreationOptional<string>;
+  declare userId: string;
+  declare factorType: string;
+  declare secretCiphertext: string;
+  declare verifiedAt: Date | null;
+  declare createdAt: Date;
+}
+
+MfaFactor.init({
+  factorId: { type: DataTypes.UUID, field: 'factor_id', primaryKey: true, defaultValue: DataTypes.UUIDV4 },
+  userId: { type: DataTypes.UUID, field: 'user_id', allowNull: false },
+  factorType: { type: DataTypes.STRING(20), field: 'factor_type', allowNull: false },
+  secretCiphertext: { type: DataTypes.TEXT, field: 'secret_ciphertext', allowNull: false },
+  verifiedAt: { type: DataTypes.DATE, field: 'verified_at', allowNull: true },
+  createdAt: { type: DataTypes.DATE, field: 'created_at', allowNull: false, defaultValue: DataTypes.NOW },
+}, { sequelize, schema: 'auth_iam', tableName: 'mfa_factors', timestamps: false });
+
+/** Audit row for successful and failed password authentication attempts. */
+export class LoginAttempt extends Model<InferAttributes<LoginAttempt>, InferCreationAttributes<LoginAttempt>> {
+  declare attemptId: CreationOptional<number>;
+  declare emailNormalized: string | null;
+  declare sourceIp: string | null;
+  declare succeeded: boolean;
+  declare createdAt: Date;
+}
+
+LoginAttempt.init({
+  attemptId: { type: DataTypes.BIGINT, field: 'attempt_id', primaryKey: true, autoIncrement: true },
+  emailNormalized: { type: DataTypes.STRING(320), field: 'email_normalized', allowNull: true },
+  sourceIp: { type: DataTypes.INET, field: 'source_ip', allowNull: true },
+  succeeded: { type: DataTypes.BOOLEAN, allowNull: false },
+  createdAt: { type: DataTypes.DATE, field: 'created_at', allowNull: false, defaultValue: DataTypes.NOW },
+}, { sequelize, schema: 'auth_iam', tableName: 'login_attempts', timestamps: false });
+
+AuthUser.hasMany(MfaFactor, { foreignKey: 'userId', as: 'mfaFactors' });
+MfaFactor.belongsTo(AuthUser, { foreignKey: 'userId', as: 'user' });

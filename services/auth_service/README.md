@@ -14,8 +14,6 @@ A TypeScript/Fastify authorization-server foundation for a SaaS platform with:
 
 This is a production-oriented implementation foundation, not a certified or production-validated identity product. The OIDC protocol engine is delegated to `oidc-provider` (currently pinned to `^9.16.1`); this project supplies the Fastify host, PostgreSQL adapter, tenant/client registry, interaction handlers, credential/MFA services, and onboarding APIs. Before production, run the included integration/security test plan, review provider v9 APIs against the installed package, complete email delivery and SSO callback UX, and perform an independent security review.
 
-The source archive from the previous conversation was not present in this execution environment, so this is a clean Fastify implementation package rather than a byte-for-byte migration of the unavailable NestJS source. NestJS is not used.
-
 ## Security rules
 
 1. Never put `client_secret` in Flutter Web, mobile binaries, JavaScript, or source control.
@@ -29,10 +27,13 @@ The source archive from the previous conversation was not present in this execut
 
 ## Layout
 
-- `src/server.ts` - Fastify composition and routes
+- `src/server.ts` - process entry point and listener
+- `src/app.ts` - Fastify application/plugin composition
 - `src/db/sequelize.ts` - shared Sequelize/PostgreSQL connection
 - `src/db/models.ts` - central identity Sequelize models
-- `src/db/pool.ts` - compatibility facade for transactional OIDC/provisioning queries
+- `src/db/database.ts` - single Sequelize query/transaction/connection boundary
+- `src/modules/embedded-login/routes/` - embedded OAuth interaction HTTP routes
+- `src/modules/embedded-login/services/` - embedded-login orchestration and authorization-code issuance
 - `src/oidc/provider.ts` - OIDC provider setup and persistence adapter
 - `src/auth/*` - password, TOTP MFA, SSO connection primitives
 - `src/tenants/*` - application/tenant/domain discovery and onboarding
@@ -52,10 +53,11 @@ The source archive from the previous conversation was not present in this execut
 The auth service uses Sequelize as its database connection and model layer,
 following the CRM service convention. Central identity tables are addressed
 through the `auth_iam` schema and are represented by models in
-`src/db/models.ts`. The small `src/db/pool.ts` facade exists only for the
-OIDC provider adapter and existing provisioning code that still needs dynamic
-SQL, transactions, or tenant-schema statements. New application code should
-prefer Sequelize models or `withTransaction()`.
+`src/db/models.ts`. All database access uses the shared Sequelize instance in `src/db/sequelize.ts`.
+`src/db/database.ts` is the single query and transaction boundary for the
+OIDC provider adapter and schema-aware provisioning statements; it does not
+create or expose a separate `pg.Pool` or client. Use Sequelize models for
+identity entities and `withTransaction()` for multi-step writes.
 
 ## Run locally
 
@@ -70,6 +72,11 @@ npm run dev
 ```
 
 Open `http://localhost:9000/demo`.
+
+For detailed embedded-login and OIDC token-exchange stage logs, set
+`LOG_LEVEL=debug` before starting the service. Logs include validation stage
+and safe request metadata, but never log passwords, authorization codes, or
+PKCE verifiers.
 
 ## Run with Docker Compose
 
@@ -96,6 +103,9 @@ Open `http://localhost:9000/demo`. The migration and signing-key bootstrap servi
 - `POST /interaction/:uid/login` (credential verification bound to OIDC interaction)
 - `POST /interaction/:uid/mfa` (interaction-bound TOTP challenge)
 - `POST /interaction/:uid/consent` (OIDC consent)
+- `POST /auth/interactions` (Flutter embedded-login transaction creation)
+- `POST /auth/interactions/:interactionId/credentials` (credential verification)
+- `POST /auth/interactions/:interactionId/mfa` (interaction-bound TOTP verification)
 - `POST /v1/me/mfa/totp/enroll` and `POST /v1/me/mfa/totp/confirm` (authenticated self-service MFA setup)
 - OIDC protocol endpoints: `/oauth/auth`, `/oauth/token`, `/oauth/me`, `/oauth/revocation`; discovery at `/.well-known/openid-configuration`; JWKS at `/jwks`.
 - `GET /demo` - sample SchoolSpace browser app (run `npm run db:seed-demo` first).

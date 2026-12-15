@@ -17,19 +17,3 @@ export async function verifyCentralAccessToken(app: FastifyInstance, request: Fa
   if (requestedTenant && requestedTenant !== verified.payload.tenant_id) throw new Error('Access token is bound to a different tenant')
   return verified.payload
 }
-
-/** Calls auth_service credential exchange; CRM remains the browser-facing API. */
-export async function loginWithCentralAuth(app: FastifyInstance, request: FastifyRequest, input: { email: string; password: string }) {
-  const hostname = String(request.headers['x-tenant-host'] ?? app.env.AUTH_TENANT_HOST)
-  const response = await fetch(`${app.env.AUTH_SERVICE_URL.replace(/\/$/, '')}/v1/auth/credentials`, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email: input.email, password: input.password, clientId: app.env.AUTH_CLIENT_ID, hostname })
-  })
-  const payload = await response.json() as Record<string, any>
-  if (!response.ok) throw Object.assign(new Error(payload.message ?? payload.error ?? 'Central authentication failed'), { statusCode: response.status })
-  return {
-    accessToken: payload.accessToken, expiresIn: String(payload.expiresIn ?? 600), refreshToken: null,
-    tenantId: payload.tenantId, applicationId: payload.applicationId,
-    user: { id: payload.user?.id, username: payload.user?.email, email: payload.user?.email, full_name: payload.user?.fullName }
-  }
-}

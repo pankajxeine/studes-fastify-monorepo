@@ -37,3 +37,39 @@ Credential login is part of the hosted authorization interaction. It is not a Re
 ## Tenant SSO
 
 Tenant admin configures issuer, client ID and secret through an authenticated tenant admin endpoint. Auth service validates discovery metadata and encrypts the secret. The SSO connection table and encrypted secret primitive are included; provider-specific callback orchestration and account linking are not part of this milestone.
+
+
+## Flutter embedded credential interaction
+
+The Flutter `FastifyInteractionAuthRepository` uses these routes. They are
+implemented by `src/modules/embedded-login/routes/embedded-login.routes.ts`;
+transaction and authorization-code orchestration lives in the corresponding
+service folder.
+
+`POST /auth/interactions`
+```json
+{
+  "client_id": "<public-client-id>",
+  "redirect_uri": "http://localhost:3030/auth/callback",
+  "response_type": "code",
+  "scope": "openid profile email offline_access",
+  "state": "<random-state>",
+  "nonce": "<random-nonce>",
+  "code_challenge": "<base64url-sha256-challenge>",
+  "code_challenge_method": "S256",
+  "tenant": "<tenant-uuid-or-slug>"
+}
+```
+
+Response: `{ "interaction_id": "...", "expires_in": 600 }`.
+
+`POST /auth/interactions/{interactionId}/credentials` accepts
+`{ "username": "...", "password": "..." }`. It returns either
+`{ "status": "mfa_required" }` or
+`{ "status": "authorized", "redirect_uri": "<callback-with-code-and-state>" }`.
+
+`POST /auth/interactions/{interactionId}/mfa` accepts `{ "code": "123456" }`
+and returns the same authorized response. Flutter then exchanges the code at
+`POST /oauth/token` using the original PKCE verifier. These interaction routes
+are custom first-party APIs; they are not Zitadel endpoints and are not part
+of the standard OIDC protocol.

@@ -1,4 +1,4 @@
-import { query } from '../db/pool.js';
+import { query } from '../db/database.js';
 import { decrypt } from '../security/crypto.js';
 
 /** PostgreSQL adapter for oidc-provider v9. Client is resolved dynamically

@@ -1,4 +1,4 @@
-import { query } from '../db/pool.js';
+import { query } from '../db/database.js';
 
 export class TenantMembershipService {
   async assertActiveMembership(userId: string, applicationId: string, tenantId: string) {
