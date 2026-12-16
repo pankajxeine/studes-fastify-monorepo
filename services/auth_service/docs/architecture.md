@@ -37,3 +37,33 @@ TOTP secrets are encrypted at rest. Enrollment requires an authenticated access 
 ## SSO
 
 Outbound SSO means each tenant can configure its own external OIDC provider. Persist issuer, client ID, encrypted secret, scopes and verified issuer metadata. Link identities by issuer+subject. Do not auto-link by email. Complete authorization callback, state/nonce, PKCE, JIT provisioning policy and account linking before production.
+
+
+## JWT access-token contract
+
+The OIDC provider is configured with `formats.AccessToken = 'jwt'` and RS256
+signing. Access tokens are OAuth access tokens (`typ: at+jwt`), not ID tokens.
+The provider is configured with the active private JWK for signing and retained
+retired public JWKs for verification. The OIDC provider's JWKS endpoint must
+publish only the public projection; verify this over HTTP after deployment.
+Retain retired public keys until the maximum lifetime of tokens signed by them
+has elapsed.
+
+`AccessTokenClaimsService` adds a compact identity/workspace snapshot:
+`email`, `email_verified`, `name`, `app_id` (legacy), `application_id`,
+`application_code`, `application_name`, and, for tenant-bound clients,
+`tenant_id`, `tenant_code`, `tenant_slug`, `tenant_name`, and
+`membership_id`. The OIDC provider supplies the standard `sub`, `iss`,
+`exp`, `iat`, `client_id`, and `scope` claims.
+
+Tenant-bound user tokens are issued only when the user and tenant are active
+and the user has an active `iam.tenant_membership` row for the exact
+application/tenant pair. Client-credentials tokens have application/tenant
+context but no end-user membership claims.
+
+These claims are a signed snapshot, not a replacement for authorization.
+Resource APIs must validate signature, issuer, expiry, token type and their
+own audience, then re-check current membership and tenant-local permissions
+for sensitive/data access. Do not put mutable tenant role/permission lists
+into long-lived tokens. Email and name are readable by token holders; include
+only claims that clients and APIs actually need.

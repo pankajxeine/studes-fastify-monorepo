@@ -19,12 +19,11 @@ export default fp(async (app) => {
         JWT_REFRESH_EXPIRY: { type: 'string', default: '7d' },
         SESSION_COOKIE_NAME: { type: 'string', default: 'studes_session' },
         SESSION_COOKIE_SECRET: { type: 'string' },
-        KEYCLOAK_ISSUER: { type: 'string', default: 'https://saas-vqnuwe.us1.zitadel.cloud' },
-        KEYCLOAK_JWKS_URL: { type: 'string', default: 'https://saas-vqnuwe.us1.zitadel.cloud/oauth/v2/keys' },
-        KEYCLOAK_CLIENT_ID: { type: 'string', default: '403516816275665945' },
-        KEYCLOAK_AUDIENCE: { type: 'string', default: '403516816275665945' },
         AUTH_ISSUER: { type: 'string', default: 'http://localhost:9000' },
         AUTH_JWKS_URL: { type: 'string', default: 'http://localhost:9000/jwks' },
+        // Must exactly match resource_servers.audience for the CRM API.
+        AUTH_RESOURCE_AUDIENCE: { type: 'string', default: '' },
+        // Retained temporarily for deployments that still reference the old setting.
         AUTH_APPLICATION_ID: { type: 'string', default: '' },
       },
     },
@@ -53,12 +52,9 @@ declare module 'fastify' {
       JWT_REFRESH_EXPIRY: string
       SESSION_COOKIE_NAME: string
       SESSION_COOKIE_SECRET: string
-      KEYCLOAK_ISSUER: string
-      KEYCLOAK_JWKS_URL: string
-      KEYCLOAK_CLIENT_ID: string
-      KEYCLOAK_AUDIENCE: string
       AUTH_ISSUER: string
       AUTH_JWKS_URL: string
+      AUTH_RESOURCE_AUDIENCE: string
       AUTH_APPLICATION_ID: string
     }
   }

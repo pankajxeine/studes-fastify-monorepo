@@ -73,3 +73,39 @@ and returns the same authorized response. Flutter then exchanges the code at
 `POST /oauth/token` using the original PKCE verifier. These interaction routes
 are custom first-party APIs; they are not Zitadel endpoints and are not part
 of the standard OIDC protocol.
+
+
+## JWT access tokens
+
+`POST /oauth/token` returns a signed RS256 JWT access token. Resource APIs
+validate it locally using the public keys from `GET /jwks`; they must never
+decode the ID token as an API credential. Access tokens expire after 10
+minutes. Refresh tokens remain opaque to clients and are rotated by the
+provider.
+
+A tenant-bound user access token includes:
+```json
+{
+  "sub": "<global-user-uuid>",
+  "client_id": "<oauth-client-id>",
+  "app_id": "<application-uuid>",
+  "application_id": "<application-uuid>",
+  "application_code": "school-app",
+  "application_name": "School App",
+  "tenant_id": "<tenant-uuid>",
+  "tenant_code": "abc",
+  "tenant_slug": "abc-school",
+  "tenant_name": "ABC International School",
+  "membership_id": "<membership-uuid>",
+  "email": "user@example.com",
+  "email_verified": true,
+  "name": "Example User",
+  "scope": "openid profile email",
+  "iss": "https://auth.example.com",
+  "iat": 1797350000,
+  "exp": 1797350600
+}
+```
+The example is illustrative; timestamps, identifiers and profile values are
+issued from the active database records. Resource APIs must still check
+current membership and tenant-local authorization.
